@@ -28,7 +28,16 @@
       <button class="topbar-toggle"><i class="bi bi-list"></i></button>
       <div class="topbar-breadcrumb"><a href="dashboard.html">Dashboard</a><span class="tb-sep">/</span><span class="tb-current">Programmes</span></div>
       <div class="topbar-spacer"></div>
-      <div class="topbar-actions"><div class="dropdown"><div class="topbar-user" data-bs-toggle="dropdown"><div class="avatar avatar-sm bg-rp-blue text-white" id="topbar-user-avatar">SA</div><div class="d-none d-md-block"><div class="user-name" id="topbar-user-name">Admin</div><div class="user-role-label" id="topbar-user-role">Role</div></div></div><ul class="dropdown-menu dropdown-menu-end shadow" style="border:none;border-radius:0.75rem"><li><a class="dropdown-item text-danger" href="#" data-action="logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li></ul></div></div>
+      <div class="topbar-actions">
+        <select class="topbar-year-select" id="topbar-year"></select>
+        <div class="dropdown">
+          <button class="topbar-btn" data-bs-toggle="dropdown" title="Notifications" style="position:relative">
+            <i class="bi bi-bell-fill"></i>
+            <span class="notif-badge" id="topbar-notif-badge">0</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end notif-dropdown p-0" id="notif-dropdown-items"></div>
+        </div>
+        <div class="dropdown"><div class="topbar-user" data-bs-toggle="dropdown"><div class="avatar avatar-sm bg-rp-blue text-white" id="topbar-user-avatar">SA</div><div class="d-none d-md-block"><div class="user-name" id="topbar-user-name">Admin</div><div class="user-role-label" id="topbar-user-role">Role</div></div></div><ul class="dropdown-menu dropdown-menu-end shadow" style="border:none;border-radius:0.75rem"><li><a class="dropdown-item text-danger" href="#" data-action="logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li></ul></div></div>
     </header>
 
     <main class="content-area">

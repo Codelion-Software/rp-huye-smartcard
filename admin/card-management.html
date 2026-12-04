@@ -71,6 +71,14 @@
       </div>
       <div class="topbar-spacer"></div>
       <div class="topbar-actions">
+        <select class="topbar-year-select" id="topbar-year"></select>
+        <div class="dropdown">
+          <button class="topbar-btn" data-bs-toggle="dropdown" title="Notifications" style="position:relative">
+            <i class="bi bi-bell-fill"></i>
+            <span class="notif-badge" id="topbar-notif-badge">0</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end notif-dropdown p-0" id="notif-dropdown-items"></div>
+        </div>
         <div class="dropdown">
           <div class="topbar-user" data-bs-toggle="dropdown">
             <div class="avatar avatar-sm bg-rp-blue text-white" id="topbar-user-avatar">SA</div>
