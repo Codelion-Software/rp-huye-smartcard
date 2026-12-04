@@ -36,8 +36,13 @@ a:hover {
 h1, h2, h3, h4, h5, h6 {
   color: var(--text-dark);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: var(--line-height-tight);
+  margin-top: 0;
 }
+h1 { font-size: var(--font-size-h1); }
+h2 { font-size: var(--font-size-h2); }
+h3, h4 { font-size: var(--font-size-h3); }
+h5, h6 { font-size: var(--font-size-base); }
 
 img {
   max-width: 100%;
@@ -141,8 +146,8 @@ img {
 .toast-item.toast-info    .toast-icon { color: var(--rp-blue); }
 
 .toast-item .toast-body { flex: 1; }
-.toast-item .toast-title { font-weight: 600; font-size: 0.875rem; color: var(--text-dark); }
-.toast-item .toast-message { font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.1rem; }
+.toast-item .toast-title { font-weight: 600; font-size: var(--font-size-sm); color: var(--text-dark); }
+.toast-item .toast-message { font-size: var(--font-size-xs); color: var(--text-muted); margin-top: 0.1rem; }
 .toast-item .toast-close {
   background: none;
   border: none;
@@ -244,3 +249,105 @@ img {
   .print-only { display: block !important; }
 }
 .print-only { display: none; }
+
+/* ════════════════════════════════════════════════════════
+   GLOBAL TYPOGRAPHY NORMALISATION
+   Enforces the design-token type scale across Bootstrap
+   overrides and component hardcoded sizes.
+   ════════════════════════════════════════════════════════ */
+
+/* Body and base */
+body { font-size: var(--font-size-base); line-height: var(--line-height); }
+
+/* Headings */
+.page-header .page-title-block h4,
+.sp-page-header h4,
+.content-area h4 { font-size: var(--font-size-h2); font-weight: 700; }
+
+/* Table and form sizes */
+.rp-table { font-size: var(--font-size-xs); }
+.rp-table thead th { font-size: var(--font-size-xxs); }
+.form-label { font-size: var(--font-size-sm); font-weight: 600; }
+.form-control, .form-select { font-size: var(--font-size-sm); }
+.form-control::placeholder { font-size: var(--font-size-sm); }
+
+/* Buttons */
+.btn { font-size: var(--font-size-sm); font-weight: 500; }
+.btn-sm { font-size: var(--font-size-xs); }
+.btn-lg { font-size: var(--font-size-base); }
+
+/* Badges */
+.badge-status { font-size: var(--font-size-xxs); }
+.badge { font-size: var(--font-size-xxs); }
+
+/* Card titles */
+.form-card-title { font-size: var(--font-size-h3); }
+.table-card-header h6 { font-size: var(--font-size-h3); }
+.chart-card .chart-title { font-size: var(--font-size-h3); }
+
+/* Stat cards */
+.stat-card .stat-label { font-size: var(--font-size-xxs); }
+.stat-card .stat-change { font-size: var(--font-size-xxs); }
+
+/* Detail rows */
+.detail-row { font-size: var(--font-size-sm); }
+.detail-row .detail-label { font-size: var(--font-size-xs); }
+
+/* Activity timeline */
+.activity-timeline .act-title { font-size: var(--font-size-sm); }
+.activity-timeline .act-meta  { font-size: var(--font-size-xs); }
+
+/* Pagination */
+.rp-pagination .page-btn { font-size: var(--font-size-xs); }
+.pagination-info { font-size: var(--font-size-xs); }
+
+/* Section headers */
+.section-header-teal,
+.section-header-blue,
+.section-header-green { font-size: var(--font-size-sm); }
+
+/* Sidebar */
+.nav-link-rp { font-size: var(--font-size-sm); }
+.nav-section-label { font-size: var(--font-size-xxs); }
+.nav-link-rp .nav-badge { font-size: var(--font-size-xxs); }
+
+/* Topbar */
+.topbar-user .user-name { font-size: var(--font-size-sm); }
+.topbar-user .user-role-label { font-size: var(--font-size-xxs); }
+.topbar .topbar-breadcrumb { font-size: var(--font-size-xs); }
+
+/* Notification dropdown */
+.notif-dropdown .notif-title { font-size: var(--font-size-xs); }
+.notif-dropdown .notif-desc  { font-size: var(--font-size-xxs); }
+.notif-dropdown .notif-time  { font-size: var(--font-size-xxs); }
+
+/* Toast (guard from Bootstrap overrides) */
+.toast-item .toast-title   { font-size: var(--font-size-sm); }
+.toast-item .toast-message { font-size: var(--font-size-xs); }
+
+/* Page title block subtitle */
+.page-header .page-title-block p,
+.sp-page-header .sp-subtitle { font-size: var(--font-size-xs); }
+
+/* ── Official RP Logo image utility classes ── */
+.rp-logo-img {
+  object-fit: contain;
+  display: block;
+}
+.rp-logo-sm  { width: 32px;  height: 32px;  }
+.rp-logo-md  { width: 48px;  height: 48px;  }
+.rp-logo-lg  { width: 64px;  height: 64px;  }
+.rp-logo-xl  { width: 96px;  height: 96px;  }
+.rp-logo-nav { width: 36px;  height: 36px;  border-radius: 6px; }
+
+/* Watermark utility */
+.rp-watermark-bg {
+  background-size: 220px auto;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-blend-mode: multiply;
+  opacity: 1; /* the PNG itself carries the transparency */
+}
+
+/* Card preview shell dimensions normalised */
+.card-preview-shell { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }

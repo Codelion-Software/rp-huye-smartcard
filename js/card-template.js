@@ -1,357 +1,820 @@
-/* ============================================================
-   RP HUYE SMARTCARD – Card HTML Template
-   
-   Single source of truth for the student ID card HTML.
-   Matches the physical RP Huye card (reference image) exactly.
-   
-   Usage:
-     CardTemplate.render(containerEl, student, card)
-     CardTemplate.getHTML(ids)   → raw HTML string
-   ============================================================ */
+
+/*
+ * HUYE COLLEGE — Student Card Demonstration
+ * Front + Back
+ * Preserves the CardTemplate API:
+ * render, populate, getHTML, flip, downloadPDF, printCard
+ */
 
 'use strict';
 
-const CardTemplate = {
+const SCHOOL = {
+  name: 'HUYE COLLEGE',
+  parentName: 'RWANDA POLYTECHNIC',
+  backTitle: 'RP / INTEGRATED POLYTECHNIC\nREGIONAL COLLEGE - HUYE',
+  motto: 'Skills for a better destiny',
 
-  /* ── Default ID prefix (override per page if needed) ── */
-  prefix: 'ct',
+  poBox: 'P.O BOX: 572 HUYE-RWANDA',
+  district: 'Huye District – Southern Province',
+  email: 'info@iprchuye.rp.ac.rw',
+  website: 'www.iprchuye.rp.ac.rw',
 
-  /* ─────────────────────────────────────────────────────────
-     Build the full card HTML (front + back) and inject into
-     containerEl.  Then populate with student + card data.
-  ───────────────────────────────────────────────────────── */
-  render(containerEl, student, card, prefix) {
-    if (!containerEl) return;
-    prefix = prefix || this.prefix;
-    containerEl.innerHTML = this.getHTML(prefix);
-    this.populate(containerEl, student, card, prefix);
-    /* Generate QR after a short tick so QRCode lib can run */
-    setTimeout(() => {
-      if (card && card.verifyRef && typeof QRGen !== 'undefined') {
-        const qrEl = containerEl.querySelector(`#${prefix}-qr`);
-        if (qrEl) {
-          qrEl.innerHTML = '';
-          QRGen.generate(qrEl, card.verifyRef, { width: 56, height: 56 });
-        }
-      }
-    }, 80);
+  /* Paths resolved at runtime by rp-logo-assets.js.
+     Falls back to PNG in assets/ relative to the page. */
+  get logo() {
+    if (window.RP_LOGO && window.RP_LOGO.src) return window.RP_LOGO.src;
+    const p = window.location.pathname.replace(/\\/g, '/');
+    const sub = /\/(admin|student)\//.test(p);
+    return (sub ? '../' : '') + 'assets/rp-logo.png';
   },
-
-  /* ─────────────────────────────────────────────────────────
-     Fill in student-specific fields.
-     Called by render() and also by updateCardPreview() so
-     data can be refreshed without rebuilding the entire DOM.
-  ───────────────────────────────────────────────────────── */
-  populate(containerEl, student, card, prefix) {
-    prefix = prefix || this.prefix;
-    if (!student) return;
-
-    const set = (id, value) => {
-      const el = containerEl.querySelector(`#${prefix}-${id}`);
-      if (el) el.textContent = value || '—';
-    };
-
-    const expiryDate = card ? new Date(card.expiryDate) : null;
-    const months = ['January','February','March','April','May','June',
-                    'July','August','September','October','November','December'];
-
-    /* Reg No: format matches reference "Reg No:25RP11291" (no space after colon) */
-    set('regno', 'Reg No:' + student.regNo);
-
-    /* Names: SURNAME Firstname — reference shows "UMUTONIWASE Amina" */
-    set('names', student.fullName.toUpperCase());
-
-    /* Department */
-    const deptFull = (typeof Storage !== 'undefined') ? Storage.getDeptName(student.deptId) : (student.deptName || '');
-    set('dept', deptFull);
-
-    /* Option (programme) — strip "Advanced Diploma in" / "Diploma in" */
-    const progFull = (typeof Storage !== 'undefined') ? Storage.getProgName(student.progId) : (student.progName || '');
-    set('option', progFull.replace(/^Advanced Diploma in\s*/i,'').replace(/^Diploma in\s*/i,''));
-
-    /* Academic year */
-    const yearLabel = (typeof Storage !== 'undefined') ? Storage.getYearLabel(student.academicYear) : (student.academicYear || '');
-    set('year', yearLabel);
-
-    /* Level */
-    const levelLabel = (typeof Storage !== 'undefined') ? Storage.getLevelName(student.level) : (student.level || '');
-    set('level', levelLabel);
-
-    /* Valid until — reference shows "August,2026" */
-    if (expiryDate) {
-      set('valid', months[expiryDate.getMonth()] + ',' + expiryDate.getFullYear());
-    } else {
-      set('valid', '—');
-    }
-
-    /* Student photo */
-    const photoWrap = containerEl.querySelector(`#${prefix}-photowrap`);
-    if (photoWrap) {
-      if (student.photo) {
-        photoWrap.innerHTML =
-          `<img class="card-student-photo" src="${student.photo}" alt="Student photo"
-                onerror="this.parentElement.innerHTML='<span class=\\'card-student-photo-placeholder\\'><i class=\\'bi bi-person-fill\\'></i></span>'">`;
-      } else {
-        photoWrap.innerHTML =
-          `<div class="card-student-photo-placeholder"><i class="bi bi-person-fill"></i></div>`;
-      }
-    }
-  },
-
-  /* ─────────────────────────────────────────────────────────
-     Returns the card HTML string.
-     All dynamic IDs are prefixed so multiple instances
-     on one page don't conflict.
-  ───────────────────────────────────────────────────────── */
-  getHTML(prefix) {
-    prefix = prefix || this.prefix;
-    return `
-<div class="id-card-flip" id="${prefix}-flip">
-  <div class="id-card-inner">
-
-    <!-- ═══════════════ FRONT FACE ═══════════════ -->
-    <div class="id-card-front" id="${prefix}-front">
-
-      <!-- TOP ROW: logo-spacer left + "STUDENT CARD" banner right -->
-      <div class="card-top-row">
-        <div class="card-top-logo-spacer"></div>
-        <div class="card-student-card-banner">
-          <span>STUDENT CARD</span>
-        </div>
-      </div>
-
-      <!-- BODY: left col + right col -->
-      <div class="card-body-area">
-
-        <!-- ── LEFT COLUMN ── -->
-        <div class="card-left-col">
-
-          <!-- RP Rwanda Polytechnic logo -->
-          <div class="card-logo-wrap">
-            <svg class="rp-logo-svg" viewBox="0 0 118 56" xmlns="http://www.w3.org/2000/svg">
-              <!-- Gear body -->
-              <circle cx="24" cy="22" r="15.5" fill="#1a7ec8"/>
-              <!-- Gear teeth -->
-              <rect x="21" y="3"  width="6" height="6" rx="1.2" fill="#1a7ec8"/>
-              <rect x="21" y="35" width="6" height="6" rx="1.2" fill="#1a7ec8"/>
-              <rect x="3"  y="19" width="6" height="6" rx="1.2" fill="#1a7ec8"/>
-              <rect x="39" y="19" width="6" height="6" rx="1.2" fill="#1a7ec8"/>
-              <rect x="7.5" y="7.5" width="5.5" height="5.5" rx="1" fill="#1a7ec8"
-                    transform="rotate(45,10.25,10.25)"/>
-              <rect x="7.5"  y="30.5" width="5.5" height="5.5" rx="1" fill="#1a7ec8"
-                    transform="rotate(-45,10.25,33.25)"/>
-              <rect x="31.5" y="7.5"  width="5.5" height="5.5" rx="1" fill="#1a7ec8"
-                    transform="rotate(-45,34.25,10.25)"/>
-              <rect x="31.5" y="30.5" width="5.5" height="5.5" rx="1" fill="#1a7ec8"
-                    transform="rotate(45,34.25,33.25)"/>
-              <!-- Inner white ring -->
-              <circle cx="24" cy="22" r="11.5" fill="white"/>
-              <!-- Centre hub -->
-              <circle cx="24" cy="22" r="4.5" fill="#1a7ec8"/>
-
-              <!-- Rwanda flag diagonal stripe (green over yellow) -->
-              <clipPath id="${prefix}-gear-clip">
-                <circle cx="24" cy="22" r="15.5"/>
-              </clipPath>
-              <g clip-path="url(#${prefix}-gear-clip)">
-                <!-- Green stripe -->
-                <polygon points="14,8 28,8 14,22" fill="#43A047" opacity="0.9"/>
-                <!-- Yellow stripe -->
-                <polygon points="14,22 28,8 36,8 20,22" fill="#F9A825" opacity="0.85"/>
-              </g>
-
-              <!-- "RP" bold text -->
-              <text x="48" y="36"
-                font-family="'Arial Black','Arial',sans-serif"
-                font-size="36" font-weight="900" fill="#1a7ec8"
-                letter-spacing="-1">RP</text>
-
-              <!-- "RWANDA POLYTECHNIC" small text -->
-              <text x="2" y="52"
-                font-family="'Calibri','Arial',sans-serif"
-                font-size="6.5" font-weight="700" fill="#1a7ec8"
-                letter-spacing="0.5">RWANDA POLYTECHNIC</text>
-            </svg>
-          </div>
-
-          <!-- Student photograph -->
-          <div class="card-photo-wrap" id="${prefix}-photowrap">
-            <div class="card-student-photo-placeholder">
-              <i class="bi bi-person-fill"></i>
-            </div>
-          </div>
-
-          <!-- Reg No -->
-          <div class="card-reg-no" id="${prefix}-regno">Reg No:—</div>
-        </div>
-
-        <!-- ── RIGHT COLUMN ── -->
-        <div class="card-right-col">
-
-          <!-- HUYE COLLEGE heading -->
-          <div class="card-college-name">HUYE COLLEGE</div>
-
-          <!-- Names -->
-          <div class="card-info-row">
-            <span class="card-info-label">Names:</span>
-            <span class="card-info-value" id="${prefix}-names">—</span>
-          </div>
-
-          <!-- Department -->
-          <div class="card-info-row">
-            <span class="card-info-label">Department:</span>
-            <span class="card-info-value dept-value" id="${prefix}-dept">—</span>
-          </div>
-
-          <!-- Option -->
-          <div class="card-info-row">
-            <span class="card-info-label">Option:</span>
-            <span class="card-info-value" id="${prefix}-option">—</span>
-          </div>
-
-          <!-- Academic year -->
-          <div class="card-info-row">
-            <span class="card-info-label">Academic year:</span>
-            <span class="card-info-value" id="${prefix}-year">—</span>
-          </div>
-
-          <!-- Level -->
-          <div class="card-info-row">
-            <span class="card-info-label">Level:</span>
-            <span class="card-info-value" id="${prefix}-level">—</span>
-          </div>
-
-          <!-- Valid until -->
-          <div class="card-info-row">
-            <span class="card-info-label">Valid until:</span>
-            <span class="card-info-value" id="${prefix}-valid">—</span>
-          </div>
-
-          <!-- Signature + QR -->
-          <div class="card-signature-area">
-            <!-- QR code -->
-            <div class="card-qr-block">
-              <div id="${prefix}-qr"></div>
-            </div>
-            <!-- Principal signature -->
-            <div class="card-signature-block">
-              <!-- Cursive signature shape -->
-              <svg class="card-signature-svg" viewBox="0 0 58 22" xmlns="http://www.w3.org/2000/svg">
-                <path d="M4 16 Q10 4 18 10 Q24 15 30 6 Q36 -1 42 8 Q48 15 54 10"
-                  stroke="#222" stroke-width="1.4" fill="none"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <div class="card-signature-line-el"></div>
-              <div class="card-signature-label">Principal</div>
-            </div>
-          </div>
-
-        </div><!-- /right col -->
-      </div><!-- /body -->
-
-      <!-- BOTTOM STRIPE -->
-      <div class="card-footer-stripe">
-        <span class="card-motto">Skills for a better destiny</span>
-      </div>
-
-    </div><!-- /front face -->
-
-    <!-- ═══════════════ BACK FACE ═══════════════ -->
-    <div class="id-card-back" id="${prefix}-back">
-      <div class="card-back-title">
-        <span>this card remains the property of:</span><br>
-        RP/Integrated Polytechnic Regional College – Huye<br>
-        Huye District – Southern Province
-      </div>
-      <div class="card-back-address">
-        <p class="back-blue-text">P.O BOX: 572 HUYE-RWANDA</p>
-        <p class="back-blue-text">E-mail: info@iprchuye.rp.ac.rw</p>
-        <p class="back-blue-text">Website: www.iprchuye.rp.ac.rw</p>
-      </div>
-      <div class="card-back-divider"></div>
-      <div class="card-back-footer">
-        <p>if found please return to the <span>ABOVE ADDRESS</span><br>
-        or to the nearest police station</p>
-      </div>
-    </div><!-- /back face -->
-
-  </div><!-- /inner -->
-</div><!-- /flip -->`;
-  },
-
-  /* ─────────────────────────────────────────────────────────
-     Convenience: flip the card over
-  ───────────────────────────────────────────────────────── */
-  flip(prefix) {
-    prefix = prefix || this.prefix;
-    const el = document.getElementById(`${prefix}-flip`);
-    if (el) el.classList.toggle('flipped');
-  },
-
-  /* ─────────────────────────────────────────────────────────
-     Download card as PDF (CR-80 landscape)
-  ───────────────────────────────────────────────────────── */
-  async downloadPDF(prefix, student, filename) {
-    prefix = prefix || this.prefix;
-    if (typeof html2canvas === 'undefined' || typeof jspdf === 'undefined') {
-      Toast.warning('PDF library not loaded', 'Please use the Print option instead.');
-      return;
-    }
-    Toast.info('Generating PDF…', 'Please wait.');
-    try {
-      const { jsPDF } = jspdf;
-      const W = 85.6, H = 54;
-      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [W, H] });
-
-      const frontEl = document.getElementById(`${prefix}-front`);
-      if (frontEl) {
-        const canvas = await html2canvas(frontEl, {
-          scale: 3, useCORS: true, allowTaint: true, backgroundColor: '#ffffff',
-        });
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.97), 'JPEG', 0, 0, W, H);
-      }
-
-      const backEl = document.getElementById(`${prefix}-back`);
-      if (backEl) {
-        pdf.addPage([W, H], 'landscape');
-        const backCanvas = await html2canvas(backEl, {
-          scale: 3, useCORS: true, allowTaint: true, backgroundColor: '#ffffff',
-        });
-        pdf.addImage(backCanvas.toDataURL('image/jpeg', 0.97), 'JPEG', 0, 0, W, H);
-      }
-
-      pdf.save(filename || `RP-Card-${student ? student.regNo : 'card'}.pdf`);
-      Toast.success('PDF Downloaded', filename || `RP-Card-${student ? student.regNo : 'card'}.pdf`);
-    } catch(e) {
-      console.error('PDF error:', e);
-      Toast.error('PDF Error', 'Could not generate PDF. Use Print instead.');
-    }
-  },
-
-  /* ─────────────────────────────────────────────────────────
-     Print the card
-  ───────────────────────────────────────────────────────── */
-  printCard(prefix) {
-    prefix = prefix || this.prefix;
-    const flipEl = document.getElementById(`${prefix}-flip`);
-    if (!flipEl) { window.print(); return; }
-
-    const existing = document.querySelector('.print-card-area');
-    if (existing) existing.remove();
-
-    const wrapper = document.createElement('div');
-    wrapper.className = 'print-card-area';
-    wrapper.style.cssText = 'position:fixed;left:0;top:0;z-index:999999;background:white;padding:5mm;';
-    const clone = flipEl.cloneNode(true);
-    clone.querySelectorAll('.id-card-flip.flipped').forEach(el => el.classList.remove('flipped'));
-    wrapper.appendChild(clone);
-    document.body.appendChild(wrapper);
-
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => wrapper.remove(), 600);
-    }, 160);
+  get watermark() {
+    if (window.RP_LOGO && window.RP_LOGO.watermarkSrc) return window.RP_LOGO.watermarkSrc;
+    const p = window.location.pathname.replace(/\\/g, '/');
+    const sub = /\/(admin|student)\//.test(p);
+    return (sub ? '../' : '') + 'assets/rp-watermark.png';
   },
 };
+
+const CardTemplate = {
+
+  prefix: 'ct',
+
+  // ----------------------------------
+  // RENDER
+  // ----------------------------------
+
+  render(containerEl, student, card, prefix) {
+    if (!containerEl) return;
+
+    prefix = prefix || this.prefix;
+
+    containerEl.innerHTML = this.getHTML(prefix);
+
+    this.populate(
+      containerEl,
+      student || {},
+      card || {},
+      prefix
+    );
+
+    this.bindSideButtons(containerEl, prefix);
+  },
+
+  // ----------------------------------
+  // FRONT / BACK BUTTONS
+  // ----------------------------------
+
+  bindSideButtons(containerEl, prefix) {
+
+    const frontBtn = containerEl.querySelector(
+      `#${prefix}-show-front`
+    );
+
+    const backBtn = containerEl.querySelector(
+      `#${prefix}-show-back`
+    );
+
+    if (frontBtn) {
+      frontBtn.addEventListener('click', () => {
+        this.showSide('front', prefix);
+      });
+    }
+
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        this.showSide('back', prefix);
+      });
+    }
+  },
+
+  showSide(side, prefix) {
+
+    const el = document.getElementById(
+      `${prefix || this.prefix}-flip`
+    );
+
+    if (!el) return;
+
+    el.classList.toggle('flipped', side === 'back');
+
+    const frontBtn = document.getElementById(
+      `${prefix || this.prefix}-show-front`
+    );
+
+    const backBtn = document.getElementById(
+      `${prefix || this.prefix}-show-back`
+    );
+
+    if (frontBtn) {
+      frontBtn.setAttribute(
+        'aria-pressed',
+        String(side === 'front')
+      );
+    }
+
+    if (backBtn) {
+      backBtn.setAttribute(
+        'aria-pressed',
+        String(side === 'back')
+      );
+    }
+  },
+
+  // ----------------------------------
+  // POPULATE STUDENT INFORMATION
+  // ----------------------------------
+
+  populate(containerEl, student, card, prefix) {
+
+    prefix = prefix || this.prefix;
+
+    if (!containerEl || !student) return;
+
+    const find = id =>
+      containerEl.querySelector(`#${prefix}-${id}`);
+
+    const set = (id, value) => {
+
+      const el = find(id);
+
+      if (!el) return;
+
+      el.textContent =
+        value === undefined ||
+        value === null ||
+        value === ''
+          ? '—'
+          : String(value);
+    };
+
+    const lookup = (fn, key, fallback) => {
+
+      try {
+
+        if (
+          typeof Storage !== 'undefined' &&
+          typeof Storage[fn] === 'function'
+        ) {
+          return Storage[fn](key);
+        }
+
+      } catch (error) {
+        console.warn('Storage lookup:', error);
+      }
+
+      return fallback || '';
+    };
+
+    // STUDENT INFORMATION
+
+    set(
+      'regno',
+      'Reg No: ' + (student.regNo || '—')
+    );
+
+    set(
+      'names',
+      student.fullName || student.name
+    );
+
+    set(
+      'dept',
+      lookup(
+        'getDeptName',
+        student.deptId,
+        student.deptName
+      )
+    );
+
+    set(
+      'option',
+      String(
+        lookup(
+          'getProgName',
+          student.progId,
+          student.progName
+        ) || ''
+      ).replace(
+        /^(Advanced )?Diploma in\s*/i,
+        ''
+      )
+    );
+
+    set(
+      'year',
+      lookup(
+        'getYearLabel',
+        student.academicYear,
+        student.academicYear
+      )
+    );
+
+    set(
+      'level',
+      lookup(
+        'getLevelName',
+        student.level,
+        student.level
+      )
+    );
+
+    // VALIDITY DATE
+
+    const expiry = card && card.expiryDate
+      ? new Date(card.expiryDate)
+      : null;
+
+    set(
+      'valid',
+      expiry && !Number.isNaN(expiry.getTime())
+        ? expiry.toLocaleDateString('en-GB', {
+            month: 'long',
+            year: 'numeric'
+          })
+        : ''
+    );
+
+    // SCHOOL LOGO
+
+    const logo = find('school-logo');
+
+    if (logo) {
+
+      logo.src = SCHOOL.logo;
+
+      logo.onerror = () => {
+        logo.style.display = 'none';
+      };
+    }
+
+    // SCHOOL WATERMARK
+
+    const watermark = find('school-watermark');
+
+    if (watermark) {
+
+      watermark.src = SCHOOL.watermark;
+
+      watermark.onerror = () => {
+        watermark.style.display = 'none';
+      };
+    }
+
+    // STUDENT PHOTO
+
+    const photo = find('photowrap');
+
+    if (photo) {
+
+      photo.replaceChildren();
+
+      if (student.photo) {
+
+        const img = new Image();
+
+        img.alt = 'Student photograph';
+
+        img.onload = () => {
+          photo.replaceChildren(img);
+        };
+
+        img.onerror = () => {
+          photo.textContent = 'PHOTO';
+        };
+
+        img.src = student.photo;
+
+      } else {
+
+        photo.textContent = 'PHOTO';
+
+      }
+    }
+
+    // UNIQUE QR VERIFICATION
+
+    const qr = find('qr');
+
+    if (qr) {
+
+      qr.replaceChildren();
+
+      const verificationValue =
+        card &&
+        (card.verifyUrl || card.verifyRef);
+
+      if (
+        verificationValue &&
+        typeof QRGen !== 'undefined' &&
+        typeof QRGen.generate === 'function'
+      ) {
+
+        try {
+
+          QRGen.generate(
+            qr,
+            String(verificationValue),
+            {
+              width: 68,
+              height: 68
+            }
+          );
+
+        } catch (error) {
+
+          console.error('QR generation failed:', error);
+
+          qr.textContent = 'QR unavailable';
+
+        }
+
+      } else {
+
+        qr.textContent = 'QR unavailable';
+
+      }
+    }
+  },
+
+  // ----------------------------------
+  // HTML STRUCTURE
+  // ----------------------------------
+
+  getHTML(prefix) {
+
+    prefix = prefix || this.prefix;
+
+    const row = (label, id) => `
+      <div class="card-info-row">
+
+        <span class="card-info-label">
+          ${label}:
+        </span>
+
+        <span
+          class="card-info-value"
+          id="${prefix}-${id}"
+        >—</span>
+
+      </div>
+    `;
+
+    return `
+
+      <div class="card-preview-shell">
+
+        <div
+          class="id-card-flip"
+          id="${prefix}-flip"
+        >
+
+          <div class="id-card-inner">
+
+            <!-- =====================
+                 FRONT SIDE
+            ====================== -->
+
+            <div
+              class="id-card-front"
+              id="${prefix}-front"
+            >
+
+              <!-- WATERMARK -->
+
+              <img
+                class="card-school-watermark"
+                id="${prefix}-school-watermark"
+                alt=""
+              >
+
+              <!-- HEADER -->
+
+              <div class="card-header">
+
+                <div class="card-logo-wrap">
+
+                  <img
+                    class="card-logo-image"
+                    id="${prefix}-school-logo"
+                    src="${SCHOOL.logo}"
+                    alt="RP logo"
+                  >
+
+                </div>
+
+                <div class="card-heading">
+
+                  <div class="card-banner">
+                    STUDENT CARD
+                  </div>
+
+                  <div class="card-college-name">
+                    ${SCHOOL.name}
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- BODY -->
+
+              <div class="card-body-area">
+
+                <!-- LEFT COLUMN -->
+
+                <div class="card-left-col">
+
+                  <div
+                    class="card-photo-wrap"
+                    id="${prefix}-photowrap"
+                  >
+                    PHOTO
+                  </div>
+
+                  <div
+                    class="card-reg-no"
+                    id="${prefix}-regno"
+                  >
+                    Reg No: —
+                  </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN -->
+
+                <div class="card-right-col">
+
+                  <div class="card-details">
+
+                    ${row('Names', 'names')}
+
+                    ${row('Department', 'dept')}
+
+                    ${row('Option', 'option')}
+
+                    ${row('Academic year', 'year')}
+
+                    ${row('Level', 'level')}
+
+                    ${row('Valid until', 'valid')}
+
+                  </div>
+
+                  <!-- QR AND AUTHORIZATION -->
+
+                  <div class="card-approval-row">
+
+                    <div class="card-qr-area">
+
+                      <div
+                        class="card-qr-block"
+                        id="${prefix}-qr"
+                      ></div>
+
+                      <small>DEMO QR</small>
+
+                    </div>
+
+                    <div class="card-signature">
+
+                      <div class="signature-line"></div>
+
+                      <strong>Principal</strong>
+
+                      <small>
+                        Authorization area
+                      </small>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- FOOTER -->
+
+              <div class="card-footer-stripe">
+
+                ${SCHOOL.motto}
+
+              </div>
+
+              <!-- DEMONSTRATION NOTICE -->
+
+              <div class="card-watermark">
+                DEMONSTRATION ONLY
+              </div>
+
+            </div>
+
+
+            <!-- =====================
+                 BACK SIDE
+            ====================== -->
+
+            <div
+              class="id-card-back"
+              id="${prefix}-back"
+            >
+
+              <img
+                class="card-school-watermark"
+                src="${SCHOOL.watermark}"
+                alt=""
+              >
+
+              <div class="back-content">
+
+                <p class="back-property">
+                  This sample card remains the property of:
+                </p>
+
+                <h3 class="back-school">
+                  RP / INTEGRATED POLYTECHNIC
+                  REGIONAL COLLEGE - HUYE
+                </h3>
+
+                <p class="back-location">
+                  ${SCHOOL.district}
+                </p>
+
+                <div class="back-contact">
+
+                  <p>
+                    ${SCHOOL.address}
+                  </p>
+
+                  <p>
+                    E-mail:
+                    <span>${SCHOOL.email}</span>
+                  </p>
+
+                  <p>
+                    Website:
+                    <span>${SCHOOL.website}</span>
+                  </p>
+
+                </div>
+
+              </div>
+
+              <div class="card-back-footer">
+
+                If found, please return to the
+                institution at the address above
+
+                <br>
+
+                or to the nearest police station.
+
+              </div>
+
+              <div class="card-watermark">
+                DEMONSTRATION ONLY
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- SIDE SWITCHING -->
+
+        <div class="card-side-controls">
+
+          <button
+            type="button"
+            id="${prefix}-show-front"
+            class="card-side-button active"
+            aria-pressed="true"
+          >
+            Show front
+          </button>
+
+          <button
+            type="button"
+            id="${prefix}-show-back"
+            class="card-side-button"
+            aria-pressed="false"
+          >
+            Show back
+          </button>
+
+        </div>
+
+      </div>
+
+    `;
+  },
+
+  // ----------------------------------
+  // ORIGINAL FLIP API
+  // ----------------------------------
+
+  flip(prefix) {
+
+    const el = document.getElementById(
+      `${prefix || this.prefix}-flip`
+    );
+
+    if (!el) return;
+
+    const showBack = !el.classList.contains('flipped');
+
+    this.showSide(
+      showBack ? 'back' : 'front',
+      prefix
+    );
+  },
+
+  // ----------------------------------
+  // PDF DOWNLOAD
+  // ----------------------------------
+
+  async downloadPDF(prefix, student, filename) {
+
+    prefix = prefix || this.prefix;
+
+    const JsPDF =
+      window.jspdf?.jsPDF ||
+      window.jsPDF;
+
+    if (
+      typeof html2canvas === 'undefined' ||
+      !JsPDF
+    ) {
+
+      alert(
+        'PDF libraries are missing. Load html2canvas and jsPDF.'
+      );
+
+      return;
+    }
+
+    const stage = document.createElement('div');
+
+    stage.className = 'card-export';
+
+    document.body.appendChild(stage);
+
+    try {
+
+      const pdf = new JsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: [85.6, 54]
+      });
+
+      for (
+        const [i, side] of ['front', 'back'].entries()
+      ) {
+
+        const face = document.getElementById(
+          `${prefix}-${side}`
+        );
+
+        if (!face) {
+          throw new Error('Card side not found');
+        }
+
+        const copy = face.cloneNode(true);
+
+        copy.classList.add('export-face');
+
+        const originalCanvas =
+          face.querySelector('canvas');
+
+        const copiedCanvas =
+          copy.querySelector('canvas');
+
+        if (originalCanvas && copiedCanvas) {
+
+          copiedCanvas.width = originalCanvas.width;
+          copiedCanvas.height = originalCanvas.height;
+
+          copiedCanvas.getContext('2d').drawImage(
+            originalCanvas,
+            0,
+            0
+          );
+        }
+
+        stage.replaceChildren(copy);
+
+        const canvas = await html2canvas(copy, {
+          scale: 3,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false
+        });
+
+        if (i > 0) {
+          pdf.addPage([85.6, 54], 'landscape');
+        }
+
+        pdf.addImage(
+          canvas.toDataURL('image/png'),
+          'PNG',
+          0,
+          0,
+          85.6,
+          54
+        );
+      }
+
+      const regNo =
+        student?.regNo || 'sample';
+
+      const outputName =
+        filename ||
+        `Huye-College-Demo-${regNo}.pdf`;
+
+      pdf.save(outputName);
+
+    } catch (error) {
+
+      console.error('PDF error:', error);
+
+      alert('PDF generation failed. Please try Print.');
+
+    } finally {
+
+      stage.remove();
+
+    }
+  },
+
+  // ----------------------------------
+  // PRINT BOTH SIDES
+  // ----------------------------------
+
+  printCard(prefix) {
+
+    prefix = prefix || this.prefix;
+
+    const source = document.getElementById(
+      `${prefix}-flip`
+    );
+
+    if (!source) return;
+
+    const area = document.createElement('div');
+
+    area.className = 'print-card-area';
+
+    ['front', 'back'].forEach(side => {
+
+      const face = document.getElementById(
+        `${prefix}-${side}`
+      );
+
+      if (!face) return;
+
+      const clone = face.cloneNode(true);
+
+      clone.classList.add('print-face');
+
+      const originalCanvas =
+        face.querySelector('canvas');
+
+      const copiedCanvas =
+        clone.querySelector('canvas');
+
+      if (originalCanvas && copiedCanvas) {
+
+        copiedCanvas.width = originalCanvas.width;
+        copiedCanvas.height = originalCanvas.height;
+
+        copiedCanvas.getContext('2d').drawImage(
+          originalCanvas,
+          0,
+          0
+        );
+      }
+
+      area.appendChild(clone);
+
+    });
+
+    document.body.appendChild(area);
+
+    const cleanup = () => {
+      area.remove();
+      window.removeEventListener('afterprint', cleanup);
+    };
+
+    window.addEventListener('afterprint', cleanup);
+
+    window.print();
+  }
+
+};
+
+
+// GLOBAL API
 
 window.CardTemplate = CardTemplate;

@@ -334,7 +334,9 @@
 <!-- Page loader -->
 <div id="page-loader">
   <div class="loader-logo">
-    <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <img src="assets/rp-logo.png" alt="Rwanda Polytechnic" style="width:72px;height:72px;object-fit:contain;filter:brightness(0) invert(1);opacity:0.9"
+         onerror="this.style.display='none';document.getElementById('loader-logo-fallback').style.display='block'">
+    <svg id="loader-logo-fallback" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:none">
       <circle cx="30" cy="30" r="28" fill="white" fill-opacity="0.1" stroke="white" stroke-opacity="0.3" stroke-width="2"/>
       <text x="50%" y="55%" text-anchor="middle" font-size="22" font-weight="900" fill="white" font-family="Arial">RP</text>
     </svg>
@@ -357,16 +359,13 @@
     <div class="hero-info">
       <div class="college-brand">
         <div class="logo-wrap">
-          <!-- RP Logo SVG inline -->
-          <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- RP Official Logo — resolved by rp-logo-assets.js -->
+          <img data-rp-logo="full" src="" alt="Rwanda Polytechnic" style="width:52px;height:52px;object-fit:contain;display:none">
+          <!-- fallback while asset loads -->
+          <svg id="login-logo-fallback" width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="26" cy="26" r="22" fill="#E3F2FD"/>
             <text x="50%" y="58%" text-anchor="middle" font-size="20" font-weight="900" fill="#1565C0" font-family="Arial Black">RP</text>
             <circle cx="26" cy="26" r="22" fill="none" stroke="#1565C0" stroke-width="2.5"/>
-            <!-- gear tooth hints -->
-            <circle cx="26" cy="4"  r="2" fill="#43A047"/>
-            <circle cx="26" cy="48" r="2" fill="#43A047"/>
-            <circle cx="4"  cy="26" r="2" fill="#F9A825"/>
-            <circle cx="48" cy="26" r="2" fill="#F9A825"/>
           </svg>
         </div>
         <div>
@@ -394,8 +393,11 @@
     <!-- Right: Login Card -->
     <div class="login-card">
       <div class="card-brand">
-        <div class="logo-box">
-          <i class="bi bi-credit-card-2-front-fill"></i>
+        <div class="logo-box" style="background:transparent;border:none;padding:0;width:72px;height:72px;display:flex;align-items:center;justify-content:center;margin:0 auto 0.75rem">
+          <img data-rp-logo src="" alt="Rwanda Polytechnic"
+               style="width:72px;height:72px;object-fit:contain"
+               onerror="this.style.display='none';document.getElementById('card-logo-fallback').style.display='flex'">
+          <div id="card-logo-fallback" style="display:none;width:60px;height:60px;background:var(--rp-blue);border-radius:12px;align-items:center;justify-content:center;color:white;font-size:1.4rem;font-weight:900">RP</div>
         </div>
         <h4>RP Huye SmartCard</h4>
         <p>Sign in to access your portal</p>
@@ -550,6 +552,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/rp-logo-assets.js"></script>
 
 <script>
   // If already logged in, redirect (only after page loads to avoid loop)

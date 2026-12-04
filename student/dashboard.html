@@ -2,82 +2,33 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Dashboard – RP Huye SmartCard</title>
+  <title>Dashboard – RP Huye Student Portal</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/student.css"><link rel="stylesheet" href="../css/cards.css"><link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/student.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body class="student-portal">
-<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading Portal…</div></div>
-<div class="sidebar-backdrop"></div>
 
-<!-- TOP BAR -->
-<header class="student-topbar">
-  <div class="student-topbar-info">
-    <span class="topbar-contact"><i class="bi bi-telephone me-1"></i>+250 791 447 408 &nbsp;|&nbsp; <i class="bi bi-envelope me-1"></i>info@iprchuye.rp.ac.rw</span>
-    <span>Academic Year: <strong id="topbar-year-label">2026–2027</strong> &nbsp;|&nbsp; <a href="https://www.rp.ac.rw" target="_blank">www.rp.ac.rw</a></span>
-  </div>
-  <div class="student-navbar">
-    <a href="../index.html" class="nav-brand">
-      <div class="brand-logo-wrap"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#E3F2FD"/><text x="50%" y="62%" text-anchor="middle" font-size="12" font-weight="900" fill="#1565C0" font-family="Arial Black">RP</text></svg></div>
-      <div><div class="brand-name">RP SmartCard</div><div class="brand-sub">Student Portal</div></div>
-    </a>
-    <div class="nav-spacer"></div>
-    <!-- Mobile menu btn -->
-    <button class="btn btn-link text-white d-xl-none me-1 p-1" onclick="document.getElementById('student-sidebar').classList.toggle('mobile-open');document.querySelector('.sidebar-backdrop').classList.toggle('show')">
-      <i class="bi bi-list fs-4"></i>
-    </button>
-    <div class="d-none d-xl-flex gap-1">
-      <a href="dashboard.html" class="student-nav-link active"><i class="bi bi-house-fill me-1"></i>Dashboard</a>
-      <a href="profile.html"   class="student-nav-link"><i class="bi bi-person-circle me-1"></i>Profile</a>
-      <a href="my-card.html"   class="student-nav-link"><i class="bi bi-credit-card-fill me-1"></i>My Card</a>
-      <a href="notifications.html" class="student-nav-link"><i class="bi bi-bell-fill me-1"></i>Notifications</a>
-    </div>
-    <div class="d-flex align-items-center gap-2 ms-2">
-      <span class="student-year-badge" id="student-year-badge">2026-2027</span>
-      <div class="dropdown">
-        <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
-          <div class="avatar avatar-sm text-white" id="student-nav-avatar" style="background:var(--rp-teal);font-weight:700">?</div>
-          <span class="d-none d-md-block text-white" style="font-size:0.8375rem;font-weight:600" id="student-nav-name">Student</span>
-          <i class="bi bi-chevron-down text-white" style="font-size:0.65rem"></i>
-        </div>
-        <ul class="dropdown-menu dropdown-menu-end shadow" style="border:none;border-radius:0.75rem">
-          <li><a class="dropdown-item" href="profile.html"><i class="bi bi-person-circle me-2"></i>My Profile</a></li>
-          <li><a class="dropdown-item" href="my-card.html"><i class="bi bi-credit-card-fill me-2"></i>My Card</a></li>
-          <li><a class="dropdown-item" href="settings.html"><i class="bi bi-gear me-2"></i>Settings</a></li>
-          <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item text-danger" href="#" data-action="logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</header>
+<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading Portal…</div></div>
+<div class="sidebar-backdrop" id="sp-backdrop"></div>
+
+<!-- Layout injected by StudentLayout.init() -->
+<div id="sp-topbar"></div>
 
 <div class="student-layout">
+  <div id="sp-sidebar"></div>
 
-  <!-- SIDEBAR (mobile + desktop) -->
-  <aside class="student-sidebar" id="student-sidebar">
-    <div class="px-2 py-1">
-      <div class="nav-section-label" style="color:rgba(255,255,255,0.4);padding:0.75rem 0.875rem 0.3rem;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:600">Student Menu</div>
-      <div class="nav-item-wrapper"><a href="dashboard.html" class="nav-link-rp active"><i class="nav-icon bi bi-house-fill"></i><span class="nav-label">Dashboard</span></a></div>
-      <div class="nav-item-wrapper"><a href="profile.html"   class="nav-link-rp"><i class="nav-icon bi bi-person-circle"></i><span class="nav-label">My Profile</span></a></div>
-      <div class="nav-item-wrapper"><a href="my-card.html"   class="nav-link-rp"><i class="nav-icon bi bi-credit-card-2-front-fill"></i><span class="nav-label">My Student Card</span></a></div>
-      <div class="nav-item-wrapper"><a href="card-requests.html" class="nav-link-rp"><i class="nav-icon bi bi-inbox-fill"></i><span class="nav-label">Card Requests</span></a></div>
-      <div class="nav-item-wrapper"><a href="notifications.html" class="nav-link-rp"><i class="nav-icon bi bi-bell-fill"></i><span class="nav-label">Notifications</span></a></div>
-      <div class="nav-item-wrapper"><a href="support.html" class="nav-link-rp"><i class="nav-icon bi bi-headset"></i><span class="nav-label">Help &amp; Support</span></a></div>
-      <div class="nav-item-wrapper"><a href="settings.html" class="nav-link-rp"><i class="nav-icon bi bi-gear-fill"></i><span class="nav-label">Settings</span></a></div>
-      <hr style="border-color:rgba(255,255,255,0.08);margin:0.5rem 0.875rem">
-      <div class="nav-item-wrapper"><a href="#" class="nav-link-rp text-danger" data-action="logout"><i class="nav-icon bi bi-box-arrow-right"></i><span class="nav-label">Sign Out</span></a></div>
-    </div>
-  </aside>
-
-  <!-- MAIN -->
   <main class="student-main">
-    <!-- Welcome Banner -->
-    <div class="student-welcome-banner mb-4" id="welcome-banner">
-      <div class="welcome-photo avatar avatar-xl" id="welcome-photo">?</div>
+
+    <!-- Welcome banner -->
+    <div class="student-welcome-banner" id="welcome-banner">
+      <div class="welcome-photo" id="welcome-photo">?</div>
       <div class="flex-1">
-        <h3 id="welcome-name">Welcome, Student!</h3>
+        <h3 id="welcome-name">Welcome!</h3>
         <div class="welcome-meta">
           <span id="w-regno"></span>
           <span class="welcome-sep">|</span>
@@ -85,179 +36,190 @@
           <span class="welcome-sep">|</span>
           <span id="w-level"></span>
         </div>
-        <div class="mt-2">
-          <span class="badge bg-white text-rp-blue fw-600 me-1" style="font-size:0.75rem" id="w-status-badge">Active</span>
-          <span class="badge" style="background:rgba(255,255,255,0.15);color:white;font-size:0.75rem" id="w-year-badge">2026-2027</span>
+        <div class="welcome-badges">
+          <span class="welcome-badge" id="w-status-badge">Active</span>
+          <span class="welcome-badge" id="w-year-badge">2026-2027</span>
         </div>
       </div>
     </div>
 
-    <!-- Student Info Card (AIS style) -->
-    <div class="bg-white rounded-4 border mb-4" style="border-color:var(--border-light)!important;overflow:hidden">
-      <div class="section-header-teal m-3 mb-0"><i class="bi bi-person-badge me-2"></i>Admission Details</div>
-      <div class="p-3">
+    <!-- Stat row -->
+    <div class="row g-3 mb-4" id="dash-stats"></div>
+
+    <!-- Quick actions -->
+    <div class="sp-card mb-4">
+      <div class="sp-card-header">
+        <h6><i class="bi bi-lightning-charge-fill text-warning"></i>Quick Actions</h6>
+      </div>
+      <div class="sp-card-body">
+        <div class="quick-actions">
+          <a href="my-card.html"           class="quick-action-btn"><div class="qa-icon"><i class="bi bi-credit-card-2-front-fill"></i></div><div class="qa-label">View My Card</div></a>
+          <a href="my-card.html#download"  class="quick-action-btn"><div class="qa-icon"><i class="bi bi-download"></i></div><div class="qa-label">Download Card</div></a>
+          <a href="card-requests.html"     class="quick-action-btn"><div class="qa-icon"><i class="bi bi-inbox-fill"></i></div><div class="qa-label">Request Card</div></a>
+          <a href="profile.html"           class="quick-action-btn"><div class="qa-icon"><i class="bi bi-person-gear"></i></div><div class="qa-label">My Profile</div></a>
+          <a href="notifications.html"     class="quick-action-btn"><div class="qa-icon"><i class="bi bi-bell-fill"></i></div><div class="qa-label">Notifications</div></a>
+          <a href="support.html"           class="quick-action-btn"><div class="qa-icon"><i class="bi bi-headset"></i></div><div class="qa-label">Support</div></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admission details -->
+    <div class="sp-card mb-4">
+      <div class="sp-card-header">
+        <h6><i class="bi bi-person-badge text-rp-teal"></i>Admission Details</h6>
+      </div>
+      <div class="sp-card-body pt-2">
         <div class="row g-2" id="admission-details-row" style="font-size:0.875rem"></div>
       </div>
     </div>
 
-    <!-- Dashboard Cards Row -->
-    <div class="row g-3 mb-4" id="student-dash-stats"></div>
-
-    <!-- Quick Actions -->
-    <div class="bg-white rounded-4 border p-3 mb-4" style="border-color:var(--border-light)!important">
-      <h6 class="fw-700 mb-3"><i class="bi bi-lightning-charge-fill me-2 text-rp-blue"></i>Quick Actions</h6>
-      <div class="quick-actions">
-        <a href="my-card.html" class="quick-action-btn"><div class="qa-icon"><i class="bi bi-credit-card-2-front-fill"></i></div><div class="qa-label">View My Card</div></a>
-        <a href="my-card.html#download" class="quick-action-btn"><div class="qa-icon"><i class="bi bi-download"></i></div><div class="qa-label">Download Card</div></a>
-        <a href="card-requests.html" class="quick-action-btn"><div class="qa-icon"><i class="bi bi-inbox-fill"></i></div><div class="qa-label">Request Card</div></a>
-        <a href="profile.html" class="quick-action-btn"><div class="qa-icon"><i class="bi bi-person-gear"></i></div><div class="qa-label">Update Profile</div></a>
-        <a href="notifications.html" class="quick-action-btn"><div class="qa-icon"><i class="bi bi-bell-fill"></i></div><div class="qa-label">Notifications</div></a>
-        <a href="support.html" class="quick-action-btn"><div class="qa-icon"><i class="bi bi-headset"></i></div><div class="qa-label">Support</div></a>
-      </div>
-    </div>
-
-    <!-- Bottom Row: Card Status + Notifications -->
+    <!-- Card status + Recent notifications -->
     <div class="row g-4">
-      <div class="col-md-6">
+      <div class="col-lg-6">
         <div class="student-card-section">
-          <h6 class="fw-700 mb-3"><i class="bi bi-credit-card-2-front-fill me-2 text-rp-blue"></i>My Student Card</h6>
+          <h6 class="fw-700 mb-3" style="font-size:0.9375rem"><i class="bi bi-credit-card-2-front-fill me-2 text-rp-blue"></i>My Student Card</h6>
           <div id="student-card-status-panel"></div>
         </div>
       </div>
-      <div class="col-md-6">
-        <div class="bg-white rounded-4 border p-3" style="border-color:var(--border-light)!important">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <h6 class="fw-700 mb-0"><i class="bi bi-bell-fill me-2 text-rp-blue"></i>Recent Notifications</h6>
-            <a href="notifications.html" style="font-size:0.8rem">View all</a>
+      <div class="col-lg-6">
+        <div class="sp-card h-100">
+          <div class="sp-card-header">
+            <h6><i class="bi bi-bell-fill text-rp-blue"></i>Recent Notifications</h6>
+            <a href="notifications.html" style="font-size:0.8rem;color:var(--rp-blue)">View all</a>
           </div>
           <div id="student-notif-list"></div>
         </div>
       </div>
     </div>
+
   </main>
 </div>
 
-<!-- Portal Footer -->
-<footer class="portal-footer-pattern">
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2" style="color:rgba(255,255,255,0.65);font-size:0.775rem">
-    <div><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='white' fill-opacity='0.15' stroke='white' stroke-opacity='0.3' stroke-width='1.5'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-size='12' font-weight='900' fill='white' font-family='Arial'%3ERP%3C/text%3E%3C/svg%3E' alt="RP" style="width:30px;vertical-align:middle;margin-right:0.5rem"> Rwanda Polytechnic – Huye College</div>
-    <div>&copy; 2026 RP Huye SmartCard v1.0 | Student Portal</div>
-  </div>
-</footer>
-
+<div id="sp-footer"></div>
 <div class="toast-container"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script><script src="../js/notifications.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/notifications.js"></script>
+<script src="../js/rp-logo-assets.js"></script>
+<script src="../js/student-layout.js"></script>
 <script>
 Auth.requireStudent();
 const studentUser = Auth.getCurrentUser();
 const student     = Storage.getStudent(studentUser.id);
 
+StudentLayout.init('dashboard');
+
 document.addEventListener('DOMContentLoaded', () => {
   if (!student) { Auth.logout(); return; }
 
-  // Navbar
-  const navAvatar = document.getElementById('student-nav-avatar');
-  if (navAvatar) navAvatar.textContent = getInitials(student.fullName);
-  const navName = document.getElementById('student-nav-name');
-  if (navName) navName.textContent = student.firstName;
-
-  // Welcome banner
+  /* Welcome banner */
   const hour = new Date().getHours();
-  const greeting = hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   document.getElementById('welcome-name').textContent = `${greeting}, ${student.firstName}!`;
 
   const photoEl = document.getElementById('welcome-photo');
   if (student.photo) {
-    photoEl.innerHTML = `<img src="${student.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.parentElement.textContent='${getInitials(student.fullName)}'">`;
+    photoEl.innerHTML = `<img src="${student.photo}" onerror="this.parentElement.textContent='${getInitials(student.fullName)}'">`;
   } else {
     photoEl.textContent = getInitials(student.fullName);
   }
 
-  document.getElementById('w-regno').textContent = student.regNo;
-  document.getElementById('w-dept').textContent  = Storage.getDeptName(student.deptId).split(' ').slice(0,3).join(' ');
-  document.getElementById('w-level').textContent = Storage.getLevelName(student.level);
+  document.getElementById('w-regno').textContent      = student.regNo;
+  document.getElementById('w-dept').textContent       = Storage.getDeptName(student.deptId).split(' ').slice(0,3).join(' ');
+  document.getElementById('w-level').textContent      = Storage.getLevelName(student.level);
   document.getElementById('w-status-badge').textContent = student.status;
   document.getElementById('w-year-badge').textContent   = Storage.getYearLabel(student.academicYear);
-  document.getElementById('student-year-badge').textContent = Storage.getYearLabel(student.academicYear);
 
-  // Admission details
+  /* Admission details */
   document.getElementById('admission-details-row').innerHTML = [
     ['Registration Number', `<strong>${student.regNo}</strong>`],
-    ['Index Number', student.id],
-    ['Name', `<strong>${student.fullName}</strong>`],
-    ['Email', student.email],
-    ['College', 'Huye College'],
-    ['Department', Storage.getDeptName(student.deptId)],
-    ['Program/Option', Storage.getProgName(student.progId)],
-    ['Sponsorship', student.sponsorship || 'Government'],
-  ].map(([label,value])=>`<div class="col-md-6"><span class="text-muted">${escHtml(label)}: </span>${value}</div>`).join('');
+    ['Student Name',        `<strong>${student.fullName}</strong>`],
+    ['Email',               student.email],
+    ['College',             'Huye College'],
+    ['Department',          Storage.getDeptName(student.deptId)],
+    ['Program / Option',    Storage.getProgName(student.progId)],
+    ['Academic Year',       Storage.getYearLabel(student.academicYear)],
+    ['Sponsorship',         student.sponsorship || 'Government'],
+  ].map(([label, value]) =>
+    `<div class="col-md-6"><span class="text-muted" style="font-size:0.8rem">${escHtml(label)}: </span>${value}</div>`
+  ).join('');
 
-  // Stats
-  const card = Storage.getCardByStudent(student.id);
-  const requests = Storage.getRequests().filter(r=>r.studentId===student.id);
+  /* Stats */
+  const card     = Storage.getCardByStudent(student.id);
+  const requests = Storage.getRequests().filter(r => r.studentId === student.id);
   const notifs   = Notifications.getForUser(student.id, student.deptId);
-  const unread   = notifs.filter(n=>!n.readBy.includes(student.id)).length;
+  const unread   = notifs.filter(n => !n.readBy.includes(student.id)).length;
 
-  document.getElementById('student-dash-stats').innerHTML = [
-    { label:'My Card Status', value: card ? card.status.toUpperCase() : 'NOT ISSUED', icon:'bi-credit-card-2-front-fill', cls:'stat-blue', link:'my-card.html' },
-    { label:'Card Requests',  value: requests.length, icon:'bi-inbox-fill', cls:'stat-teal', link:'card-requests.html' },
-    { label:'Notifications',  value: notifs.length, icon:'bi-bell-fill', cls:'stat-yellow', link:'notifications.html' },
-    { label:'Unread Notifs',  value: unread, icon:'bi-bell-slash-fill', cls:'stat-orange', link:'notifications.html' },
-  ].map(s=>`<div class="col-6 col-md-3"><a href="${s.link}" class="stat-card ${s.cls} d-block text-decoration-none"><div class="stat-icon"><i class="bi ${s.icon}"></i></div><div class="stat-value" style="font-size:1.25rem">${s.value}</div><div class="stat-label">${s.label}</div></a></div>`).join('');
+  document.getElementById('dash-stats').innerHTML = [
+    { label:'Card Status',   value: card ? card.status.toUpperCase() : 'NOT ISSUED', icon:'bi-credit-card-2-front-fill', cls:'sp-blue',   link:'my-card.html'       },
+    { label:'Card Requests', value: requests.length,                                 icon:'bi-inbox-fill',                cls:'sp-teal',   link:'card-requests.html' },
+    { label:'Notifications', value: notifs.length,                                   icon:'bi-bell-fill',                 cls:'sp-yellow', link:'notifications.html' },
+    { label:'Unread',        value: unread,                                           icon:'bi-bell-slash-fill',           cls:'sp-orange', link:'notifications.html' },
+  ].map(s => `
+    <div class="col-6 col-md-3">
+      <a href="${s.link}" class="sp-stat ${s.cls}">
+        <div class="sp-stat-icon"><i class="bi ${s.icon}"></i></div>
+        <div class="sp-stat-value">${s.value}</div>
+        <div class="sp-stat-label">${s.label}</div>
+      </a>
+    </div>`).join('');
 
-  // Card status panel
-  const cardPanel = document.getElementById('student-card-status-panel');
+  /* Card status panel */
+  const cp = document.getElementById('student-card-status-panel');
   if (card) {
     const isExpired = new Date(card.expiryDate) < new Date();
-    cardPanel.innerHTML = `
-      <div class="d-flex align-items-center justify-content-between mb-2">
+    const valid     = card.status === 'active' && !isExpired;
+    cp.innerHTML = `
+      <div class="d-flex align-items-center justify-content-between mb-3">
         <span class="card-number-display">${card.cardNo}</span>
-        <div class="card-status-indicator ${card.status==='active'&&!isExpired?'valid':'expired'}">
-          ${card.status==='active'&&!isExpired?'Valid':'Expired/Inactive'}
-        </div>
+        <div class="card-status-indicator ${valid ? 'valid' : 'expired'}">${valid ? 'Valid' : 'Expired/Inactive'}</div>
       </div>
       <div class="detail-row" style="font-size:0.8rem"><div class="detail-label">Issue Date</div><div class="detail-value">${formatDate(card.issueDate)}</div></div>
       <div class="detail-row" style="font-size:0.8rem"><div class="detail-label">Valid Until</div><div class="detail-value">${formatDate(card.expiryDate)}</div></div>
       <div class="d-flex gap-2 mt-3">
-        <a href="my-card.html" class="btn btn-sm text-white flex-1" style="background:var(--rp-blue)"><i class="bi bi-eye me-1"></i>View Card</a>
-        <a href="my-card.html" class="btn btn-sm btn-light border flex-1"><i class="bi bi-download me-1"></i>Download</a>
+        <a href="my-card.html" class="btn btn-sm text-white flex-fill" style="background:var(--rp-blue)"><i class="bi bi-eye me-1"></i>View Card</a>
+        <a href="my-card.html" class="btn btn-sm btn-light border flex-fill"><i class="bi bi-download me-1"></i>Download</a>
       </div>`;
   } else {
-    cardPanel.innerHTML = `
-      <div class="empty-state py-3"><div class="empty-icon"><i class="bi bi-credit-card"></i></div><h5>No Card Yet</h5><p>Your student ID card has not been generated yet.</p>
-      <a href="card-requests.html" class="btn btn-sm text-white mt-2" style="background:var(--rp-blue)"><i class="bi bi-inbox-fill me-1"></i>Request a Card</a></div>`;
+    cp.innerHTML = `
+      <div class="sp-empty py-3">
+        <div class="sp-empty-icon"><i class="bi bi-credit-card"></i></div>
+        <h5 style="font-size:1rem">No Card Yet</h5>
+        <p>Your student ID card has not been generated yet.</p>
+        <a href="card-requests.html" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-inbox-fill me-1"></i>Request a Card</a>
+      </div>`;
   }
 
-  // Notifications
-  const notifList = document.getElementById('student-notif-list');
-  const catIcons = { 'card-ready':'bi-credit-card-fill','request-update':'bi-arrow-repeat','registration':'bi-person-check-fill','announcement':'bi-megaphone-fill' };
-  const catColors= { 'card-ready':'var(--rp-blue)','request-update':'var(--rp-teal)','registration':'var(--rp-yellow)','announcement':'var(--rp-purple)' };
+  /* Recent notifications */
+  const catIcons  = { 'card-ready':'bi-credit-card-fill','request-update':'bi-arrow-repeat','registration':'bi-person-check-fill','announcement':'bi-megaphone-fill' };
+  const catColors = { 'card-ready':'var(--rp-blue)','request-update':'var(--rp-teal)','registration':'var(--rp-yellow)','announcement':'var(--rp-purple)' };
+  const nl = document.getElementById('student-notif-list');
 
   if (!notifs.length) {
-    notifList.innerHTML = `<div class="text-center text-muted small py-3"><i class="bi bi-bell-slash d-block fs-3 mb-2"></i>No notifications yet.</div>`;
+    nl.innerHTML = `<div class="text-center text-muted small py-4"><i class="bi bi-bell-slash d-block fs-3 mb-2"></i>No notifications yet.</div>`;
   } else {
-    notifList.innerHTML = notifs.slice(0,5).map(n => {
-      const unreadN = !n.readBy.includes(student.id);
-      const icon  = catIcons[n.category] || 'bi-megaphone-fill';
-      const color = catColors[n.category] || 'var(--rp-blue)';
+    nl.innerHTML = notifs.slice(0, 5).map(n => {
+      const isUnread = !n.readBy.includes(student.id);
+      const icon     = catIcons[n.category]  || 'bi-megaphone-fill';
+      const color    = catColors[n.category] || 'var(--rp-blue)';
       return `
-        <div class="d-flex gap-2 p-2 rounded-3 mb-1 ${unreadN?'bg-rp-pale':''}" style="font-size:0.8125rem;cursor:pointer" onclick="markNotifRead('${n.id}',this)">
-          <div style="width:28px;height:28px;border-radius:50%;background:${color}22;color:${color};display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0"><i class="bi ${icon}"></i></div>
+        <div class="notif-row${isUnread ? ' unread' : ''}" onclick="markNotifRead('${n.id}',this)">
+          <div class="notif-icon-wrap" style="background:${color}22;color:${color}"><i class="bi ${icon}"></i></div>
           <div class="flex-1">
-            <div class="fw-600">${unreadN?'<span class="badge bg-primary" style="font-size:0.65rem">NEW</span> ':''}${escHtml(n.title)}</div>
-            <div class="text-muted" style="font-size:0.75rem">${formatTimeAgo(n.sentAt)}</div>
+            <div class="notif-title">${isUnread ? '<span class="badge bg-primary me-1" style="font-size:0.6rem">NEW</span>' : ''}${escHtml(n.title)}</div>
+            <div class="notif-time">${formatTimeAgo(n.sentAt)}</div>
           </div>
         </div>`;
     }).join('');
   }
 
-  // Override markNotifRead for student context
   window.markNotifRead = function(id, el) {
     Storage.markNotifRead(id, student.id);
-    const badge = el?.querySelector('.badge.bg-primary');
-    if (badge) badge.remove();
-    el?.classList.remove('bg-rp-pale');
+    el?.querySelector('.badge')?.remove();
+    el?.classList.remove('unread');
   };
 });
 </script>
