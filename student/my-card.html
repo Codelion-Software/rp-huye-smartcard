@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Student Card – RP Huye SmartCard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/student.css"><link rel="stylesheet" href="../css/cards.css"><link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body class="student-portal">
+<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading Card…</div></div>
+<div class="sidebar-backdrop"></div>
+
+<header class="student-topbar">
+  <div class="student-topbar-info"><span class="topbar-contact"><i class="bi bi-telephone me-1"></i>+250 791 447 408</span><span>Academic Year: <strong>2026–2027</strong></span></div>
+  <div class="student-navbar">
+    <a href="../index.html" class="nav-brand"><div class="brand-logo-wrap"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#E3F2FD"/><text x="50%" y="62%" text-anchor="middle" font-size="12" font-weight="900" fill="#1565C0" font-family="Arial Black">RP</text></svg></div><div><div class="brand-name">RP SmartCard</div><div class="brand-sub">Student Portal</div></div></a>
+    <div class="nav-spacer"></div>
+    <button class="btn btn-link text-white d-xl-none me-1 p-1" onclick="document.getElementById('student-sidebar').classList.toggle('mobile-open');document.querySelector('.sidebar-backdrop').classList.toggle('show')"><i class="bi bi-list fs-4"></i></button>
+    <div class="d-none d-xl-flex gap-1">
+      <a href="dashboard.html" class="student-nav-link"><i class="bi bi-house-fill me-1"></i>Dashboard</a>
+      <a href="profile.html" class="student-nav-link"><i class="bi bi-person-circle me-1"></i>Profile</a>
+      <a href="my-card.html" class="student-nav-link active"><i class="bi bi-credit-card-fill me-1"></i>My Card</a>
+    </div>
+    <div class="d-flex align-items-center gap-2 ms-2">
+      <div class="dropdown"><div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown"><div class="avatar avatar-sm text-white" id="student-nav-avatar" style="background:var(--rp-teal);font-weight:700">?</div><span class="d-none d-md-block text-white" style="font-size:0.8375rem;font-weight:600" id="student-nav-name">Student</span></div><ul class="dropdown-menu dropdown-menu-end shadow" style="border:none;border-radius:0.75rem"><li><a class="dropdown-item text-danger" href="#" data-action="logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li></ul></div>
+    </div>
+  </div>
+</header>
+
+<div class="student-layout">
+  <aside class="student-sidebar" id="student-sidebar">
+    <div class="px-2 py-1">
+      <div class="nav-section-label" style="color:rgba(255,255,255,0.4);padding:0.75rem 0.875rem 0.3rem;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:600">Student Menu</div>
+      <div class="nav-item-wrapper"><a href="dashboard.html" class="nav-link-rp"><i class="nav-icon bi bi-house-fill"></i><span class="nav-label">Dashboard</span></a></div>
+      <div class="nav-item-wrapper"><a href="profile.html" class="nav-link-rp"><i class="nav-icon bi bi-person-circle"></i><span class="nav-label">My Profile</span></a></div>
+      <div class="nav-item-wrapper"><a href="my-card.html" class="nav-link-rp active"><i class="nav-icon bi bi-credit-card-2-front-fill"></i><span class="nav-label">My Student Card</span></a></div>
+      <div class="nav-item-wrapper"><a href="card-requests.html" class="nav-link-rp"><i class="nav-icon bi bi-inbox-fill"></i><span class="nav-label">Card Requests</span></a></div>
+      <div class="nav-item-wrapper"><a href="notifications.html" class="nav-link-rp"><i class="nav-icon bi bi-bell-fill"></i><span class="nav-label">Notifications</span></a></div>
+      <div class="nav-item-wrapper"><a href="support.html" class="nav-link-rp"><i class="nav-icon bi bi-headset"></i><span class="nav-label">Help &amp; Support</span></a></div>
+      <div class="nav-item-wrapper"><a href="settings.html" class="nav-link-rp"><i class="nav-icon bi bi-gear-fill"></i><span class="nav-label">Settings</span></a></div>
+      <hr style="border-color:rgba(255,255,255,0.08);margin:0.5rem 0.875rem">
+      <div class="nav-item-wrapper"><a href="#" class="nav-link-rp text-danger" data-action="logout"><i class="nav-icon bi bi-box-arrow-right"></i><span class="nav-label">Sign Out</span></a></div>
+    </div>
+  </aside>
+
+  <main class="student-main">
+    <div class="page-header" style="border-radius:var(--radius-lg);border:1px solid var(--border-light);margin-bottom:1.5rem">
+      <div class="page-title-block"><h4><i class="bi bi-credit-card-2-front-fill me-2 text-rp-blue"></i>My Student ID Card</h4><p>Your official RP Huye College student identification card</p></div>
+    </div>
+
+    <!-- No card state -->
+    <div id="no-card-panel" style="display:none">
+      <div class="bg-white rounded-4 border p-4 text-center" style="border-color:var(--border-light)!important">
+        <div class="empty-icon"><i class="bi bi-credit-card-2-front"></i></div>
+        <h5 class="mt-3">No Card Issued Yet</h5>
+        <p class="text-muted">Your student ID card has not been generated by administration yet. If you need a card, please submit a request.</p>
+        <a href="card-requests.html" class="btn text-white mt-2" style="background:var(--rp-blue)"><i class="bi bi-inbox-fill me-1"></i>Request a Card</a>
+      </div>
+    </div>
+
+    <!-- Card panel -->
+    <div id="card-panel" style="display:none">
+      <div class="row g-4">
+        <!-- Card Display -->
+        <div class="col-xl-6">
+          <div class="student-card-section text-center">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <h6 class="fw-700 mb-0">ID Card Preview</h6>
+              <div class="card-status-indicator" id="student-card-status-pill">Valid</div>
+            </div>
+
+            <div class="id-card-container">
+              <div class="id-card-flip" id="student-card-flip">
+                <div class="id-card-inner">
+                  <!-- FRONT -->
+                  <div class="id-card-front" id="s-card-front">
+                    <div class="card-header-stripe"><div class="card-title-text">STUDENT CARD</div></div>
+                    <div class="card-body-area">
+                      <div class="card-left-col">
+                        <div class="card-logo-wrap">
+                          <svg class="card-rp-logo-placeholder rp-logo-svg" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="22" cy="22" r="20" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+                            <circle cx="22" cy="2"  r="2.5" fill="#43A047"/><circle cx="22" cy="42" r="2.5" fill="#43A047"/>
+                            <circle cx="2"  cy="22" r="2.5" fill="#F9A825"/><circle cx="42" cy="22" r="2.5" fill="#F9A825"/>
+                            <circle cx="6"  cy="6"  r="2"   fill="#43A047"/><circle cx="38" cy="38" r="2" fill="#43A047"/>
+                            <circle cx="38" cy="6"  r="2"   fill="#F9A825"/><circle cx="6"  cy="38" r="2" fill="#F9A825"/>
+                            <text x="50%" y="62%" text-anchor="middle" font-size="13" font-weight="900" fill="#1565C0" font-family="Arial Black">RP</text>
+                          </svg>
+                        </div>
+                        <div id="s-photo-wrap">
+                          <div class="card-student-photo-placeholder" id="s-photo-placeholder"><i class="bi bi-person-fill"></i></div>
+                          <img class="card-student-photo" id="s-photo-img" src="" alt="Student" style="display:none">
+                        </div>
+                        <div class="card-reg-no" id="s-card-reg"></div>
+                      </div>
+                      <div class="card-right-col">
+                        <div class="card-college-name">HUYE COLLEGE</div>
+                        <div class="card-info-row"><div class="card-info-label">Names:</div><div class="card-info-value" id="s-card-name"></div></div>
+                        <div class="card-info-row"><div class="card-info-label">Department:</div><div class="card-info-value" id="s-card-dept"></div></div>
+                        <div class="card-info-row"><div class="card-info-label">Option:</div><div class="card-info-value" id="s-card-option"></div></div>
+                        <div class="card-info-row"><div class="card-info-label">Academic year:</div><div class="card-info-value" id="s-card-year"></div></div>
+                        <div class="card-info-row"><div class="card-info-label">Level:</div><div class="card-info-value" id="s-card-level"></div></div>
+                        <div class="card-info-row"><div class="card-info-label">Valid until:</div><div class="card-info-value" id="s-card-valid"></div></div>
+                        <div class="card-signature-area">
+                          <div class="card-qr-block"><div id="s-qr-code"></div><div class="card-qr-label">Scan to Verify</div></div>
+                          <div class="card-signature-block"><div class="card-signature-line"></div><div class="card-signature-label">Principal</div></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="card-footer-stripe"><div class="card-motto">Skills for a better destiny</div></div>
+                  </div>
+                  <!-- BACK -->
+                  <div class="id-card-back" id="s-card-back">
+                    <div class="card-back-title"><span>this card remains the property of:</span><br>RP/Integrated Polytechnic Regional College – Huye<br>Huye District – Southern Province</div>
+                    <div class="card-back-address">
+                      <p class="back-blue-text">P.O BOX: 572 HUYE-RWANDA</p>
+                      <p class="back-blue-text">E-mail: info@iprchuye.rp.ac.rw</p>
+                      <p class="back-blue-text">Website: www.iprchuye.rp.ac.rw</p>
+                    </div>
+                    <div class="card-back-divider"></div>
+                    <div class="card-back-footer"><p>if found please return to the <span>ABOVE ADDRESS</span><br>or to the nearest police station</p></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-controls mt-3">
+                <button class="card-flip-btn" onclick="document.getElementById('student-card-flip').classList.toggle('flipped')"><i class="bi bi-arrow-left-right me-1"></i>Flip</button>
+                <button class="card-flip-btn" onclick="downloadMyCard()"><i class="bi bi-download me-1"></i>PDF</button>
+                <button class="card-flip-btn" onclick="printMyCard()"><i class="bi bi-printer me-1"></i>Print</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Card Info + QR -->
+        <div class="col-xl-6">
+          <div class="form-card mb-3">
+            <div class="form-card-title"><i class="bi bi-info-circle-fill"></i>Card Information</div>
+            <div id="s-card-info-rows"></div>
+          </div>
+
+          <div class="form-card mb-3">
+            <div class="form-card-title"><i class="bi bi-qr-code"></i>QR Verification Code</div>
+            <div class="text-center p-3">
+              <div id="s-qr-enlarged" class="d-inline-block"></div>
+              <p class="text-muted mt-2 mb-0" style="font-size:0.775rem" id="s-verify-ref"></p>
+            </div>
+            <div class="alert alert-info d-flex gap-2" style="font-size:0.775rem;margin-top:0.5rem">
+              <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
+              <div>Present this QR code to college security or administration to verify your card. For demonstration, use the <a href="../admin/qr-verification.html" target="_blank">admin QR verification page</a>.</div>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button class="btn text-white" style="background:var(--rp-blue)" onclick="downloadMyCard()"><i class="bi bi-download me-2"></i>Download Card as PDF</button>
+            <button class="btn btn-light border" onclick="printMyCard()"><i class="bi bi-printer me-2"></i>Print Card</button>
+            <a href="card-requests.html" class="btn btn-light border"><i class="bi bi-arrow-repeat me-2"></i>Request Replacement</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer class="portal-footer-pattern"><div style="text-align:center;color:rgba(255,255,255,0.5);font-size:0.775rem">&copy; 2026 Rwanda Polytechnic – Huye College &nbsp;|&nbsp; RP Huye SmartCard v1.0</div></footer>
+
+<div class="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script><script src="../js/qr-generator.js"></script><script src="../js/pdf-generator.js"></script>
+<script>
+Auth.requireStudent();
+const studentUser = Auth.getCurrentUser();
+const student     = Storage.getStudent(studentUser.id);
+let card = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!student) { Auth.logout(); return; }
+
+  document.getElementById('student-nav-avatar').textContent = getInitials(student.fullName);
+  document.getElementById('student-nav-name').textContent   = student.firstName;
+
+  card = Storage.getCardByStudent(student.id);
+  if (!card) {
+    document.getElementById('no-card-panel').style.display = '';
+    return;
+  }
+
+  document.getElementById('card-panel').style.display = '';
+  populateCard();
+
+  if (window.location.hash === '#download') {
+    setTimeout(downloadMyCard, 500);
+  }
+});
+
+function populateCard() {
+  const academics  = Storage.getAcademics();
+  const expiryDate = new Date(card.expiryDate);
+  const isExpired  = expiryDate < new Date();
+  const months     = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  document.getElementById('s-card-name').textContent   = student.fullName.toUpperCase();
+  document.getElementById('s-card-dept').textContent   = Storage.getDeptName(student.deptId).replace('Information and Communication Technology','ICT');
+  document.getElementById('s-card-option').textContent = Storage.getProgName(student.progId).replace('Advanced Diploma in ','').replace('Diploma in ','');
+  document.getElementById('s-card-year').textContent   = Storage.getYearLabel(student.academicYear);
+  document.getElementById('s-card-level').textContent  = Storage.getLevelName(student.level);
+  document.getElementById('s-card-valid').textContent  = `${months[expiryDate.getMonth()]}, ${expiryDate.getFullYear()}`;
+  document.getElementById('s-card-reg').textContent    = 'Reg No: ' + student.regNo;
+
+  const photoEl    = document.getElementById('s-photo-img');
+  const phHolder   = document.getElementById('s-photo-placeholder');
+  if (student.photo) {
+    photoEl.src = student.photo; photoEl.style.display = '';
+    phHolder.style.display = 'none';
+    photoEl.onerror = ()=>{ photoEl.style.display='none'; phHolder.style.display=''; };
+  }
+
+  // Status pill
+  const pill = document.getElementById('student-card-status-pill');
+  pill.className = `card-status-indicator ${card.status==='active'&&!isExpired?'valid':'expired'}`;
+  pill.innerHTML = `<span>${card.status==='active'&&!isExpired?'Valid':'Expired/Inactive'}</span>`;
+
+  // QR (small on card)
+  const qrSmall = document.getElementById('s-qr-code');
+  qrSmall.innerHTML = '';
+  QRGen.generate(qrSmall, card.verifyRef, { width:44, height:44 });
+
+  // QR (large)
+  const qrLarge = document.getElementById('s-qr-enlarged');
+  qrLarge.innerHTML = '';
+  QRGen.generate(qrLarge, card.verifyRef, { width:140, height:140 });
+  document.getElementById('s-verify-ref').textContent = card.verifyRef;
+
+  // Card info table
+  document.getElementById('s-card-info-rows').innerHTML = [
+    ['Card Number', card.cardNo],
+    ['Issue Date', formatDate(card.issueDate)],
+    ['Expiry Date', formatDate(card.expiryDate)],
+    ['Card Status', card.status],
+    ['Verification Ref', card.verifyRef],
+  ].map(([label,value])=>`<div class="detail-row"><div class="detail-label">${escHtml(label)}</div><div class="detail-value">${escHtml(String(value))}</div></div>`).join('');
+}
+
+async function downloadMyCard() {
+  if (!card) { Toast.warning('No card to download.'); return; }
+  const front = document.getElementById('s-card-front');
+  const back  = document.getElementById('s-card-back');
+  await PDFGen.downloadCard(front, back, `RP-Card-${student.regNo}.pdf`);
+}
+
+function printMyCard() {
+  if (!card) { Toast.warning('No card to print.'); return; }
+  const container = document.getElementById('student-card-flip');
+  if (container && typeof PDFGen !== 'undefined') {
+    PDFGen.printCard(container.closest('.id-card-flip'));
+  } else {
+    window.print();
+  }
+}
+</script>
+</body>
+</html>

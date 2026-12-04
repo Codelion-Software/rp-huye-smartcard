@@ -1,0 +1,115 @@
+/* ============================================================
+   RP HUYE SMARTCARD – CSS CUSTOM PROPERTIES (DESIGN TOKENS)
+   Based on Rwanda Polytechnic institutional branding
+   ============================================================ */
+
+:root {
+  /* ── Primary Brand Colours ── */
+  --rp-blue-dark:    #0d2137;
+  --rp-blue:         #1565C0;
+  --rp-blue-mid:     #1976D2;
+  --rp-blue-light:   #42A5F5;
+  --rp-blue-pale:    #E3F2FD;
+
+  /* ── Sidebar ── */
+  --sidebar-bg:      #1a2332;
+  --sidebar-hover:   #243447;
+  --sidebar-active:  #1565C0;
+  --sidebar-text:    #b8c7d6;
+  --sidebar-heading: #6b8299;
+  --sidebar-width:   260px;
+  --sidebar-collapsed-width: 68px;
+
+  /* ── Accent Colours ── */
+  --rp-teal:         #00897B;
+  --rp-teal-light:   #E0F2F1;
+  --rp-yellow:       #F9A825;
+  --rp-green:        #43A047;
+  --rp-green-light:  #E8F5E9;
+  --rp-red:          #E53935;
+  --rp-red-light:    #FFEBEE;
+  --rp-orange:       #F57C00;
+  --rp-orange-light: #FFF3E0;
+  --rp-purple:       #7B1FA2;
+  --rp-purple-light: #F3E5F5;
+
+  /* ── Status Colours ── */
+  --status-active:   #43A047;
+  --status-inactive: #9E9E9E;
+  --status-pending:  #F9A825;
+  --status-approved: #1565C0;
+  --status-rejected: #E53935;
+  --status-expired:  #F57C00;
+  --status-review:   #7B1FA2;
+  --status-processing: #00897B;
+  --status-completed: #2E7D32;
+
+  /* ── Neutrals ── */
+  --white:           #ffffff;
+  --bg-body:         #f0f2f5;
+  --bg-card:         #ffffff;
+  --bg-hover:        #f8f9fa;
+  --border-color:    #dee2e6;
+  --border-light:    #e9ecef;
+
+  /* ── Typography ── */
+  --text-dark:       #1a2332;
+  --text-body:       #343a40;
+  --text-muted:      #6c757d;
+  --text-light:      #adb5bd;
+  --font-family:     'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-size-base:  0.9375rem;
+
+  /* ── Spacing ── */
+  --space-xs:   0.25rem;
+  --space-sm:   0.5rem;
+  --space-md:   1rem;
+  --space-lg:   1.5rem;
+  --space-xl:   2rem;
+  --space-2xl:  3rem;
+
+  /* ── Shadows ── */
+  --shadow-sm:   0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:   0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg:   0 10px 30px rgba(0,0,0,0.12), 0 4px 10px rgba(0,0,0,0.06);
+  --shadow-card: 0 2px 8px rgba(21,101,192,0.08);
+
+  /* ── Border Radius ── */
+  --radius-sm:   0.25rem;
+  --radius-md:   0.5rem;
+  --radius-lg:   0.75rem;
+  --radius-xl:   1rem;
+  --radius-full: 50rem;
+
+  /* ── Transitions ── */
+  --transition-fast:   150ms ease;
+  --transition-base:   250ms ease;
+  --transition-slow:   400ms ease;
+
+  /* ── Z-Index ── */
+  --z-sidebar:   1040;
+  --z-topbar:    1030;
+  --z-modal:     1050;
+  --z-toast:     1060;
+  --z-dropdown:  1020;
+
+  /* ── Top Bar ── */
+  --topbar-height: 60px;
+  --topbar-bg:     #ffffff;
+
+  /* ── Student Card Physical Dimensions (CR-80 card at 96dpi) ── */
+  --card-width:  3.375in;
+  --card-height: 2.125in;
+  --card-radius: 0.125in;
+}
+
+/* Dark mode support (optional future toggle) */
+[data-theme="dark"] {
+  --bg-body:      #0f1923;
+  --bg-card:      #1a2332;
+  --bg-hover:     #243447;
+  --border-color: #2d3f52;
+  --text-body:    #c5d1dc;
+  --text-dark:    #e8f0f8;
+  --text-muted:   #7a9bb5;
+}

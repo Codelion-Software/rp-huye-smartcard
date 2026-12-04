@@ -1,0 +1,142 @@
+/* ============================================================
+   RP HUYE SMARTCARD – RESPONSIVE OVERRIDES
+   ============================================================ */
+
+/* ── TABLET (≤ 991px) ── */
+@media (max-width: 991.98px) {
+  :root {
+    --sidebar-width: var(--sidebar-collapsed-width);
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+    width: 260px !important;
+  }
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(13,33,55,0.5);
+    z-index: calc(var(--z-sidebar) - 1);
+    display: none;
+  }
+  .sidebar-backdrop.show { display: block; }
+
+  .student-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    transition: transform var(--transition-slow);
+    z-index: var(--z-sidebar);
+    height: 100vh;
+    top: 0;
+  }
+  .student-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .student-main { padding: 1rem; }
+}
+
+/* ── MOBILE (≤ 767px) ── */
+@media (max-width: 767.98px) {
+  .content-area { padding: 1rem; }
+
+  .page-header {
+    padding: 0.875rem 1rem;
+  }
+  .page-header .page-actions {
+    display: flex;
+    width: 100%;
+    gap: 0.5rem;
+  }
+
+  .stat-card .stat-value { font-size: 1.5rem; }
+
+  .topbar { padding: 0 1rem; }
+  .topbar-year-select { display: none; }
+  .topbar .topbar-breadcrumb { display: none; }
+
+  .table-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .table-card-header .table-actions { width: 100%; }
+  .search-box { max-width: 100%; width: 100%; }
+
+  .filter-row { gap: 0.5rem; }
+  .filter-row .form-select, .filter-row .form-control { min-width: 100%; }
+
+  .split-panel { grid-template-columns: 1fr; }
+
+  .id-card-inner {
+    width: 310px !important;
+    height: 195px !important;
+  }
+
+  .student-welcome-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 1.25rem;
+  }
+  .student-welcome-banner .welcome-meta {
+    justify-content: center;
+  }
+
+  .quick-actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .rp-table { font-size: 0.8125rem; }
+  .rp-table tbody td, .rp-table thead th {
+    padding: 0.625rem 0.625rem;
+  }
+
+  .student-topbar-info .topbar-contact { display: none; }
+
+  .notif-dropdown { width: 300px; }
+
+  .card-wizard-steps { gap: 0; }
+  .wizard-step .step-label { display: none; }
+}
+
+/* ── SMALL MOBILE (≤ 575px) ── */
+@media (max-width: 575.98px) {
+  .id-card-inner { width: 290px !important; height: 182px !important; }
+  .card-college-name { font-size: 10px; }
+  .card-info-label { min-width: 48px; font-size: 7px; }
+  .card-info-value { font-size: 7px; }
+
+  .detail-row { flex-direction: column; gap: 0.25rem; }
+  .detail-row .detail-label { min-width: auto; }
+
+  .rp-pagination .page-btn { width: 28px; height: 28px; font-size: 0.75rem; }
+}
+
+/* ── PRINT OVERRIDES ── */
+@media print {
+  .admin-wrapper { display: block; }
+  .sidebar, .topbar, .topbar-btn, .page-header .page-actions,
+  .bulk-bar, .filter-row, .table-card-header .table-actions,
+  .btn-toolbar, .rp-pagination, #back-to-top, .toast-container,
+  .student-topbar, .student-sidebar, .portal-footer,
+  .card-controls, .card-wizard-steps,
+  .modal, .modal-backdrop { display: none !important; }
+
+  .main-content { margin-left: 0 !important; }
+  .content-area { padding: 0 !important; }
+  .student-main { padding: 0 !important; }
+}
+
+/* ── WIDE SCREENS (≥ 1400px) ── */
+@media (min-width: 1400px) {
+  .content-area { padding: 2rem; }
+}

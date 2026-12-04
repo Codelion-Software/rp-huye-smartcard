@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile – RP Huye SmartCard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/student.css"><link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body class="student-portal">
+<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading…</div></div>
+<div class="sidebar-backdrop"></div>
+
+<header class="student-topbar">
+  <div class="student-topbar-info">
+    <span class="topbar-contact"><i class="bi bi-telephone me-1"></i>+250 791 447 408</span>
+    <span>Academic Year: <strong>2026–2027</strong></span>
+  </div>
+  <div class="student-navbar">
+    <a href="../index.html" class="nav-brand"><div class="brand-logo-wrap"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#E3F2FD"/><text x="50%" y="62%" text-anchor="middle" font-size="12" font-weight="900" fill="#1565C0" font-family="Arial Black">RP</text></svg></div><div><div class="brand-name">RP SmartCard</div><div class="brand-sub">Student Portal</div></div></a>
+    <div class="nav-spacer"></div>
+    <button class="btn btn-link text-white d-xl-none me-1 p-1" onclick="document.getElementById('student-sidebar').classList.toggle('mobile-open');document.querySelector('.sidebar-backdrop').classList.toggle('show')"><i class="bi bi-list fs-4"></i></button>
+    <div class="d-none d-xl-flex gap-1">
+      <a href="dashboard.html" class="student-nav-link"><i class="bi bi-house-fill me-1"></i>Dashboard</a>
+      <a href="profile.html" class="student-nav-link active"><i class="bi bi-person-circle me-1"></i>Profile</a>
+      <a href="my-card.html" class="student-nav-link"><i class="bi bi-credit-card-fill me-1"></i>My Card</a>
+    </div>
+    <div class="d-flex align-items-center gap-2 ms-2">
+      <div class="dropdown">
+        <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+          <div class="avatar avatar-sm text-white" id="student-nav-avatar" style="background:var(--rp-teal);font-weight:700">?</div>
+          <span class="d-none d-md-block text-white" style="font-size:0.8375rem;font-weight:600" id="student-nav-name">Student</span>
+        </div>
+        <ul class="dropdown-menu dropdown-menu-end shadow" style="border:none;border-radius:0.75rem">
+          <li><a class="dropdown-item text-danger" href="#" data-action="logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="student-layout">
+  <aside class="student-sidebar" id="student-sidebar">
+    <div class="px-2 py-1">
+      <div class="nav-section-label" style="color:rgba(255,255,255,0.4);padding:0.75rem 0.875rem 0.3rem;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:600">Student Menu</div>
+      <div class="nav-item-wrapper"><a href="dashboard.html"      class="nav-link-rp"><i class="nav-icon bi bi-house-fill"></i><span class="nav-label">Dashboard</span></a></div>
+      <div class="nav-item-wrapper"><a href="profile.html"        class="nav-link-rp active"><i class="nav-icon bi bi-person-circle"></i><span class="nav-label">My Profile</span></a></div>
+      <div class="nav-item-wrapper"><a href="my-card.html"        class="nav-link-rp"><i class="nav-icon bi bi-credit-card-2-front-fill"></i><span class="nav-label">My Student Card</span></a></div>
+      <div class="nav-item-wrapper"><a href="card-requests.html"  class="nav-link-rp"><i class="nav-icon bi bi-inbox-fill"></i><span class="nav-label">Card Requests</span></a></div>
+      <div class="nav-item-wrapper"><a href="notifications.html"  class="nav-link-rp"><i class="nav-icon bi bi-bell-fill"></i><span class="nav-label">Notifications</span></a></div>
+      <div class="nav-item-wrapper"><a href="support.html"        class="nav-link-rp"><i class="nav-icon bi bi-headset"></i><span class="nav-label">Help &amp; Support</span></a></div>
+      <div class="nav-item-wrapper"><a href="settings.html"       class="nav-link-rp"><i class="nav-icon bi bi-gear-fill"></i><span class="nav-label">Settings</span></a></div>
+      <hr style="border-color:rgba(255,255,255,0.08);margin:0.5rem 0.875rem">
+      <div class="nav-item-wrapper"><a href="#" class="nav-link-rp text-danger" data-action="logout"><i class="nav-icon bi bi-box-arrow-right"></i><span class="nav-label">Sign Out</span></a></div>
+    </div>
+  </aside>
+
+  <main class="student-main">
+    <div class="page-header" style="border-radius:var(--radius-lg);border:1px solid var(--border-light);margin-bottom:1.5rem">
+      <div class="page-title-block"><h4><i class="bi bi-person-circle me-2 text-rp-blue"></i>My Profile</h4><p>View your academic and personal information</p></div>
+      <button class="btn btn-sm text-white" style="background:var(--rp-blue)" data-bs-toggle="modal" data-bs-target="#editModal"><i class="bi bi-pencil me-1"></i>Request Correction</button>
+    </div>
+
+    <div class="row g-4">
+      <!-- Photo & Summary -->
+      <div class="col-md-4 col-xl-3">
+        <div class="bg-white rounded-4 border p-3 text-center" style="border-color:var(--border-light)!important">
+          <div class="avatar avatar-2xl mx-auto mb-3" id="profile-photo-big" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size:2rem;font-weight:800"></div>
+          <h5 class="fw-700 mb-0" id="pf-name">—</h5>
+          <div class="text-muted small mb-2" id="pf-regno">—</div>
+          <div id="pf-status-badge"></div>
+          <hr class="my-3">
+          <div style="font-size:0.8rem" id="pf-quick-info"></div>
+          <div class="d-grid gap-2 mt-3">
+            <a href="my-card.html" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-credit-card me-1"></i>View My Card</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Details -->
+      <div class="col-md-8 col-xl-9">
+        <div class="form-card mb-3">
+          <div class="form-card-title"><i class="bi bi-person-fill"></i>Personal Information</div>
+          <div id="personal-details"></div>
+        </div>
+        <div class="form-card mb-3">
+          <div class="form-card-title"><i class="bi bi-mortarboard-fill"></i>Academic Information</div>
+          <div id="academic-details"></div>
+        </div>
+        <div class="form-card">
+          <div class="form-card-title"><i class="bi bi-telephone-fill"></i>Emergency Contact</div>
+          <div id="emergency-details"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer class="portal-footer-pattern"><div style="text-align:center;color:rgba(255,255,255,0.5);font-size:0.775rem">&copy; 2026 Rwanda Polytechnic – Huye College &nbsp;|&nbsp; RP Huye SmartCard v1.0</div></footer>
+
+<!-- Correction Request Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="bi bi-pencil-square me-2 text-rp-blue"></i>Request Information Correction</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="alert alert-info d-flex gap-2" style="font-size:0.8rem"><i class="bi bi-info-circle-fill mt-1"></i><div>For security, sensitive information changes are submitted as correction requests to the Registrar. You cannot directly modify official records.</div></div>
+        <div class="mb-3"><label class="form-label">Field to Correct <span class="text-danger">*</span></label>
+          <select class="form-select" id="correction-field">
+            <option value="">Select field…</option>
+            <option>Full Name</option><option>Date of Birth</option><option>Gender</option><option>Nationality</option>
+            <option>Email Address</option><option>Phone Number</option><option>Address</option><option>Emergency Contact</option>
+          </select>
+        </div>
+        <div class="mb-3"><label class="form-label">Current Value</label><input type="text" class="form-control" id="correction-current" placeholder="Current (incorrect) value"></div>
+        <div class="mb-3"><label class="form-label">Correct Value <span class="text-danger">*</span></label><input type="text" class="form-control" id="correction-new" placeholder="What it should be"></div>
+        <div class="mb-3"><label class="form-label">Supporting Explanation</label><textarea class="form-control" id="correction-reason" rows="2" placeholder="Why this correction is needed…"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn text-white" style="background:var(--rp-blue)" onclick="submitCorrection()"><i class="bi bi-send me-1"></i>Submit Request</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script>
+<script>
+Auth.requireStudent();
+const studentUser = Auth.getCurrentUser();
+const student     = Storage.getStudent(studentUser.id);
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!student) { Auth.logout(); return; }
+
+  document.getElementById('student-nav-avatar').textContent = getInitials(student.fullName);
+  document.getElementById('student-nav-name').textContent   = student.firstName;
+
+  // Photo
+  const photoEl = document.getElementById('profile-photo-big');
+  if (student.photo) {
+    photoEl.innerHTML = `<img src="${student.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.parentElement.textContent='${getInitials(student.fullName)}'">`;
+  } else {
+    photoEl.textContent = getInitials(student.fullName);
+  }
+
+  document.getElementById('pf-name').textContent   = student.fullName;
+  document.getElementById('pf-regno').textContent  = student.regNo;
+  document.getElementById('pf-status-badge').innerHTML = statusBadge(student.status);
+  document.getElementById('pf-quick-info').innerHTML = `
+    <div class="mb-1"><strong>${Storage.getDeptName(student.deptId).split(' ').slice(0,3).join(' ')}</strong></div>
+    <div class="text-muted mb-1">${Storage.getProgName(student.progId)}</div>
+    <div class="text-muted">${Storage.getLevelName(student.level)} · ${Storage.getYearLabel(student.academicYear)}</div>`;
+
+  function dr(label, value) { return `<div class="detail-row"><div class="detail-label">${escHtml(label)}</div><div class="detail-value">${escHtml(String(value||'—'))}</div></div>`; }
+
+  document.getElementById('personal-details').innerHTML =
+    dr('Full Name', student.fullName) +
+    dr('Gender', student.gender) +
+    dr('Date of Birth', formatDate(student.dob)) +
+    dr('Nationality', student.nationality) +
+    dr('Email Address', student.email) +
+    dr('Phone Number', student.phone) +
+    dr('Address', student.address || '—');
+
+  document.getElementById('academic-details').innerHTML =
+    dr('Registration No', student.regNo) +
+    dr('College', 'Huye College') +
+    dr('Department', Storage.getDeptName(student.deptId)) +
+    dr('Programme', Storage.getProgName(student.progId)) +
+    dr('Level', Storage.getLevelName(student.level)) +
+    dr('Academic Year', Storage.getYearLabel(student.academicYear)) +
+    dr('Intake', student.intake || '—') +
+    dr('Admission Date', formatDate(student.admissionDate)) +
+    dr('Expected Graduation', formatDate(student.graduationDate)) +
+    dr('Sponsorship', student.sponsorship || '—') +
+    dr('Academic Status', student.status);
+
+  document.getElementById('emergency-details').innerHTML =
+    dr('Contact Name', student.emergencyName || '—') +
+    dr('Contact Phone', student.emergencyPhone || '—');
+});
+
+function submitCorrection() {
+  const field = document.getElementById('correction-field').value;
+  const newVal = document.getElementById('correction-new').value.trim();
+  if (!field || !newVal) { Toast.warning('Please fill in the required fields.'); return; }
+
+  const request = {
+    id: Storage.newId('REQ'),
+    refNo: 'CREQ-'+new Date().getFullYear()+'-'+String(Storage.getRequests().length + 100).slice(-4),
+    studentId: student.id,
+    regNo: student.regNo,
+    type: 'correction',
+    reason: `Correction request for: ${field}`,
+    description: `Current: "${document.getElementById('correction-current').value}" → Correct: "${newVal}". Reason: ${document.getElementById('correction-reason').value}`,
+    status: 'pending',
+    submittedAt: new Date().toISOString(),
+    reviewedAt: null, reviewedBy: null, adminResponse: '', supportDoc: null,
+  };
+  Storage.addRequest(request);
+  bootstrap.Modal.getInstance(document.getElementById('editModal'))?.hide();
+  Toast.success('Correction request submitted!', `Ref: ${request.refNo}`);
+}
+</script>
+</body>
+</html>

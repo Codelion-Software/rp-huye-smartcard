@@ -1,0 +1,246 @@
+/* ============================================================
+   RP HUYE SMARTCARD – BASE STYLES
+   ============================================================ */
+
+@import url('variables.css');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--text-body);
+  background-color: var(--bg-body);
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: var(--rp-blue);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--rp-blue-mid);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-dark);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c5cfe0; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #9aaec0; }
+
+/* ── Selection ── */
+::selection {
+  background: var(--rp-blue-pale);
+  color: var(--rp-blue-dark);
+}
+
+/* ── Focus styles ── */
+:focus-visible {
+  outline: 2px solid var(--rp-blue-mid);
+  outline-offset: 2px;
+}
+
+/* ── Loading overlay ── */
+#page-loader {
+  position: fixed;
+  inset: 0;
+  background: var(--rp-blue-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 9999;
+  transition: opacity 0.4s ease;
+}
+#page-loader.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+#page-loader .loader-logo {
+  width: 80px;
+  margin-bottom: 1.5rem;
+}
+#page-loader .loader-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255,255,255,0.2);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+#page-loader .loader-text {
+  color: rgba(255,255,255,0.7);
+  font-size: 0.85rem;
+  margin-top: 1rem;
+  letter-spacing: 0.05em;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Toast container ── */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 380px;
+}
+
+.toast-item {
+  background: var(--white);
+  border-left: 4px solid var(--rp-blue);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 0.875rem 1.125rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  animation: slideInRight 0.3s ease;
+  min-width: 300px;
+}
+.toast-item.toast-success { border-color: var(--rp-green); }
+.toast-item.toast-error   { border-color: var(--rp-red); }
+.toast-item.toast-warning { border-color: var(--rp-yellow); }
+.toast-item.toast-info    { border-color: var(--rp-blue); }
+
+.toast-item .toast-icon {
+  font-size: 1.1rem;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+}
+.toast-item.toast-success .toast-icon { color: var(--rp-green); }
+.toast-item.toast-error   .toast-icon { color: var(--rp-red); }
+.toast-item.toast-warning .toast-icon { color: var(--rp-yellow); }
+.toast-item.toast-info    .toast-icon { color: var(--rp-blue); }
+
+.toast-item .toast-body { flex: 1; }
+.toast-item .toast-title { font-weight: 600; font-size: 0.875rem; color: var(--text-dark); }
+.toast-item .toast-message { font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.1rem; }
+.toast-item .toast-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.toast-item .toast-close:hover { color: var(--text-dark); }
+
+.toast-item.toast-removing {
+  animation: slideOutRight 0.3s ease forwards;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(120%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+@keyframes slideOutRight {
+  from { transform: translateX(0);    opacity: 1; }
+  to   { transform: translateX(120%); opacity: 0; }
+}
+
+/* ── Confirmation Modal ── */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(13,33,55,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Utility classes ── */
+.text-rp-blue  { color: var(--rp-blue)  !important; }
+.text-rp-teal  { color: var(--rp-teal)  !important; }
+.text-rp-yellow{ color: var(--rp-yellow)!important; }
+.text-rp-green { color: var(--rp-green) !important; }
+.text-rp-red   { color: var(--rp-red)   !important; }
+.bg-rp-blue    { background-color: var(--rp-blue)  !important; }
+.bg-rp-dark    { background-color: var(--rp-blue-dark) !important; }
+.bg-rp-teal    { background-color: var(--rp-teal)  !important; }
+.bg-rp-pale    { background-color: var(--rp-blue-pale) !important; }
+
+.fw-500 { font-weight: 500 !important; }
+.fw-600 { font-weight: 600 !important; }
+.fw-700 { font-weight: 700 !important; }
+
+.cursor-pointer { cursor: pointer !important; }
+
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--border-light);
+  margin: 1.5rem 0;
+}
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--text-muted);
+}
+.empty-state .empty-icon {
+  font-size: 3.5rem;
+  color: var(--border-color);
+  margin-bottom: 1rem;
+}
+.empty-state h5 {
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Skeleton loader ── */
+.skeleton {
+  background: linear-gradient(90deg, #e9ecef 25%, #f8f9fa 50%, #e9ecef 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Print base ── */
+@media print {
+  body { background: white; }
+  .no-print, .sidebar, .topbar, .btn-toolbar, nav { display: none !important; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; }

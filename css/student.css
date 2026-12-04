@@ -1,0 +1,306 @@
+/* ============================================================
+   RP HUYE SMARTCARD – STUDENT PORTAL STYLES
+   ============================================================ */
+
+/* ── STUDENT PORTAL LAYOUT ── */
+.student-portal {
+  min-height: 100vh;
+  background: var(--bg-body);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── STUDENT TOPBAR ── */
+.student-topbar {
+  background: var(--rp-blue-dark);
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+}
+.student-topbar-info {
+  background: var(--rp-blue);
+  padding: 4px 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.85);
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.student-topbar-info a { color: rgba(255,255,255,0.85); text-decoration: none; }
+.student-topbar-info a:hover { color: white; }
+
+.student-navbar {
+  background: var(--rp-blue-dark);
+  padding: 0.5rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 56px;
+}
+.student-navbar .nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+}
+.student-navbar .nav-brand .brand-logo-wrap {
+  width: 36px;
+  height: 36px;
+  background: white;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.student-navbar .nav-brand .brand-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: white;
+  line-height: 1.1;
+}
+.student-navbar .nav-brand .brand-sub {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.65);
+  letter-spacing: 0.06em;
+}
+.student-navbar .nav-spacer { flex: 1; }
+
+.student-nav-link {
+  color: rgba(255,255,255,0.75);
+  text-decoration: none;
+  font-size: 0.8375rem;
+  font-weight: 500;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.student-nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
+.student-nav-link.active { background: rgba(255,255,255,0.15); color: white; }
+
+.student-year-badge {
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.9);
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: 0.775rem;
+  font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* ── STUDENT PORTAL SIDEBAR ── */
+.student-layout {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - 100px);
+}
+.student-sidebar {
+  width: 220px;
+  background: var(--sidebar-bg);
+  flex-shrink: 0;
+  padding: 1rem 0;
+  position: sticky;
+  top: 100px;
+  height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+.student-main {
+  flex: 1;
+  padding: 1.5rem;
+  background: var(--bg-body);
+  min-width: 0;
+}
+
+/* ── STUDENT WELCOME BANNER ── */
+.student-welcome-banner {
+  background: linear-gradient(135deg, var(--rp-blue-dark) 0%, var(--rp-blue) 100%);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+.student-welcome-banner::after {
+  content: 'RP';
+  position: absolute;
+  font-size: 100px;
+  font-weight: 900;
+  color: rgba(255,255,255,0.05);
+  right: 1rem;
+  top: -10px;
+  font-family: 'Arial Black', sans-serif;
+  letter-spacing: -5px;
+}
+.student-welcome-banner .welcome-photo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.4);
+  object-fit: cover;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.8);
+}
+.student-welcome-banner h3 {
+  color: white;
+  font-size: 1.25rem;
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+}
+.student-welcome-banner .welcome-meta {
+  font-size: 0.8375rem;
+  color: rgba(255,255,255,0.75);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.student-welcome-banner .welcome-sep {
+  opacity: 0.4;
+}
+
+/* ── STUDENT CARD SECTION ── */
+.student-card-section {
+  background: white;
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── PORTAL FOOTER ── */
+.portal-footer {
+  background: var(--rp-blue-dark);
+  color: rgba(255,255,255,0.65);
+  padding: 1rem 1.5rem;
+  text-align: center;
+  font-size: 0.775rem;
+}
+.portal-footer a { color: rgba(255,255,255,0.65); }
+.portal-footer a:hover { color: white; }
+
+/* RP footer pattern (matches reference) */
+.portal-footer-pattern {
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(255,255,255,0.03) 0px,
+    rgba(255,255,255,0.03) 2px,
+    transparent 2px,
+    transparent 10px
+  ),
+  var(--rp-blue-dark);
+  padding: 1.5rem;
+}
+
+/* ── REQUEST STATUS TRACKER ── */
+.request-tracker {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+}
+.tracker-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+  min-width: 80px;
+}
+.tracker-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  right: -50%;
+  height: 2px;
+  background: var(--border-color);
+  z-index: 0;
+}
+.tracker-step.done:not(:last-child)::after { background: var(--rp-green); }
+.tracker-step .ts-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2.5px solid var(--border-color);
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  position: relative;
+  z-index: 1;
+  transition: all var(--transition-base);
+}
+.tracker-step.done  .ts-dot { background: var(--rp-green); border-color: var(--rp-green); color: white; }
+.tracker-step.active .ts-dot { background: var(--rp-blue); border-color: var(--rp-blue); color: white; }
+.tracker-step .ts-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.tracker-step.done  .ts-label { color: var(--rp-green); }
+.tracker-step.active .ts-label { color: var(--rp-blue); }
+
+/* ── FAQ ACCORDION ── */
+.faq-accordion .faq-item {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+}
+.faq-accordion .faq-question {
+  padding: 0.875rem 1.125rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-dark);
+  background: var(--white);
+  transition: background var(--transition-fast);
+  user-select: none;
+}
+.faq-accordion .faq-question:hover { background: var(--bg-hover); }
+.faq-accordion .faq-question.open { color: var(--rp-blue); }
+.faq-accordion .faq-question .faq-arrow {
+  font-size: 0.75rem;
+  transition: transform var(--transition-fast);
+  flex-shrink: 0;
+}
+.faq-accordion .faq-question.open .faq-arrow { transform: rotate(180deg); }
+.faq-accordion .faq-answer {
+  padding: 0 1.125rem;
+  font-size: 0.8375rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, padding 0.2s ease;
+}
+.faq-accordion .faq-answer.open {
+  max-height: 500px;
+  padding: 0.75rem 1.125rem 1rem;
+}

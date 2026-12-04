@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – RP Huye SmartCard Admin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+<!-- Page Loader -->
+<div id="page-loader">
+  <div class="loader-spinner"></div>
+  <div class="loader-text">Loading Dashboard…</div>
+</div>
+
+<!-- Sidebar Backdrop (mobile) -->
+<div class="sidebar-backdrop"></div>
+
+<div class="admin-wrapper">
+
+  <!-- ══════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════ -->
+  <nav class="sidebar" id="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#E3F2FD"/><text x="50%" y="62%" text-anchor="middle" font-size="12" font-weight="900" fill="#1565C0" font-family="Arial Black">RP</text></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">RP SmartCard</div>
+        <div class="brand-sub">Admin Panel</div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="sidebar-nav">
+      <!-- Dashboard -->
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item-wrapper">
+        <a href="dashboard.html" class="nav-link-rp active">
+          <i class="nav-icon bi bi-speedometer2"></i>
+          <span class="nav-label">Dashboard</span>
+        </a>
+      </div>
+
+      <!-- Students -->
+      <div class="nav-section-label">Students</div>
+      <div class="nav-item-wrapper">
+        <a href="students.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-people-fill"></i>
+          <span class="nav-label">All Students</span>
+          <span class="nav-badge" id="badge-total-students">0</span>
+        </a>
+      </div>
+      <div class="nav-item-wrapper">
+        <a href="add-student.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-person-plus-fill"></i>
+          <span class="nav-label">Add Student</span>
+        </a>
+      </div>
+
+      <!-- Academic -->
+      <div class="nav-section-label">Academic</div>
+      <div class="nav-item-wrapper">
+        <a href="departments.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-building"></i>
+          <span class="nav-label">Departments</span>
+        </a>
+      </div>
+      <div class="nav-item-wrapper">
+        <a href="programmes.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-mortarboard-fill"></i>
+          <span class="nav-label">Programmes</span>
+        </a>
+      </div>
+      <div class="nav-item-wrapper">
+        <a href="academics.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-calendar3"></i>
+          <span class="nav-label">Academic Years</span>
+        </a>
+      </div>
+
+      <!-- Cards -->
+      <div class="nav-section-label">ID Cards</div>
+      <div class="nav-item-wrapper">
+        <a href="card-management.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-credit-card-2-front-fill"></i>
+          <span class="nav-label">Card Management</span>
+        </a>
+      </div>
+      <div class="nav-item-wrapper">
+        <a href="bulk-generation.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-stack"></i>
+          <span class="nav-label">Bulk Generation</span>
+        </a>
+      </div>
+      <div class="nav-item-wrapper">
+        <a href="card-requests.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-inbox-fill"></i>
+          <span class="nav-label">Card Requests</span>
+          <span class="nav-badge" id="badge-pending-reqs">0</span>
+        </a>
+      </div>
+      <div class="nav-item-wrapper">
+        <a href="qr-verification.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-qr-code-scan"></i>
+          <span class="nav-label">QR Verification</span>
+        </a>
+      </div>
+
+      <!-- Management -->
+      <div class="nav-section-label">Management</div>
+      <div class="nav-item-wrapper">
+        <a href="notifications.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-bell-fill"></i>
+          <span class="nav-label">Notifications</span>
+          <span class="nav-badge" id="badge-notif-count" style="background:var(--rp-red)">0</span>
+        </a>
+      </div>
+      <div class="nav-item-wrapper">
+        <a href="reports.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-graph-up-arrow"></i>
+          <span class="nav-label">Reports</span>
+        </a>
+      </div>
+      <div class="nav-item-wrapper">
+        <a href="activity-logs.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-clock-history"></i>
+          <span class="nav-label">Activity Logs</span>
+        </a>
+      </div>
+      <div class="nav-item-wrapper">
+        <a href="settings.html" class="nav-link-rp">
+          <i class="nav-icon bi bi-gear-fill"></i>
+          <span class="nav-label">Settings</span>
+        </a>
+      </div>
+
+      <!-- Student Portal Link -->
+      <div class="nav-section-label">Portal</div>
+      <div class="nav-item-wrapper">
+        <a href="../student/dashboard.html" class="nav-link-rp" target="_blank">
+          <i class="nav-icon bi bi-box-arrow-up-right"></i>
+          <span class="nav-label">Student Portal</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Footer user info -->
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sidebar-avatar">SA</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-user-name">Admin</div>
+          <div class="user-role" id="sidebar-user-role">Administrator</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════ -->
+  <div class="main-content" id="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="topbar-toggle" title="Toggle sidebar">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="topbar-breadcrumb">
+        <span>RP Huye SmartCard</span>
+        <span class="tb-sep">/</span>
+        <span class="tb-current">Dashboard</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <select class="topbar-year-select" id="topbar-year"></select>
+
+        <!-- Notifications -->
+        <div class="dropdown">
+          <button class="topbar-btn" data-bs-toggle="dropdown" title="Notifications" style="position:relative">
+            <i class="bi bi-bell-fill"></i>
+            <span class="notif-badge" id="topbar-notif-badge">0</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end notif-dropdown p-0" id="notif-dropdown-items"></div>
+        </div>
+
+        <!-- User menu -->
+        <div class="dropdown">
+          <div class="topbar-user" data-bs-toggle="dropdown">
+            <div class="avatar avatar-sm bg-rp-blue text-white" id="topbar-user-avatar">SA</div>
+            <div class="d-none d-md-block">
+              <div class="user-name" id="topbar-user-name">Admin</div>
+              <div class="user-role-label" id="topbar-user-role">Role</div>
+            </div>
+            <i class="bi bi-chevron-down ms-1 text-muted" style="font-size:0.7rem"></i>
+          </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow" style="min-width:200px;border:none;border-radius:0.75rem">
+            <li><h6 class="dropdown-header" id="user-menu-name">Admin User</h6></li>
+            <li><a class="dropdown-item" href="settings.html"><i class="bi bi-person-circle me-2"></i>My Profile</a></li>
+            <li><a class="dropdown-item" href="settings.html#security"><i class="bi bi-lock me-2"></i>Change Password</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="../student/dashboard.html" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i>Student Portal</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="#" data-action="logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <main class="content-area">
+
+      <!-- Page Header -->
+      <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+        <div>
+          <h4 class="mb-0 fw-700" id="welcome-heading">Welcome back, Admin!</h4>
+          <p class="text-muted mb-0" style="font-size:0.8375rem" id="dashboard-date">Loading…</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-light border" onclick="resetDemoData()" title="Reset demo data">
+            <i class="bi bi-arrow-clockwise me-1"></i>Reset Data
+          </button>
+          <a href="add-student.html" class="btn btn-sm text-white" style="background:var(--rp-blue)">
+            <i class="bi bi-person-plus me-1"></i>Add Student
+          </a>
+          <a href="card-management.html" class="btn btn-sm" style="background:var(--rp-teal);color:white">
+            <i class="bi bi-credit-card me-1"></i>Generate Card
+          </a>
+        </div>
+      </div>
+
+      <!-- ── STATISTICS ROW ── -->
+      <div class="row g-3 mb-4" id="stats-row">
+        <!-- loaded by JS -->
+      </div>
+
+      <!-- ── CHARTS ROW ── -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h6 class="chart-title">Student Registration Trend</h6>
+                <p class="chart-subtitle">Monthly registrations this academic year</p>
+              </div>
+              <select class="form-select form-select-sm" style="width:auto" id="trend-year-sel" onchange="renderTrendChart()"></select>
+            </div>
+            <canvas id="chartTrend" height="80"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h6 class="chart-title">Students by Department</h6>
+                <p class="chart-subtitle">Distribution across departments</p>
+              </div>
+            </div>
+            <canvas id="chartDept" height="160"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h6 class="chart-title">Card Generation Statistics</h6>
+                <p class="chart-subtitle">Cards by status</p>
+              </div>
+            </div>
+            <canvas id="chartCards" height="120"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h6 class="chart-title">Students by Academic Level</h6>
+                <p class="chart-subtitle">Current enrolment per level</p>
+              </div>
+            </div>
+            <canvas id="chartLevel" height="120"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BOTTOM ROW ── -->
+      <div class="row g-3">
+
+        <!-- Recent Students -->
+        <div class="col-xl-7">
+          <div class="table-card">
+            <div class="table-card-header">
+              <h6>Recent Student Registrations</h6>
+              <a href="students.html" class="btn btn-sm btn-light border">View All <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <div class="table-responsive">
+              <table class="rp-table" id="recent-students-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Reg No</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Card</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-students-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-xl-5">
+          <!-- Quick Actions -->
+          <div class="bg-white rounded-3 border p-3 mb-3" style="border-color:var(--border-light)!important">
+            <h6 class="fw-700 mb-3" style="font-size:0.9375rem">Quick Actions</h6>
+            <div class="quick-actions">
+              <a href="add-student.html" class="quick-action-btn">
+                <div class="qa-icon"><i class="bi bi-person-plus-fill"></i></div>
+                <div class="qa-label">Add Student</div>
+              </a>
+              <a href="card-management.html" class="quick-action-btn">
+                <div class="qa-icon"><i class="bi bi-credit-card-2-front-fill"></i></div>
+                <div class="qa-label">Generate Card</div>
+              </a>
+              <a href="card-requests.html" class="quick-action-btn">
+                <div class="qa-icon"><i class="bi bi-inbox-fill"></i></div>
+                <div class="qa-label">Card Requests</div>
+              </a>
+              <a href="qr-verification.html" class="quick-action-btn">
+                <div class="qa-icon"><i class="bi bi-qr-code-scan"></i></div>
+                <div class="qa-label">Verify QR</div>
+              </a>
+              <a href="bulk-generation.html" class="quick-action-btn">
+                <div class="qa-icon"><i class="bi bi-stack"></i></div>
+                <div class="qa-label">Bulk Generate</div>
+              </a>
+              <a href="reports.html" class="quick-action-btn">
+                <div class="qa-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                <div class="qa-label">Reports</div>
+              </a>
+              <a href="notifications.html" class="quick-action-btn">
+                <div class="qa-icon"><i class="bi bi-bell-fill"></i></div>
+                <div class="qa-label">Notify</div>
+              </a>
+              <a href="departments.html" class="quick-action-btn">
+                <div class="qa-icon"><i class="bi bi-building"></i></div>
+                <div class="qa-label">Departments</div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Pending Requests -->
+          <div class="table-card mb-3">
+            <div class="table-card-header">
+              <h6>Pending Card Requests</h6>
+              <a href="card-requests.html" class="btn btn-sm btn-light border">View All</a>
+            </div>
+            <div id="pending-requests-list"></div>
+          </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="col-12">
+          <div class="table-card">
+            <div class="table-card-header">
+              <h6>Recent Activity</h6>
+              <a href="activity-logs.html" class="btn btn-sm btn-light border">View Full Log <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <div class="p-3">
+              <ul class="activity-timeline" id="activity-timeline"></ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- end bottom row -->
+
+    </main>
+    <!-- end content-area -->
+
+  </div>
+  <!-- end main-content -->
+</div>
+
+<button id="back-to-top" title="Back to top"><i class="bi bi-chevron-up"></i></button>
+<div class="toast-container"></div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/notifications.js"></script>
+
+<script>
+// ── AUTH GUARD ──
+Auth.requireAdmin();
+
+// ── SETUP ──
+document.addEventListener('DOMContentLoaded', () => {
+  const user = Auth.getCurrentUser();
+
+  // Welcome message
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('welcome-heading').textContent = `${greeting}, ${user?.name?.split(' ')[0] || 'Admin'}!`;
+  document.getElementById('dashboard-date').textContent =
+    new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  // Nav badge for sidebar
+  const studs = Storage.getStudents();
+  const totalEl = document.getElementById('badge-total-students');
+  if (totalEl) totalEl.textContent = studs.length;
+
+  // Sidebar user initials
+  if (user) {
+    const sbAvatar = document.getElementById('sidebar-avatar');
+    if (sbAvatar) sbAvatar.textContent = getInitials(user.name);
+    const sbName = document.getElementById('sidebar-user-name');
+    if (sbName) sbName.textContent = user.name;
+    const sbRole = document.getElementById('sidebar-user-role');
+    if (sbRole) sbRole.textContent = user.roleLabel || '';
+    const userMenuName = document.getElementById('user-menu-name');
+    if (userMenuName) userMenuName.textContent = user.name;
+  }
+
+  renderStats();
+  renderTrendChart();
+  renderDeptChart();
+  renderCardChart();
+  renderLevelChart();
+  renderRecentStudents();
+  renderPendingRequests();
+  renderActivityTimeline();
+});
+
+// ── STATS ──
+function renderStats() {
+  const students = Storage.getStudents();
+  const cards    = Storage.getCards();
+  const requests = Storage.getRequests();
+
+  const active    = students.filter(s => s.status === 'Active').length;
+  const inactive  = students.filter(s => s.status !== 'Active' && s.status !== 'Graduated').length;
+  const graduated = students.filter(s => s.status === 'Graduated').length;
+  const totalCards= cards.length;
+  const activeCards  = cards.filter(c => c.status === 'active').length;
+  const expiredCards = cards.filter(c => c.status === 'expired').length;
+  const pendingReqs  = requests.filter(r => r.status === 'pending').length;
+  const noCard    = students.filter(s => !Storage.getCardByStudent(s.id)).length;
+
+  const stats = [
+    { label:'Total Students',      value:students.length,  icon:'bi-people-fill',           cls:'stat-blue',   link:'students.html' },
+    { label:'Active Students',     value:active,           icon:'bi-person-check-fill',      cls:'stat-teal',   link:'students.html?status=Active' },
+    { label:'Cards Generated',     value:totalCards,       icon:'bi-credit-card-2-front-fill',cls:'stat-green',  link:'card-management.html' },
+    { label:'Pending Requests',    value:pendingReqs,      icon:'bi-inbox-fill',             cls:'stat-yellow', link:'card-requests.html' },
+    { label:'Expired Cards',       value:expiredCards,     icon:'bi-clock-history',          cls:'stat-orange', link:'card-management.html?status=expired' },
+    { label:'Students w/o Card',   value:noCard,           icon:'bi-credit-card-fill',       cls:'stat-red',    link:'bulk-generation.html' },
+    { label:'Active Cards',        value:activeCards,      icon:'bi-shield-check-fill',      cls:'stat-blue',   link:'card-management.html?status=active' },
+    { label:'Graduated',           value:graduated,        icon:'bi-mortarboard-fill',       cls:'stat-purple', link:'students.html?status=Graduated' },
+  ];
+
+  const row = document.getElementById('stats-row');
+  row.innerHTML = stats.map(s => `
+    <div class="col-6 col-sm-6 col-md-3 col-xl-3">
+      <a href="${s.link}" class="stat-card ${s.cls} d-block text-decoration-none">
+        <div class="stat-icon"><i class="bi ${s.icon}"></i></div>
+        <div class="stat-value">${s.value}</div>
+        <div class="stat-label">${s.label}</div>
+      </a>
+    </div>
+  `).join('');
+}
+
+// ── TREND CHART ──
+let trendChart;
+function renderTrendChart() {
+  const ctx = document.getElementById('chartTrend')?.getContext('2d');
+  if (!ctx) return;
+  if (trendChart) trendChart.destroy();
+
+  // Seed month labels
+  const months = ['Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
+  const data   = [8, 5, 7, 2, 4, 6, 9, 11, 7, 5, 8, 15];
+
+  trendChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'Registrations',
+        data: data,
+        fill: true,
+        backgroundColor: 'rgba(21,101,192,0.08)',
+        borderColor: 'rgba(21,101,192,0.9)',
+        borderWidth: 2.5,
+        pointBackgroundColor: 'rgba(21,101,192,1)',
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        tension: 0.4,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { size: 11 }, stepSize: 2 } },
+      }
+    }
+  });
+}
+
+// ── DEPT CHART ──
+let deptChart;
+function renderDeptChart() {
+  const ctx = document.getElementById('chartDept')?.getContext('2d');
+  if (!ctx) return;
+  if (deptChart) deptChart.destroy();
+
+  const depts    = Storage.getDepts();
+  const students = Storage.getStudents();
+  const labels   = depts.map(d => d.code);
+  const values   = depts.map(d => students.filter(s => s.deptId === d.id).length);
+  const colours  = ['#1565C0','#00897B','#43A047','#F9A825','#E53935','#7B1FA2'];
+
+  deptChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: depts.map(d => d.name.split(' ').slice(0,3).join(' ')),
+      datasets: [{
+        data: values,
+        backgroundColor: colours,
+        borderWidth: 2,
+        borderColor: '#fff',
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { font: { size: 10 }, boxWidth: 10, padding: 8 }
+        }
+      }
+    }
+  });
+}
+
+// ── CARD STATUS CHART ──
+let cardChart;
+function renderCardChart() {
+  const ctx = document.getElementById('chartCards')?.getContext('2d');
+  if (!ctx) return;
+  if (cardChart) cardChart.destroy();
+
+  const cards   = Storage.getCards();
+  const students= Storage.getStudents();
+  const active  = cards.filter(c=>c.status==='active').length;
+  const expired = cards.filter(c=>c.status==='expired').length;
+  const inactive= cards.filter(c=>c.status==='deactivated').length;
+  const lost    = cards.filter(c=>c.status==='lost').length;
+  const noCard  = students.filter(s=>!Storage.getCardByStudent(s.id)).length;
+
+  cardChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Active','Expired','Deactivated','Lost','No Card'],
+      datasets: [{
+        data: [active, expired, inactive, lost, noCard],
+        backgroundColor: ['#43A047','#F57C00','#9E9E9E','#E53935','#1565C0'],
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { size: 10 }, stepSize: 1 } }
+      }
+    }
+  });
+}
+
+// ── LEVEL CHART ──
+let levelChart;
+function renderLevelChart() {
+  const ctx = document.getElementById('chartLevel')?.getContext('2d');
+  if (!ctx) return;
+  if (levelChart) levelChart.destroy();
+
+  const academics = Storage.getAcademics();
+  const students  = Storage.getStudents();
+  const labels    = academics.levels.map(l => l.shortName);
+  const values    = academics.levels.map(l => students.filter(s => s.level === l.id).length);
+
+  levelChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Students',
+        data: values,
+        backgroundColor: 'rgba(0,137,123,0.8)',
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { size: 10 }, stepSize: 1 } },
+        y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+}
+
+// ── RECENT STUDENTS ──
+function renderRecentStudents() {
+  const students = Storage.getStudents().slice(-6).reverse();
+  const tbody    = document.getElementById('recent-students-body');
+  if (!tbody) return;
+
+  if (!students.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">No students yet.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = students.map(s => {
+    const initials = getInitials(s.firstName + ' ' + s.lastName);
+    const card     = Storage.getCardByStudent(s.id);
+    return `
+      <tr>
+        <td>
+          <div class="student-row-info">
+            <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-weight:700;font-size:0.75rem">
+              ${s.photo ? `<img src="${s.photo}" alt="${s.firstName}" onerror="this.parentElement.textContent='${initials}'">` : initials}
+            </div>
+            <div>
+              <div class="student-name"><a href="student-details.html?id=${s.id}" style="color:var(--text-dark);text-decoration:none">${escHtml(s.firstName)} ${escHtml(s.lastName)}</a></div>
+              <div class="student-id">${s.regNo}</div>
+            </div>
+          </div>
+        </td>
+        <td>${s.regNo}</td>
+        <td style="font-size:0.8rem">${Storage.getDeptName(s.deptId).split(' ').slice(0,3).join(' ')}</td>
+        <td>${statusBadge(s.status)}</td>
+        <td>${card ? statusBadge(card.status) : '<span class="badge-status badge-inactive">None</span>'}</td>
+      </tr>`;
+  }).join('');
+}
+
+// ── PENDING REQUESTS ──
+function renderPendingRequests() {
+  const container = document.getElementById('pending-requests-list');
+  if (!container) return;
+  const reqs = Storage.getRequests().filter(r=>r.status==='pending').slice(0,4);
+
+  if (!reqs.length) {
+    container.innerHTML = `<div class="p-3 text-center text-muted small">No pending requests.</div>`;
+    return;
+  }
+
+  const typeLabels = { 'first-time':'First Card','lost':'Lost Card','damaged':'Damaged','correction':'Correction','expired':'Expired' };
+
+  container.innerHTML = reqs.map(r => {
+    const student = Storage.getStudent(r.studentId);
+    return `
+      <div class="d-flex align-items-center gap-3 p-3 border-bottom" style="font-size:0.8375rem">
+        <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size:0.7rem;font-weight:700">
+          ${student ? getInitials(student.fullName) : '?'}
+        </div>
+        <div class="flex-1">
+          <div class="fw-600">${student ? escHtml(student.fullName) : r.regNo}</div>
+          <div class="text-muted" style="font-size:0.775rem">${typeLabels[r.type]||r.type} · ${formatTimeAgo(r.submittedAt)}</div>
+        </div>
+        <a href="card-requests.html" class="badge-status badge-pending" style="text-decoration:none">Pending</a>
+      </div>`;
+  }).join('');
+}
+
+// ── ACTIVITY TIMELINE ──
+function renderActivityTimeline() {
+  const list = document.getElementById('activity-timeline');
+  if (!list) return;
+  const logs = Storage.getLog().slice(0, 8);
+
+  const catConfig = {
+    student:     { icon:'bi-person-fill',         bg:'#E3F2FD', col:'#1565C0' },
+    card:        { icon:'bi-credit-card-fill',     bg:'#E0F2F1', col:'#00897B' },
+    request:     { icon:'bi-inbox-fill',           bg:'#FFF8E1', col:'#F9A825' },
+    department:  { icon:'bi-building',             bg:'#F3E5F5', col:'#7B1FA2' },
+    notification:{ icon:'bi-bell-fill',            bg:'#FFF3E0', col:'#F57C00' },
+  };
+
+  if (!logs.length) {
+    list.innerHTML = '<li class="text-muted small">No activity recorded yet.</li>';
+    return;
+  }
+
+  list.innerHTML = logs.map(log => {
+    const cat = catConfig[log.category] || catConfig.student;
+    return `
+      <li>
+        <div class="act-icon" style="background:${cat.bg};color:${cat.col}">
+          <i class="bi ${cat.icon}"></i>
+        </div>
+        <div class="act-content">
+          <div class="act-title">${escHtml(log.action)}</div>
+          <div class="act-meta">${escHtml(log.target)} · <span class="text-muted">${formatTimeAgo(log.createdAt)}</span> by ${escHtml(log.adminName||'System')}</div>
+        </div>
+      </li>`;
+  }).join('');
+}
+</script>
+
+</body>
+</html>
