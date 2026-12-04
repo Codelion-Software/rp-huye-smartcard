@@ -298,10 +298,13 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="../js/storage.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/app.js"></script>
 <script src="../js/qr-generator.js"></script>
+<script src="../js/card-canvas.js"></script>
+<script src="../js/card-template-image.js"></script>
 
 <script>
 Auth.requireAdmin();
@@ -451,48 +454,7 @@ function renderCardTab() {
     <div class="col-xl-5">
       <div class="bg-white rounded-4 border p-3 text-center" style="border-color:var(--border-light)!important">
         <h6 class="fw-700 mb-3">Card Preview</h6>
-        <!-- Mini card preview (non-interactive) -->
-        <div class="id-card-flip" style="pointer-events:none">
-          <div class="id-card-inner">
-            <div class="id-card-front">
-              <div class="card-header-stripe"><div class="card-title-text">STUDENT CARD</div></div>
-              <div class="card-body-area">
-                <div class="card-left-col">
-                  <div class="card-logo-wrap">
-                    <svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="20" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/><circle cx="22" cy="2" r="2.5" fill="#43A047"/><circle cx="22" cy="42" r="2.5" fill="#43A047"/><circle cx="2" cy="22" r="2.5" fill="#F9A825"/><circle cx="42" cy="22" r="2.5" fill="#F9A825"/><text x="50%" y="62%" text-anchor="middle" font-size="13" font-weight="900" fill="#1565C0" font-family="Arial Black">RP</text></svg>
-                  </div>
-                  ${student.photo
-                    ? `<img class="card-student-photo" src="${student.photo}" alt="Photo" onerror="this.style.display='none'">`
-                    : `<div class="card-student-photo-placeholder"><i class="bi bi-person-fill"></i></div>`}
-                  <div class="card-reg-no">Reg No: ${student.regNo}</div>
-                </div>
-                <div class="card-right-col">
-                  <div class="card-college-name">HUYE COLLEGE</div>
-                  <div class="card-info-row"><div class="card-info-label">Names:</div><div class="card-info-value">${student.fullName.toUpperCase()}</div></div>
-                  <div class="card-info-row"><div class="card-info-label">Department:</div><div class="card-info-value">${Storage.getDeptName(student.deptId).replace('Information and Communication Technology','ICT')}</div></div>
-                  <div class="card-info-row"><div class="card-info-label">Option:</div><div class="card-info-value">${Storage.getProgName(student.progId).replace('Advanced Diploma in ','').replace('Diploma in ','')}</div></div>
-                  <div class="card-info-row"><div class="card-info-label">Academic year:</div><div class="card-info-value">${Storage.getYearLabel(student.academicYear)}</div></div>
-                  <div class="card-info-row"><div class="card-info-label">Level:</div><div class="card-info-value">${Storage.getLevelName(student.level)}</div></div>
-                  <div class="card-info-row"><div class="card-info-label">Valid until:</div><div class="card-info-value">${months[expiryDate.getMonth()]}, ${expiryDate.getFullYear()}</div></div>
-                  <div class="card-signature-area">
-                    <div class="card-qr-block">
-                      <div id="detail-qr-mini"></div>
-                      <div class="card-qr-label">Scan to Verify</div>
-                    </div>
-                    <div class="card-signature-block"><div class="card-signature-line"></div><div class="card-signature-label">Principal</div></div>
-                  </div>
-                </div>
-              </div>
-              <div class="card-footer-stripe"><div class="card-motto">Skills for a better destiny</div></div>
-            </div>
-            <div class="id-card-back">
-              <div class="card-back-title"><span>this card remains the property of:</span><br>RP/Integrated Polytechnic Regional College – Huye<br>Huye District – Southern Province</div>
-              <div class="card-back-address"><p class="back-blue-text">P.O BOX: 572 HUYE-RWANDA</p><p class="back-blue-text">E-mail: info@iprchuye.rp.ac.rw</p><p class="back-blue-text">Website: www.iprchuye.rp.ac.rw</p></div>
-              <div class="card-back-divider"></div>
-              <div class="card-back-footer"><p>if found please return to the <span>ABOVE ADDRESS</span><br>or to the nearest police station</p></div>
-            </div>
-          </div>
-        </div>
+        <div id="detail-canvas-mount" class="id-card-container" style="margin:0 auto"></div>
         <div class="d-flex gap-2 justify-content-center mt-3 flex-wrap">
           <a href="card-management.html?student=${studentId}" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-credit-card me-1"></i>Manage Card</a>
           <a href="qr-verification.html" class="btn btn-sm text-white" style="background:var(--rp-teal)"><i class="bi bi-qr-code-scan me-1"></i>Verify QR</a>
@@ -526,10 +488,10 @@ function renderCardTab() {
       </div>
     </div>`;
 
-  // Generate mini QR
+  // Mount canvas card in preview
   setTimeout(() => {
-    const qrEl = document.getElementById('detail-qr-mini');
-    if (qrEl && card) QRGen.generate(qrEl, card.verifyRef, { width:44, height:44 });
+    const mountEl = document.getElementById('detail-canvas-mount');
+    if (mountEl && card) CardCanvas.mount(mountEl, student, card);
   }, 100);
 }
 

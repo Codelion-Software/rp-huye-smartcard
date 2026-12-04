@@ -207,115 +207,17 @@
               <p>Select a student from the generator to preview their card.</p>
             </div>
 
-            <!-- Card display area -->
+            <!-- Card display area — CardTemplate renders into this div -->
             <div id="card-display-area" style="display:none">
-              <div class="id-card-container">
-                <div class="id-card-flip" id="card-flip-container">
-                  <div class="id-card-inner">
-                    <!-- FRONT FACE -->
-                    <div class="id-card-front" id="card-front">
-                      <div class="card-header-stripe">
-                        <div class="card-title-text">STUDENT CARD</div>
-                      </div>
-                      <div class="card-body-area">
-                        <div class="card-left-col">
-                          <!-- RP Logo -->
-                          <div class="card-logo-wrap">
-                            <svg class="card-rp-logo-placeholder rp-logo-svg" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
-                              <circle cx="22" cy="22" r="20" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
-                              <!-- Gear teeth -->
-                              <circle cx="22" cy="2"  r="2.5" fill="#43A047"/>
-                              <circle cx="22" cy="42" r="2.5" fill="#43A047"/>
-                              <circle cx="2"  cy="22" r="2.5" fill="#F9A825"/>
-                              <circle cx="42" cy="22" r="2.5" fill="#F9A825"/>
-                              <circle cx="6"  cy="6"  r="2"   fill="#43A047"/>
-                              <circle cx="38" cy="38" r="2"   fill="#43A047"/>
-                              <circle cx="38" cy="6"  r="2"   fill="#F9A825"/>
-                              <circle cx="6"  cy="38" r="2"   fill="#F9A825"/>
-                              <text x="50%" y="62%" text-anchor="middle" font-size="13" font-weight="900" fill="#1565C0" font-family="Arial Black">RP</text>
-                            </svg>
-                          </div>
-                          <!-- Student Photo -->
-                          <div id="card-photo-wrap">
-                            <div class="card-student-photo-placeholder" id="card-photo-placeholder"><i class="bi bi-person-fill"></i></div>
-                            <img class="card-student-photo" id="card-photo-img" src="" alt="Student" style="display:none">
-                          </div>
-                          <!-- Reg No -->
-                          <div class="card-reg-no" id="card-reg-no">Reg No: —</div>
-                        </div>
-                        <div class="card-right-col">
-                          <div class="card-college-name">HUYE COLLEGE</div>
-                          <div class="card-info-row">
-                            <div class="card-info-label">Names:</div>
-                            <div class="card-info-value" id="card-name">—</div>
-                          </div>
-                          <div class="card-info-row">
-                            <div class="card-info-label">Department:</div>
-                            <div class="card-info-value" id="card-dept">—</div>
-                          </div>
-                          <div class="card-info-row">
-                            <div class="card-info-label">Option:</div>
-                            <div class="card-info-value" id="card-option">—</div>
-                          </div>
-                          <div class="card-info-row">
-                            <div class="card-info-label">Academic year:</div>
-                            <div class="card-info-value" id="card-year">—</div>
-                          </div>
-                          <div class="card-info-row">
-                            <div class="card-info-label">Level:</div>
-                            <div class="card-info-value" id="card-level">—</div>
-                          </div>
-                          <div class="card-info-row">
-                            <div class="card-info-label">Valid until:</div>
-                            <div class="card-info-value" id="card-valid">—</div>
-                          </div>
-                          <div class="card-signature-area">
-                            <div class="card-qr-block">
-                              <div id="card-qr-code" style="display:none"></div>
-                              <div class="card-qr-label">Scan to Verify</div>
-                            </div>
-                            <div class="card-signature-block">
-                              <div class="card-signature-line"></div>
-                              <div class="card-signature-label">Principal</div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="card-footer-stripe">
-                        <div class="card-motto">Skills for a better destiny</div>
-                      </div>
-                    </div>
-
-                    <!-- BACK FACE -->
-                    <div class="id-card-back" id="card-back">
-                      <div class="card-back-title">
-                        <span>this card remains the property of:</span><br>
-                        RP/Integrated Polytechnic Regional College – Huye<br>
-                        Huye District – Southern Province
-                      </div>
-                      <div class="card-back-address">
-                        <p class="back-blue-text">P.O BOX: 572 HUYE-RWANDA</p>
-                        <p class="back-blue-text">E-mail: info@iprchuye.rp.ac.rw</p>
-                        <p class="back-blue-text">Website: www.iprchuye.rp.ac.rw</p>
-                      </div>
-                      <div class="card-back-divider"></div>
-                      <div class="card-back-footer">
-                        <p>if found please return to the <span>ABOVE ADDRESS</span><br>or to the nearest police station</p>
-                      </div>
-                    </div>
-
-                  </div>
+              <div id="card-tpl-mount" class="id-card-container"></div>
+              <!-- Card status + controls -->
+              <div class="card-controls mt-2" id="card-action-controls" style="display:none">
+                <div class="card-status-indicator" id="card-status-pill">
+                  <span id="card-status-text">—</span>
                 </div>
-
-                <!-- Card status + controls -->
-                <div class="card-controls mt-3" id="card-action-controls" style="display:none">
-                  <div class="card-status-indicator" id="card-status-pill">
-                    <span id="card-status-text">—</span>
-                  </div>
-                  <button class="card-flip-btn" onclick="flipCard()"><i class="bi bi-arrow-left-right me-1"></i>Flip Card</button>
-                  <button class="card-flip-btn" onclick="downloadCard()"><i class="bi bi-download me-1"></i>PDF</button>
-                  <button class="card-flip-btn" onclick="printCard()"><i class="bi bi-printer me-1"></i>Print</button>
-                </div>
+                <button class="card-flip-btn" onclick="flipCard()"><i class="bi bi-arrow-left-right me-1"></i>Flip</button>
+                <button class="card-flip-btn" onclick="downloadCard()"><i class="bi bi-download me-1"></i>PDF</button>
+                <button class="card-flip-btn" onclick="printCard()"><i class="bi bi-printer me-1"></i>Print</button>
               </div>
             </div>
           </div>
@@ -377,7 +279,7 @@
 <script src="../js/auth.js"></script>
 <script src="../js/app.js"></script>
 <script src="../js/qr-generator.js"></script>
-<script src="../js/pdf-generator.js"></script>
+<script src="../js/card-template.js"></script>
 
 <script>
 Auth.requireAdmin();
@@ -491,63 +393,25 @@ function clearSelectedStudent() {
   document.getElementById('card-action-controls').style.display = 'none';
 }
 
-// ── CARD PREVIEW ──
+// ── CARD PREVIEW (CardTemplate-based) ──
 function updateCardPreview(student, existingCard) {
-  const academics = Storage.getAcademics();
-
-  // Show card
   document.getElementById('card-empty-state').style.display = 'none';
   document.getElementById('card-display-area').style.display = '';
   document.getElementById('card-action-controls').style.display = 'flex';
+  document.getElementById('card-preview-controls').style.display = 'flex';
 
-  // Fill data
-  document.getElementById('card-name').textContent = student.fullName.toUpperCase();
-  document.getElementById('card-dept').textContent = Storage.getDeptName(student.deptId).replace('Information and Communication Technology','ICT');
-  document.getElementById('card-option').textContent = Storage.getProgName(student.progId).replace('Advanced Diploma in ','').replace('Diploma in ','');
-  document.getElementById('card-year').textContent = Storage.getYearLabel(student.academicYear);
-  document.getElementById('card-level').textContent = Storage.getLevelName(student.level);
-  document.getElementById('card-reg-no').textContent = 'Reg No: ' + student.regNo;
-
-  // Valid until
-  const issueDate  = existingCard ? new Date(existingCard.issueDate) : new Date();
-  const expiryDate = existingCard ? new Date(existingCard.expiryDate) : (() => { const d = new Date(issueDate); d.setFullYear(d.getFullYear()+1); return d; })();
-  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  document.getElementById('card-valid').textContent = `${monthNames[expiryDate.getMonth()]}, ${expiryDate.getFullYear()}`;
-
-  // Photo
-  const photoEl  = document.getElementById('card-photo-img');
-  const phHolder = document.getElementById('card-photo-placeholder');
-  if (student.photo) {
-    photoEl.src = student.photo;
-    photoEl.style.display = '';
-    phHolder.style.display = 'none';
-    photoEl.onerror = () => { photoEl.style.display='none'; phHolder.style.display=''; };
-  } else {
-    photoEl.style.display = 'none';
-    phHolder.style.display = '';
-  }
-
-  // QR code
-  const qrContainer = document.getElementById('card-qr-code');
-  qrContainer.style.display = '';
-  qrContainer.innerHTML = '';
-  const verifyRef = existingCard ? existingCard.verifyRef : QRGen.makeVerifyRef(student.regNo);
-  QRGen.generate(qrContainer, verifyRef, { width:44, height:44 });
-
-  // Status
+  // Status pill
   const status = existingCard ? existingCard.status : 'preview';
   const statusPill = document.getElementById('card-status-pill');
   statusPill.className = `card-status-indicator ${status === 'active' ? 'valid' : status === 'expired' ? 'expired' : 'inactive'}`;
-  document.getElementById('card-status-text').textContent = existingCard ? status.charAt(0).toUpperCase() + status.slice(1) : 'Preview';
+  document.getElementById('card-status-text').textContent = existingCard
+    ? (status.charAt(0).toUpperCase() + status.slice(1)) : 'Preview';
 
-  // Always show controls when preview is populated
-  document.getElementById('card-action-controls').style.display  = 'flex';
-  document.getElementById('card-preview-controls').style.display = 'flex';
+  // Render card using the shared HTML template
+  CardTemplate.render(document.getElementById('card-tpl-mount'), student, existingCard, 'adm');
 }
 
-function flipCard() {
-  document.getElementById('card-flip-container').classList.toggle('flipped');
-}
+function flipCard() { CardTemplate.flip('adm'); }
 
 // ── WIZARD ──
 function wizardNext() {
@@ -785,27 +649,14 @@ function reactivateCard(id) {
 // ── DOWNLOAD / PRINT ──
 async function downloadCard() {
   if (!selectedStudent) { Toast.warning('No card selected.'); return; }
-  const front = document.getElementById('card-front');
-  const back  = document.getElementById('card-back');
-  const filename = `RP-Card-${selectedStudent.regNo}.pdf`;
-
-  if (typeof html2canvas !== 'undefined' && typeof jspdf !== 'undefined') {
-    await PDFGen.downloadCard(front, back, filename);
-    if (generatedCard) Storage.updateCard({ ...generatedCard, printedAt: new Date().toISOString() });
-  } else {
-    Toast.info('Downloading PDF…', 'If download fails, use the Print option.');
-    window.print();
-  }
+  const fname = `RP-Card-${selectedStudent.regNo}.pdf`;
+  await CardTemplate.downloadPDF('adm', selectedStudent, fname);
+  if (generatedCard) Storage.updateCard({ ...generatedCard, printedAt: new Date().toISOString() });
 }
 
-function printCard() {
+async function printCard() {
   if (!selectedStudent) { Toast.warning('No card selected.'); return; }
-  const flipEl = document.getElementById('card-flip-container');
-  if (flipEl && typeof PDFGen !== 'undefined') {
-    PDFGen.printCard(flipEl);
-  } else {
-    window.print();
-  }
+  CardTemplate.printCard('adm');
   if (generatedCard) Storage.updateCard({ ...generatedCard, printedAt: new Date().toISOString() });
 }
 </script>

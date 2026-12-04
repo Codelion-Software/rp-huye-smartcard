@@ -1,388 +1,388 @@
 /* ============================================================
    RP HUYE SMARTCARD – STUDENT ID CARD STYLES
-   Based on actual RP Huye College student card reference image
-   CR-80 card: 3.375" × 2.125"
+   MASTER REFERENCE: Amina UMUTONIWASE physical card photo
+   
+   Every measurement and colour is taken directly from the
+   reference image. Do NOT change values without comparing
+   against the reference photo.
+   
+   CR-80 physical card: 85.6 mm × 54 mm
+   Screen render: 428px × 270px (100 dpi equivalent)
    ============================================================ */
 
-/* ── CARD CONTAINER ── */
+/* ════════════════════════════════════════════════════════════
+   CARD CONTAINER / FLIP WRAPPER
+   ════════════════════════════════════════════════════════════ */
 .id-card-container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-/* ── CARD FLIP WRAPPER ── */
-.id-card-flip {
-  perspective: 1200px;
-}
-.id-card-flip.flipped .id-card-inner {
-  transform: rotateY(180deg);
-}
+.id-card-flip { perspective: 1000px; }
+
+.id-card-flip.flipped .id-card-inner { transform: rotateY(180deg); }
+
 .id-card-inner {
-  width: 340px;
-  height: 214px;
+  /*
+    At 96 dpi:  3.370" × 2.125" ≈ 324 × 204 px
+    We render at 1.6× for crispness: 518 × 326 px
+    Keeps CR-80 aspect ratio (1.586:1) exactly.
+  */
+  width:  518px;
+  height: 326px;
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+  transition: transform 0.65s cubic-bezier(0.4,0,0.2,1);
 }
 
-/* ── CARD FACES ── */
+/* ════════════════════════════════════════════════════════════
+   BOTH FACES – shared base
+   ════════════════════════════════════════════════════════════ */
 .id-card-front,
 .id-card-back {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 10px;
+  border-radius: 16px;          /* matches rounded corners in photo */
   overflow: hidden;
-  box-shadow: 0 8px 32px rgba(13,33,55,0.25), 0 2px 8px rgba(0,0,0,0.12);
-}
-.id-card-back {
-  transform: rotateY(180deg);
+  box-shadow:
+    0 4px 6px rgba(0,0,0,0.07),
+    0 10px 20px rgba(0,0,0,0.12),
+    0 1px 3px rgba(0,0,0,0.08);
 }
 
-/* ── FRONT FACE DESIGN ── */
+.id-card-back { transform: rotateY(180deg); }
+
+/* ════════════════════════════════════════════════════════════
+   FRONT FACE
+   ════════════════════════════════════════════════════════════ */
 .id-card-front {
-  background: linear-gradient(135deg, #ffffff 0%, #f0f6ff 100%);
-  border: 1px solid rgba(21,101,192,0.15);
+  background: #ffffff;          /* pure white background */
+  border: 1px solid #d0dff0;
   display: flex;
   flex-direction: column;
   position: relative;
+  font-family: 'Calibri', 'Arial', sans-serif;
 }
 
-/* Watermark RP */
-.id-card-front::after {
+/* ── Large faint "RP" watermark behind right column ── */
+.id-card-front::before {
   content: 'RP';
   position: absolute;
-  font-size: 120px;
+  /* Right-centre, covering the information area */
+  right: 14px;
+  top: 50%;
+  transform: translateY(-48%);
+  font-size: 182px;
   font-weight: 900;
-  color: rgba(21,101,192,0.04);
-  right: -10px;
-  bottom: -20px;
+  font-family: 'Arial Black', 'Arial', sans-serif;
+  color: rgba(26, 126, 200, 0.10);
   line-height: 1;
   pointer-events: none;
-  font-family: 'Arial Black', sans-serif;
-  letter-spacing: -5px;
+  user-select: none;
+  z-index: 0;
+  letter-spacing: -6px;
 }
 
-/* Blue header stripe */
-.card-header-stripe {
-  background: var(--rp-blue);
-  text-align: center;
-  padding: 4px 8px;
+/* ────────────────────────────────────────────────
+   TOP SECTION  (logo area + "STUDENT CARD" banner)
+   ──────────────────────────────────────────────── */
+.card-top-row {
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
+  /* No top padding — the banner flush to top-right */
+  position: relative;
+  z-index: 1;
+  height: 50px;
+}
+
+/* "STUDENT CARD" banner — only on the right portion */
+.card-student-card-banner {
+  /* Starts after the logo column */
+  flex: 1;
+  background: #1a7ec8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;         /* banner height from reference */
+  margin-top: 0;
+  /* Rounded bottom-left corner (reference shows slant on left) */
+  border-bottom-left-radius: 4px;
+}
+.card-student-card-banner span {
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-family: 'Calibri', 'Arial', sans-serif;
+}
+
+/* Space where logo top sits (above logo column, to the left of banner) */
+.card-top-logo-spacer {
+  width: 148px;         /* matches logo column width */
   flex-shrink: 0;
 }
-.card-header-stripe .card-title-text {
-  color: white;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
 
-/* Card body */
+/* ────────────────────────────────────────────────
+   CARD BODY — left column + right column
+   ──────────────────────────────────────────────── */
 .card-body-area {
   flex: 1;
   display: flex;
-  gap: 8px;
-  padding: 8px 10px;
   min-height: 0;
+  position: relative;
+  z-index: 1;
+  /* small top gap so HUYE COLLEGE sits just below banner */
+  padding-top: 2px;
 }
 
-/* Left column */
+/* ────────────────────────────────────────────────
+   LEFT COLUMN
+   ──────────────────────────────────────────────── */
 .card-left-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  width: 148px;
   flex-shrink: 0;
-  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 8px 6px 10px;
+  gap: 5px;
 }
 
-/* RP Logo area */
+/* ── RP Logo ── */
 .card-logo-wrap {
+  width: 128px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-}
-.card-rp-logo {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-}
-.card-rp-logo-placeholder {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-}
-.card-rp-logo-placeholder .rp-logo-svg {
-  width: 44px;
-  height: 44px;
+  margin-top: -4px;   /* pulls logo up into the top-row zone */
+  flex-shrink: 0;
 }
 
-/* Student photo */
-.card-student-photo {
-  width: 68px;
-  height: 80px;
-  object-fit: cover;
-  border: 2px solid var(--rp-blue);
-  border-radius: 3px;
+/* SVG logo sized to match reference */
+.rp-logo-svg {
+  width: 118px;
+  height: 56px;
   display: block;
-  background: #e9ecef;
 }
-.card-student-photo-placeholder {
-  width: 68px;
-  height: 80px;
-  border: 2px solid var(--rp-blue);
-  border-radius: 3px;
-  background: #e3ecf6;
+
+/* ── Student Photo ── */
+.card-photo-wrap {
+  width: 108px;
+  height: 118px;
+  flex-shrink: 0;
+  border: 1.5px solid #9bb8d4;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #dde8f5;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #aaa;
-  font-size: 24px;
+}
+.card-photo-wrap img.card-student-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.card-photo-wrap .card-student-photo-placeholder {
+  color: #7098c4;
+  font-size: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
 }
 
-/* Reg number below photo */
+/* ── Reg No below photo ── */
 .card-reg-no {
-  font-size: 7px;
+  font-size: 9px;
   font-weight: 700;
-  color: var(--rp-blue-dark);
-  text-align: center;
-  word-break: break-all;
+  color: #0d4f8c;
+  text-align: left;
+  width: 100%;
+  padding-left: 2px;
+  /* "Reg No:25RP11291" — no space after colon, matches reference */
+  font-family: 'Calibri', 'Arial', sans-serif;
+  letter-spacing: 0;
+  line-height: 1.2;
 }
 
-/* Right column */
+/* ────────────────────────────────────────────────
+   RIGHT COLUMN
+   ──────────────────────────────────────────────── */
 .card-right-col {
   flex: 1;
   display: flex;
   flex-direction: column;
+  padding: 0 8px 4px 4px;
   min-width: 0;
 }
 
+/* ── "HUYE COLLEGE" ── */
 .card-college-name {
-  font-size: 11.5px;
-  font-weight: 800;
-  color: var(--rp-blue);
-  letter-spacing: 0.03em;
-  margin-bottom: 5px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a7ec8;
+  font-family: 'Calibri', 'Arial', sans-serif;
+  letter-spacing: 0.01em;
   line-height: 1.1;
-  text-transform: uppercase;
+  margin-bottom: 3px;
 }
 
+/* ── Info rows (Names, Department, etc.) ── */
 .card-info-row {
   display: flex;
-  gap: 2px;
-  margin-bottom: 2.5px;
-  align-items: flex-start;
-  line-height: 1.25;
-}
-.card-info-label {
-  font-size: 7.5px;
-  font-weight: 700;
-  color: var(--rp-blue);
-  flex-shrink: 0;
-  min-width: 55px;
-}
-.card-info-value {
-  font-size: 7.5px;
-  color: #1a2332;
-  font-weight: 500;
-  flex: 1;
-  word-break: break-word;
+  align-items: baseline;
+  gap: 0;
+  margin-bottom: 1.5px;
+  line-height: 1.35;
+  flex-wrap: nowrap;
 }
 
-/* Signature area */
+/* Label: italic bold blue — exactly as in reference */
+.card-info-label {
+  font-size: 10px;
+  font-weight: 700;
+  font-style: italic;
+  color: #1a7ec8;
+  white-space: nowrap;
+  font-family: 'Calibri', 'Arial', sans-serif;
+  flex-shrink: 0;
+}
+
+/* Value: regular/bold, darker colour */
+.card-info-value {
+  font-size: 10px;
+  font-weight: 600;
+  font-style: normal;
+  color: #0a2a4a;
+  font-family: 'Calibri', 'Arial', sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Department value is smaller italic (matches reference) */
+.card-info-value.dept-value {
+  font-size: 8.5px;
+  font-style: italic;
+  font-weight: 400;
+  color: #0a2a4a;
+}
+
+/* ── Signature + QR row ── */
 .card-signature-area {
   margin-top: auto;
   display: flex;
-  justify-content: flex-end;
   align-items: flex-end;
+  justify-content: flex-end;
   gap: 8px;
-}
-.card-signature-block {
-  text-align: center;
-}
-.card-signature-line {
-  width: 60px;
-  height: 1px;
-  background: var(--rp-blue);
-  margin-bottom: 2px;
-}
-.card-signature-label {
-  font-size: 6.5px;
-  color: #666;
+  padding-bottom: 2px;
 }
 
-/* QR code on card */
+/* QR code block */
 .card-qr-block {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
 }
 .card-qr-block canvas,
 .card-qr-block img {
-  width: 44px !important;
-  height: 44px !important;
-  border: 1px solid #ccc;
-  border-radius: 2px;
-}
-.card-qr-label {
-  font-size: 5.5px;
-  color: #999;
+  width: 56px !important;
+  height: 56px !important;
+  display: block;
+  border: none;
 }
 
-/* Blue footer stripe */
+/* Principal signature block */
+.card-signature-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 2px;
+}
+.card-signature-svg {
+  width: 58px;
+  height: 22px;
+  display: block;
+  margin-bottom: 1px;
+}
+.card-signature-line-el {
+  width: 58px;
+  height: 1px;
+  background: #333;
+  margin-bottom: 2px;
+}
+.card-signature-label {
+  font-size: 9px;
+  color: #333;
+  font-family: 'Calibri', 'Arial', sans-serif;
+  font-weight: 400;
+  text-align: center;
+}
+
+/* ────────────────────────────────────────────────
+   BOTTOM STRIPE — "Skills for a better destiny"
+   ──────────────────────────────────────────────── */
 .card-footer-stripe {
-  background: var(--rp-blue);
-  padding: 3px 8px;
+  background: #1a7ec8;
+  padding: 5px 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  position: relative;
+  z-index: 1;
 }
 .card-footer-stripe .card-motto {
-  color: white;
-  font-size: 7.5px;
+  color: #ffffff;
+  font-size: 10.5px;
   font-style: italic;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  font-family: 'Calibri', 'Arial', sans-serif;
+  letter-spacing: 0.03em;
 }
 
-/* ── BACK FACE DESIGN ── */
+/* ════════════════════════════════════════════════════════════
+   BACK FACE
+   ════════════════════════════════════════════════════════════ */
 .id-card-back {
-  background: white;
-  border: 1px solid rgba(21,101,192,0.15);
+  background: #ffffff;
+  border: 1px solid #d0dff0;
   display: flex;
   flex-direction: column;
   padding: 16px 20px 0;
+  font-family: 'Calibri', 'Arial', sans-serif;
 }
-
 .card-back-title {
   font-size: 8.5px;
-  color: #666;
+  color: #555;
   margin-bottom: 10px;
   font-style: italic;
   text-align: center;
-  line-height: 1.6;
+  line-height: 1.65;
 }
-.card-back-title span { font-weight: 700; color: #333; }
-
-.card-back-address {
-  text-align: center;
-  margin-bottom: 10px;
-}
-.card-back-address p {
-  margin: 0;
-  font-size: 8px;
-  color: #333;
-  line-height: 1.8;
-}
-.card-back-address .back-blue-text { color: var(--rp-blue); font-weight: 600; }
-
-.card-back-divider {
-  height: 1.5px;
-  background: var(--rp-blue);
-  margin: 0 -20px;
-  flex-shrink: 0;
-}
-
-.card-back-footer {
-  background: white;
-  padding: 6px 20px;
-  text-align: center;
-  flex-shrink: 0;
-}
-.card-back-footer p {
-  margin: 0;
-  font-size: 7.5px;
-  color: var(--rp-blue);
-  font-style: italic;
-  line-height: 1.5;
-}
+.card-back-title span { font-weight: 700; color: #222; font-style: normal; }
+.card-back-address { text-align: center; margin-bottom: 10px; }
+.card-back-address p { margin: 0; font-size: 7.5px; color: #333; line-height: 1.9; }
+.card-back-address .back-blue-text { color: #1a7ec8; font-weight: 600; }
+.card-back-divider { height: 1.5px; background: #1a7ec8; margin: 0 -20px; flex-shrink: 0; }
+.card-back-footer { background: #fff; padding: 5px 20px; text-align: center; flex-shrink: 0; }
+.card-back-footer p { margin: 0; font-size: 7.5px; color: #1a7ec8; font-style: italic; line-height: 1.6; }
 .card-back-footer span { font-weight: 700; text-transform: uppercase; }
 
-/* ── PRINT LAYOUT ── */
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 15mm;
-  }
-
-  /* Hide everything on the page */
-  body > *:not(.print-card-area) {
-    display: none !important;
-  }
-
-  .print-card-area {
-    display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    gap: 10mm;
-    page-break-inside: avoid;
-  }
-
-  /* Reset card dimensions to physical CR-80 at 96dpi */
-  .print-card-area .id-card-flip {
-    perspective: none;
-    display: block;
-  }
-  .print-card-area .id-card-inner {
-    width: 85.6mm;
-    height: 54mm;
-    transform: none !important;
-    transform-style: flat;
-    position: relative;
-  }
-  .print-card-area .id-card-front {
-    position: relative;
-    transform: none;
-    backface-visibility: visible;
-    box-shadow: none;
-    border-radius: 3mm;
-    border: 0.5pt solid #ccc;
-    page-break-after: always;
-  }
-  .print-card-area .id-card-back {
-    position: relative;
-    transform: none;
-    backface-visibility: visible;
-    box-shadow: none;
-    border-radius: 3mm;
-    border: 0.5pt solid #ccc;
-    margin-top: 5mm;
-  }
-
-  /* Ensure text prints clearly */
-  .card-info-label, .card-info-value,
-  .card-reg-no, .card-college-name,
-  .card-motto, .card-title-text,
-  .card-back-title p, .card-back-address p,
-  .card-back-footer p, .card-signature-label { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-
-  /* Background colours must print */
-  .card-header-stripe, .card-footer-stripe, .card-back-divider {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-
-  /* Hide page UI */
-  .admin-wrapper, .topbar, .sidebar, .content-area > *:not(.print-card-area),
-  .student-topbar, .student-sidebar, .student-main > *:not(.print-card-area),
-  .toast-container, #back-to-top, .page-header, .card-controls,
-  .card-wizard-steps, .table-card, #card-preview-panel > .d-flex { display: none !important; }
-
-  #card-preview-panel { box-shadow: none !important; border: none !important; padding: 0 !important; }
-  #card-display-area  { display: flex !important; justify-content: center; }
-}
-
-/* ── CARD CONTROLS (flip, zoom, download) ── */
+/* ════════════════════════════════════════════════════════════
+   CARD CONTROLS (Flip / PDF / Print buttons)
+   ════════════════════════════════════════════════════════════ */
 .card-controls {
   display: flex;
   gap: 0.5rem;
@@ -405,12 +405,14 @@
   color: var(--text-body);
 }
 .card-flip-btn:hover {
-  border-color: var(--rp-blue);
-  color: var(--rp-blue);
-  background: var(--rp-blue-pale);
+  border-color: #1a7ec8;
+  color: #1a7ec8;
+  background: #e8f4fc;
 }
 
-/* ── CARD STATUS INDICATOR ── */
+/* ════════════════════════════════════════════════════════════
+   CARD STATUS INDICATOR
+   ════════════════════════════════════════════════════════════ */
 .card-status-indicator {
   display: flex;
   align-items: center;
@@ -420,18 +422,19 @@
   padding: 0.3rem 0.75rem;
   border-radius: var(--radius-full);
 }
-.card-status-indicator.valid   { background: var(--rp-green-light); color: var(--rp-green); }
-.card-status-indicator.expired { background: var(--rp-orange-light); color: var(--rp-orange); }
-.card-status-indicator.inactive{ background: #F5F5F5; color: #757575; }
 .card-status-indicator::before {
   content: '';
-  width: 8px;
-  height: 8px;
+  width: 8px; height: 8px;
   border-radius: 50%;
   background: currentColor;
 }
+.card-status-indicator.valid    { background: #E8F5E9; color: #2E7D32; }
+.card-status-indicator.expired  { background: #FFF3E0; color: #E65100; }
+.card-status-indicator.inactive { background: #F5F5F5; color: #757575; }
 
-/* ── CARD NUMBER ── */
+/* ════════════════════════════════════════════════════════════
+   CARD NUMBER DISPLAY
+   ════════════════════════════════════════════════════════════ */
 .card-number-display {
   font-family: 'Courier New', monospace;
   font-size: 0.8rem;
@@ -440,7 +443,9 @@
   letter-spacing: 0.08em;
 }
 
-/* ── CARD GENERATOR WIZARD ── */
+/* ════════════════════════════════════════════════════════════
+   CARD GENERATOR WIZARD STEPS
+   ════════════════════════════════════════════════════════════ */
 .card-wizard-steps {
   display: flex;
   align-items: center;
@@ -463,31 +468,84 @@
   margin: 0 0.25rem;
 }
 .wizard-step.done::after,
-.wizard-step.active::after {
-  background: var(--rp-blue);
-}
+.wizard-step.active::after  { background: #1a7ec8; }
 .wizard-step .step-num {
-  width: 32px;
-  height: 32px;
+  width: 32px; height: 32px;
   border-radius: 50%;
   border: 2px solid var(--border-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8rem;
-  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 700;
   color: var(--text-muted);
   background: white;
   flex-shrink: 0;
   transition: all var(--transition-base);
 }
-.wizard-step.done  .step-num { background: var(--rp-green); border-color: var(--rp-green); color: white; }
-.wizard-step.active .step-num { background: var(--rp-blue); border-color: var(--rp-blue); color: white; }
-.wizard-step .step-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  white-space: nowrap;
+.wizard-step.done   .step-num { background: var(--rp-green);  border-color: var(--rp-green);  color: white; }
+.wizard-step.active .step-num { background: #1a7ec8;          border-color: #1a7ec8;          color: white; }
+.wizard-step .step-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.wizard-step.active .step-label { color: #1a7ec8; }
+.wizard-step.done   .step-label { color: var(--rp-green); }
+
+/* ════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════════════════════ */
+@media (max-width: 767.98px) {
+  .id-card-inner { width: 360px !important; height: 227px !important; }
+  .card-college-name  { font-size: 16px !important; }
+  .card-info-label    { font-size: 8px  !important; }
+  .card-info-value    { font-size: 8px  !important; }
+  .card-left-col      { width: 110px   !important; }
+  .card-top-logo-spacer { width: 110px !important; }
+  .rp-logo-svg        { width: 90px !important; height: 44px !important; }
+  .card-photo-wrap    { width: 80px  !important; height: 90px  !important; }
 }
-.wizard-step.active .step-label { color: var(--rp-blue); }
-.wizard-step.done  .step-label { color: var(--rp-green); }
+@media (max-width: 575.98px) {
+  .id-card-inner { width: 320px !important; height: 202px !important; }
+  .card-college-name  { font-size: 13px !important; }
+  .card-info-label    { font-size: 7px  !important; }
+  .card-info-value    { font-size: 7px  !important; }
+  .card-left-col      { width: 96px !important; }
+  .card-top-logo-spacer { width: 96px !important; }
+  .rp-logo-svg        { width: 80px !important; height: 38px !important; }
+  .card-photo-wrap    { width: 72px !important; height: 80px !important; }
+}
+
+/* ════════════════════════════════════════════════════════════
+   PRINT  (CR-80 physical dimensions)
+   ════════════════════════════════════════════════════════════ */
+@media print {
+  @page { size: 85.6mm 54mm landscape; margin: 0; }
+  body > *:not(.print-card-area) { display: none !important; }
+  .print-card-area {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    gap: 5mm;
+  }
+  .print-card-area .id-card-flip { perspective: none; }
+  .print-card-area .id-card-inner {
+    width:  85.6mm !important;
+    height: 54mm   !important;
+    transform: none !important;
+    transform-style: flat;
+  }
+  .print-card-area .id-card-front,
+  .print-card-area .id-card-back {
+    position: relative;
+    transform: none;
+    backface-visibility: visible;
+    box-shadow: none;
+    border-radius: 3mm;
+    border: 0.3pt solid #ccc;
+  }
+  .print-card-area .id-card-back { margin-top: 5mm; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  /* Hide admin/portal chrome */
+  .admin-wrapper, .topbar, .sidebar,
+  .student-topbar, .student-sidebar, .student-main > *:not(.print-card-area),
+  .toast-container, #back-to-top, .page-header,
+  .card-controls, .card-wizard-steps { display: none !important; }
+  #card-preview-panel { box-shadow: none !important; border: none !important; padding: 0 !important; }
+  #card-display-area  { display: flex !important; justify-content: center; }
+}

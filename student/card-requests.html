@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,12 +11,40 @@
 <div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading…</div></div>
 <div class="sidebar-backdrop"></div>
 <header class="student-topbar">
-  <div class="student-topbar-info"><span class="topbar-contact"><i class="bi bi-telephone me-1"></i>+250 791 447 408</span><span>Academic Year: <strong>2026–2027</strong></span></div>
+  <div class="student-topbar-info">
+    <span class="topbar-contact"><i class="bi bi-telephone me-1"></i>+250 791 447 408 &nbsp;|&nbsp; <i class="bi bi-envelope me-1"></i>info@iprchuye.rp.ac.rw</span>
+    <span>Academic Year: <strong>2026–2027</strong> &nbsp;|&nbsp; <a href="https://www.rp.ac.rw" target="_blank">www.rp.ac.rw</a></span>
+  </div>
   <div class="student-navbar">
-    <a href="../index.html" class="nav-brand"><div class="brand-logo-wrap"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#E3F2FD"/><text x="50%" y="62%" text-anchor="middle" font-size="12" font-weight="900" fill="#1565C0" font-family="Arial Black">RP</text></svg></div><div><div class="brand-name">RP SmartCard</div><div class="brand-sub">Student Portal</div></div></a>
+    <a href="../index.html" class="nav-brand">
+      <div class="brand-logo-wrap"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#E3F2FD"/><text x="50%" y="62%" text-anchor="middle" font-size="12" font-weight="900" fill="#1565C0" font-family="Arial Black">RP</text></svg></div>
+      <div><div class="brand-name">RP SmartCard</div><div class="brand-sub">Student Portal</div></div>
+    </a>
     <div class="nav-spacer"></div>
     <button class="btn btn-link text-white d-xl-none me-1 p-1" onclick="document.getElementById('student-sidebar').classList.toggle('mobile-open');document.querySelector('.sidebar-backdrop').classList.toggle('show')"><i class="bi bi-list fs-4"></i></button>
-    <div class="d-flex align-items-center gap-2 ms-2"><div class="dropdown"><div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown"><div class="avatar avatar-sm text-white" id="student-nav-avatar" style="background:var(--rp-teal);font-weight:700">?</div></div><ul class="dropdown-menu dropdown-menu-end shadow" style="border:none;border-radius:0.75rem"><li><a class="dropdown-item text-danger" href="#" data-action="logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li></ul></div></div>
+    <div class="d-none d-xl-flex gap-1">
+      <a href="dashboard.html" class="student-nav-link"><i class="bi bi-house-fill me-1"></i>Dashboard</a>
+      <a href="profile.html"   class="student-nav-link"><i class="bi bi-person-circle me-1"></i>Profile</a>
+      <a href="my-card.html"   class="student-nav-link"><i class="bi bi-credit-card-fill me-1"></i>My Card</a>
+      <a href="notifications.html" class="student-nav-link"><i class="bi bi-bell-fill me-1"></i>Notifications</a>
+    </div>
+    <div class="d-flex align-items-center gap-2 ms-2">
+      <span class="student-year-badge" id="student-year-badge">2026-2027</span>
+      <div class="dropdown">
+        <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+          <div class="avatar avatar-sm text-white" id="student-nav-avatar" style="background:var(--rp-teal);font-weight:700">?</div>
+          <span class="d-none d-md-block text-white" style="font-size:0.8375rem;font-weight:600" id="student-nav-name">Student</span>
+          <i class="bi bi-chevron-down text-white" style="font-size:0.65rem"></i>
+        </div>
+        <ul class="dropdown-menu dropdown-menu-end shadow" style="border:none;border-radius:0.75rem">
+          <li><a class="dropdown-item" href="profile.html"><i class="bi bi-person-circle me-2"></i>My Profile</a></li>
+          <li><a class="dropdown-item" href="my-card.html"><i class="bi bi-credit-card-fill me-2"></i>My Card</a></li>
+          <li><a class="dropdown-item" href="settings.html"><i class="bi bi-gear me-2"></i>Settings</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="#" data-action="logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+        </ul>
+      </div>
+    </div>
   </div>
 </header>
 <div class="student-layout">
@@ -99,6 +127,12 @@ const student     = Storage.getStudent(studentUser.id);
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('student-nav-avatar').textContent = getInitials(student?.fullName||'?');
+  if (student) {
+    const navName = document.getElementById('student-nav-name');
+    if (navName) navName.textContent = student.firstName;
+    const yrBadge = document.getElementById('student-year-badge');
+    if (yrBadge) yrBadge.textContent = Storage.getYearLabel(student.academicYear);
+  }
   renderRequests();
 });
 

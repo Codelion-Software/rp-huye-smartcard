@@ -78,8 +78,8 @@
   .split-panel { grid-template-columns: 1fr; }
 
   .id-card-inner {
-    width: 310px !important;
-    height: 195px !important;
+    width: 320px !important;
+    height: 201px !important;
   }
 
   .student-welcome-banner {
