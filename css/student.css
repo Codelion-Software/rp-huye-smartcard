@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    RP HUYE SMARTCARD – STUDENT PORTAL  (complete redesign)
    Modern, clean, institution-branded UI.
    All tokens come from variables.css.
@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   color: rgba(255,255,255,0.88);
   gap: 1rem;
   flex-wrap: wrap;
@@ -74,14 +74,14 @@
 }
 .nav-brand:hover .brand-logo-wrap { background: rgba(255,255,255,0.2); }
 .brand-name {
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 700;
   color: #fff;
   line-height: 1.1;
   letter-spacing: 0.01em;
 }
 .brand-sub {
-  font-size: 0.62rem;
+  font-size: 0.54rem;
   color: rgba(255,255,255,0.55);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -92,7 +92,7 @@
 .student-nav-link {
   color: rgba(255,255,255,0.72);
   text-decoration: none;
-  font-size: 0.8375rem;
+  font-size: 0.725rem;
   font-weight: 500;
   padding: 0.4rem 0.8rem;
   border-radius: var(--radius-md);
@@ -109,7 +109,7 @@
   color: rgba(255,255,255,0.88);
   padding: 0.22rem 0.65rem;
   border-radius: var(--radius-full);
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   font-weight: 600;
   border: 1px solid rgba(255,255,255,0.18);
   white-space: nowrap;
@@ -170,7 +170,7 @@
   background: var(--rp-blue);
   color: #fff;
   font-weight: 700;
-  font-size: 0.875rem;
+  font-size: 0.775rem;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
   border: 2px solid rgba(255,255,255,0.18);
@@ -180,7 +180,7 @@
   width: 100%; height: 100%; object-fit: cover;
 }
 .sidebar-profile-info .sp-name {
-  font-size: 0.8375rem;
+  font-size: 0.725rem;
   font-weight: 600;
   color: #fff;
   line-height: 1.2;
@@ -190,7 +190,7 @@
   max-width: 130px;
 }
 .sidebar-profile-info .sp-regno {
-  font-size: 0.7rem;
+  font-size: 0.6rem;
   color: rgba(255,255,255,0.45);
   line-height: 1.2;
 }
@@ -198,7 +198,7 @@
 /* Nav section label */
 .nav-section-label {
   color: rgba(255,255,255,0.3);
-  font-size: 0.6rem;
+  font-size: 0.52rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   font-weight: 700;
@@ -216,7 +216,7 @@
   border-radius: var(--radius-md);
   color: rgba(255,255,255,0.62);
   text-decoration: none;
-  font-size: 0.8375rem;
+  font-size: 0.725rem;
   font-weight: 500;
   transition: all var(--transition-fast);
   position: relative;
@@ -235,13 +235,13 @@
 .nav-link-rp.text-danger { color: #ef5350 !important; }
 .nav-link-rp.text-danger:hover { background: rgba(239,83,80,0.12); color: #f44336 !important; }
 
-.nav-icon { font-size: 1rem; flex-shrink: 0; width: 18px; text-align: center; }
+.nav-icon { font-size: 0.875rem; flex-shrink: 0; width: 18px; text-align: center; }
 .nav-label { flex: 1; }
 
 .nav-badge {
   background: var(--rp-red);
   color: #fff;
-  font-size: 0.6rem;
+  font-size: 0.52rem;
   font-weight: 700;
   padding: 1px 5px;
   border-radius: var(--radius-full);
@@ -280,13 +280,13 @@
 }
 .sp-page-header h4 {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: var(--text-dark);
 }
 .sp-page-header .sp-subtitle {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
   margin-top: 0.1rem;
 }
@@ -327,19 +327,19 @@
   border: 3px solid rgba(255,255,255,0.35);
   background: rgba(255,255,255,0.12);
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.6rem; font-weight: 700; color: rgba(255,255,255,0.85);
+  font-size: 1.35rem; font-weight: 700; color: rgba(255,255,255,0.85);
   flex-shrink: 0;
   overflow: hidden;
 }
 .welcome-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .student-welcome-banner h3 {
   color: #fff;
-  font-size: 1.3rem;
+  font-size: 1.1rem;
   margin: 0 0 0.3rem;
   font-weight: 700;
 }
 .welcome-meta {
-  font-size: 0.8375rem;
+  font-size: 0.725rem;
   color: rgba(255,255,255,0.75);
   display: flex; align-items: center; gap: 0.5rem;
   flex-wrap: wrap;
@@ -351,7 +351,7 @@
   color: rgba(255,255,255,0.9);
   padding: 0.2rem 0.65rem;
   border-radius: var(--radius-full);
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   font-weight: 600;
   border: 1px solid rgba(255,255,255,0.18);
 }
@@ -376,7 +376,7 @@
 }
 .sp-card-header h6 {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 0.825rem;
   font-weight: 700;
   color: var(--text-dark);
   display: flex; align-items: center; gap: 0.5rem;
@@ -390,7 +390,7 @@
   padding: 0.5rem 1rem;
   border-radius: var(--radius-sm);
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 0.775rem;
   display: flex; align-items: center; gap: 0.5rem;
   margin-bottom: 1rem;
 }
@@ -425,18 +425,18 @@
   background: var(--sp-accent-pale, var(--rp-blue-pale));
   color: var(--sp-accent, var(--rp-blue));
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   margin-bottom: 0.875rem;
 }
 .sp-stat-value {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-dark);
   line-height: 1;
   margin-bottom: 0.2rem;
 }
 .sp-stat-label {
-  font-size: 0.775rem;
+  font-size: 0.675rem;
   color: var(--text-muted);
   font-weight: 500;
   text-transform: uppercase;
@@ -487,7 +487,7 @@
   background: var(--rp-blue-pale);
   color: var(--rp-blue);
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.1rem;
+  font-size: 0.9375rem;
   transition: all var(--transition-fast);
 }
 .quick-action-btn:hover .qa-icon {
@@ -495,7 +495,7 @@
   color: #fff;
 }
 .qa-label {
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -545,7 +545,7 @@
   border: 2.5px solid var(--border-color);
   background: #fff;
   display: flex; align-items: center; justify-content: center;
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   position: relative; z-index: 1;
   transition: all var(--transition-base);
   color: var(--text-muted);
@@ -553,7 +553,7 @@
 .tracker-step.done   .ts-dot { background: var(--rp-green); border-color: var(--rp-green); color: #fff; }
 .tracker-step.active .ts-dot { background: var(--rp-blue);  border-color: var(--rp-blue);  color: #fff; }
 .ts-label {
-  font-size: 0.65rem;
+  font-size: 0.56rem;
   font-weight: 600;
   color: var(--text-muted);
   margin-top: 0.35rem;
@@ -578,7 +578,7 @@
   padding: 0.875rem 1.125rem;
   cursor: pointer;
   display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
-  font-weight: 600; font-size: 0.875rem;
+  font-weight: 600; font-size: 0.775rem;
   color: var(--text-dark);
   background: #fff;
   transition: background var(--transition-fast);
@@ -586,11 +586,11 @@
 }
 .faq-question:hover { background: #f8f9fb; }
 .faq-question.open  { color: var(--rp-blue); background: var(--rp-blue-pale); }
-.faq-arrow { font-size: 0.75rem; flex-shrink: 0; transition: transform var(--transition-fast); }
+.faq-arrow { font-size: 0.65rem; flex-shrink: 0; transition: transform var(--transition-fast); }
 .faq-question.open .faq-arrow { transform: rotate(180deg); }
 .faq-answer {
   padding: 0 1.125rem;
-  font-size: 0.8375rem;
+  font-size: 0.725rem;
   color: var(--text-muted);
   line-height: 1.75;
   max-height: 0;
@@ -613,7 +613,7 @@
   border: none;
   border-bottom: 2.5px solid transparent;
   padding: 0.75rem 1rem;
-  font-size: 0.875rem;
+  font-size: 0.775rem;
   font-weight: 600;
   color: var(--text-muted);
   cursor: pointer;
@@ -640,12 +640,12 @@
   width: 40px; height: 40px;
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-size: 1rem;
+  font-size: 0.875rem;
   flex-shrink: 0;
 }
-.notif-row .notif-title  { font-size: 0.875rem; font-weight: 600; color: var(--text-dark); }
-.notif-row .notif-body   { font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.1rem; }
-.notif-row .notif-time   { font-size: 0.72rem; color: var(--text-light); margin-top: 0.25rem; }
+.notif-row .notif-title  { font-size: 0.775rem; font-weight: 600; color: var(--text-dark); }
+.notif-row .notif-body   { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.1rem; }
+.notif-row .notif-time   { font-size: 0.62rem; color: var(--text-light); margin-top: 0.25rem; }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    PORTAL FOOTER
@@ -660,7 +660,7 @@
     var(--rp-blue-dark);
   padding: 1.25rem 2rem;
   color: rgba(255,255,255,0.55);
-  font-size: 0.775rem;
+  font-size: 0.675rem;
 }
 .portal-footer-pattern a { color: rgba(255,255,255,0.55); }
 .portal-footer-pattern a:hover { color: rgba(255,255,255,0.9); }
@@ -695,11 +695,76 @@
   background: var(--rp-blue-pale);
   color: var(--rp-blue);
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   margin: 0 auto 1rem;
 }
 .sp-empty h5 { color: var(--text-dark); font-weight: 700; margin-bottom: 0.4rem; }
-.sp-empty p  { color: var(--text-muted); font-size: 0.875rem; max-width: 320px; margin: 0 auto 1.25rem; }
+.sp-empty p  { color: var(--text-muted); font-size: 0.775rem; max-width: 320px; margin: 0 auto 1.25rem; }
+
+/* ── Collapsible nav groups ── */
+.sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.25) transparent;
+  padding-bottom: 0.75rem;
+}
+.sidebar-scroll::-webkit-scrollbar { width: 5px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 5px; }
+
+.nav-group { margin-bottom: 2px; }
+.nav-group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  margin: 1px 0.375rem;
+  width: calc(100% - 0.75rem);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.72);
+  font-size: var(--font-size-xxs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.nav-group-toggle:hover { background: rgba(255,255,255,0.09); color: #fff; }
+.nav-group-toggle .nav-icon { font-size: 0.75rem; opacity: 0.8; }
+.nav-group-arrow { margin-left: auto; font-size: 0.55rem; transition: transform var(--transition-fast); }
+.nav-group-toggle.open .nav-group-arrow { transform: rotate(180deg); }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SIDEBAR COLLAPSED RAIL (desktop, same behaviour as admin)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@media (min-width: 1200px) {
+  .student-sidebar.collapsed { width: 68px; }
+  .student-sidebar.collapsed .nav-label,
+  .student-sidebar.collapsed .nav-badge,
+  .student-sidebar.collapsed .nav-section-label,
+  .student-sidebar.collapsed .sidebar-divider,
+  .student-sidebar.collapsed .sidebar-profile-info,
+  .student-sidebar.collapsed .nav-group-arrow {
+    display: none;
+  }
+  .student-sidebar.collapsed .nav-group-toggle { justify-content: center; padding: 0.45rem 0; }
+  .student-sidebar.collapsed .sidebar-profile {
+    justify-content: center;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  .student-sidebar.collapsed .nav-item-wrapper { padding: 0 0.375rem; }
+  .student-sidebar.collapsed .nav-link-rp {
+    justify-content: center;
+    padding: 0.45rem 0;
+    gap: 0;
+  }
+  .student-sidebar.collapsed .nav-link-rp .nav-icon { width: auto; }
+}
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    RESPONSIVE
@@ -725,7 +790,7 @@
   .welcome-meta { justify-content: center; }
   .welcome-badges { justify-content: center; }
   .student-topbar-info .topbar-contact { display: none; }
-  .sp-page-header h4 { font-size: 1.1rem; }
+  .sp-page-header h4 { font-size: 0.9375rem; }
 }
 
 @media (max-width: 575.98px) {

@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    RP HUYE SMARTCARD – ADMINISTRATION PANEL STYLES
    ============================================================ */
 
@@ -53,19 +53,19 @@
   display: block;
 }
 .sidebar-brand .brand-logo .brand-initials {
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 800;
   color: var(--rp-blue);
 }
 .sidebar-brand .brand-text { flex: 1; overflow: hidden; white-space: nowrap; }
 .sidebar-brand .brand-name {
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 700;
   color: white;
   line-height: 1.1;
 }
 .sidebar-brand .brand-sub {
-  font-size: 0.65rem;
+  font-size: 0.56rem;
   color: var(--sidebar-text);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -74,16 +74,19 @@
 /* nav scroll area */
 .sidebar-nav {
   flex: 1;
+  min-height: 0;      /* allow shrinking so footer stays visible */
   overflow-y: auto;
   overflow-x: hidden;
   padding: 0.75rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.18) transparent;
 }
-.sidebar-nav::-webkit-scrollbar { width: 3px; }
-.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+.sidebar-nav::-webkit-scrollbar { width: 4px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 4px; }
 
 /* nav sections */
 .nav-section-label {
-  font-size: 0.65rem;
+  font-size: 0.56rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--sidebar-heading);
@@ -103,7 +106,7 @@
   padding: 0.65rem 0.875rem;
   border-radius: var(--radius-md);
   color: var(--sidebar-text);
-  font-size: 0.875rem;
+  font-size: 0.775rem;
   font-weight: 500;
   text-decoration: none;
   transition: all var(--transition-fast);
@@ -121,7 +124,7 @@
   color: white;
 }
 .nav-link-rp .nav-icon {
-  font-size: 1.1rem;
+  font-size: 0.9375rem;
   flex-shrink: 0;
   width: 20px;
   text-align: center;
@@ -130,14 +133,14 @@
 .nav-link-rp .nav-badge {
   background: rgba(255,255,255,0.15);
   color: white;
-  font-size: 0.65rem;
+  font-size: 0.56rem;
   padding: 1px 6px;
   border-radius: var(--radius-full);
   flex-shrink: 0;
 }
 .nav-link-rp.active .nav-badge { background: rgba(255,255,255,0.25); }
 .nav-link-rp .nav-arrow {
-  font-size: 0.75rem;
+  font-size: 0.65rem;
   transition: transform var(--transition-fast);
   flex-shrink: 0;
 }
@@ -152,7 +155,7 @@
   padding-left: 0.5rem;
 }
 .sidebar-submenu .nav-link-rp {
-  font-size: 0.8375rem;
+  font-size: 0.725rem;
   padding: 0.5rem 0.75rem;
   color: rgba(184,199,214,0.8);
 }
@@ -196,12 +199,12 @@
   justify-content: center;
   color: white;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
 }
 .sidebar-user .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .sidebar-user .user-info { flex: 1; overflow: hidden; white-space: nowrap; }
-.sidebar-user .user-name { font-size: 0.8rem; font-weight: 600; color: white; }
-.sidebar-user .user-role { font-size: 0.7rem; color: var(--sidebar-text); }
+.sidebar-user .user-name { font-size: 0.7rem; font-weight: 600; color: white; }
+.sidebar-user .user-role { font-size: 0.6rem; color: var(--sidebar-text); }
 .sidebar.collapsed .sidebar-user .user-info { display: none; }
 
 /* ── MAIN CONTENT ── */
@@ -235,7 +238,7 @@
   background: none;
   border: none;
   color: var(--text-muted);
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   cursor: pointer;
   padding: 0.25rem;
   border-radius: var(--radius-sm);
@@ -245,7 +248,7 @@
 .topbar .topbar-toggle:hover { color: var(--rp-blue); }
 
 .topbar .topbar-breadcrumb {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -273,7 +276,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 1.1rem;
+  font-size: 0.9375rem;
   position: relative;
   transition: all var(--transition-fast);
 }
@@ -284,7 +287,7 @@
 
 /* academic year pill */
 .topbar-year-select {
-  font-size: 0.8125rem;
+  font-size: 0.7rem;
   border: 1.5px solid var(--border-color);
   border-radius: var(--radius-full);
   padding: 0.3rem 0.875rem;
@@ -304,12 +307,12 @@
 }
 .topbar-user:hover { background: var(--bg-hover); }
 .topbar-user .user-name {
-  font-size: 0.8375rem;
+  font-size: 0.725rem;
   font-weight: 600;
   color: var(--text-dark);
 }
 .topbar-user .user-role-label {
-  font-size: 0.7rem;
+  font-size: 0.6rem;
   color: var(--text-muted);
 }
 
@@ -349,11 +352,11 @@
   box-shadow: var(--shadow-sm);
 }
 .quick-action-btn .qa-icon {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   color: var(--rp-blue);
 }
 .quick-action-btn .qa-label {
-  font-size: 0.775rem;
+  font-size: 0.675rem;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -375,7 +378,7 @@
   align-items: center;
   justify-content: space-between;
   font-weight: 700;
-  font-size: 0.875rem;
+  font-size: 0.775rem;
 }
 .notif-dropdown .notif-item {
   padding: 0.75rem 1rem;
@@ -395,22 +398,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.875rem;
+  font-size: 0.775rem;
 }
 .notif-dropdown .notif-item .notif-text { flex: 1; }
 .notif-dropdown .notif-item .notif-title {
-  font-size: 0.825rem;
+  font-size: 0.725rem;
   font-weight: 600;
   color: var(--text-dark);
   margin-bottom: 0.1rem;
 }
 .notif-dropdown .notif-item .notif-desc {
-  font-size: 0.775rem;
+  font-size: 0.675rem;
   color: var(--text-muted);
   margin-bottom: 0.2rem;
 }
 .notif-dropdown .notif-item .notif-time {
-  font-size: 0.7rem;
+  font-size: 0.6rem;
   color: var(--text-light);
 }
 
@@ -422,11 +425,11 @@
 }
 .student-row-info .student-name {
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 0.775rem;
   color: var(--text-dark);
 }
 .student-row-info .student-id {
-  font-size: 0.775rem;
+  font-size: 0.675rem;
   color: var(--text-muted);
 }
 
@@ -462,7 +465,7 @@
   border-bottom: 1px solid var(--border-light);
 }
 .filter-row .form-select, .filter-row .form-control {
-  font-size: 0.8125rem;
+  font-size: 0.7rem;
   padding: 0.4rem 0.75rem;
   min-width: 140px;
 }
@@ -491,7 +494,7 @@
   color: white;
   border-radius: var(--radius-sm);
   padding: 0.3rem 0.75rem;
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   cursor: pointer;
   transition: background var(--transition-fast);
 }
@@ -512,11 +515,11 @@
   padding: 0.625rem 0.875rem;
   border-radius: var(--radius-md);
   background: var(--bg-hover);
-  font-size: 0.8375rem;
+  font-size: 0.725rem;
 }
 .bulk-progress-panel .progress-stage.done { background: var(--rp-green-light); color: var(--rp-green); }
 .bulk-progress-panel .progress-stage.active { background: var(--rp-blue-pale); color: var(--rp-blue); }
-.bulk-progress-panel .progress-stage .stage-icon { font-size: 1rem; }
+.bulk-progress-panel .progress-stage .stage-icon { font-size: 0.875rem; }
 
 /* ── QR SCANNER ── */
 .qr-scan-area {
@@ -574,10 +577,10 @@
 .verify-result.expired { background: var(--rp-orange-light); border: 2px solid var(--rp-orange); }
 .verify-result.inactive{ background: #F5F5F5; border: 2px solid #9E9E9E; }
 .verify-result.invalid { background: var(--rp-red-light); border: 2px solid var(--rp-red); }
-.verify-result .vr-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.verify-result .vr-icon { font-size: 2.1rem; margin-bottom: 0.75rem; }
 .verify-result.valid   .vr-icon { color: var(--rp-green); }
 .verify-result.expired .vr-icon { color: var(--rp-orange); }
 .verify-result.inactive .vr-icon { color: #9E9E9E; }
 .verify-result.invalid  .vr-icon { color: var(--rp-red); }
-.verify-result h4 { margin: 0 0 0.25rem; font-size: 1.1rem; }
-.verify-result p { margin: 0; font-size: 0.875rem; color: var(--text-muted); }
+.verify-result h4 { margin: 0 0 0.25rem; font-size: 0.9375rem; }
+.verify-result p { margin: 0; font-size: 0.775rem; color: var(--text-muted); }

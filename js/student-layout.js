@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    RP HUYE SMARTCARD – Student Portal Layout Module
    
    Injects the shared chrome (topbar + sidebar + footer) into
@@ -23,10 +23,22 @@ const StudentLayout = {
     { key: 'dashboard',      href: 'dashboard.html',     icon: 'bi-house-fill',              label: 'Dashboard'        },
     { key: 'profile',        href: 'profile.html',       icon: 'bi-person-circle',           label: 'My Profile'       },
     { key: 'my-card',        href: 'my-card.html',       icon: 'bi-credit-card-2-front-fill', label: 'My Student Card' },
+    { key: 'payment',        href: 'payment.html',       icon: 'bi-credit-card-fill',       label: 'Card Payment'    },
+    { key: 'update-request', href: 'update-request.html', icon: 'bi-pencil-square',          label: 'Update My Info'  },
     { key: 'card-requests',  href: 'card-requests.html', icon: 'bi-inbox-fill',              label: 'Card Requests'    },
+    { key: 'messages',       href: 'messages.html',      icon: 'bi-envelope-fill',           label: 'My Messages'     },
     { key: 'notifications',  href: 'notifications.html', icon: 'bi-bell-fill',               label: 'Notifications', badgeId: 'sb-notif-badge' },
     { key: 'support',        href: 'support.html',       icon: 'bi-headset',                 label: 'Help & Support'   },
     { key: 'settings',       href: 'settings.html',      icon: 'bi-gear-fill',               label: 'Settings'         },
+  ],
+
+  /* ── Collapsible nav sections ── */
+  NAV_GROUPS: [
+    { key: 'main',   label: 'Main',        icon: 'bi-house',       items: ['dashboard'] },
+    { key: 'card',   label: 'My ID Card',  icon: 'bi-credit-card', items: ['my-card', 'payment', 'card-requests'] },
+    { key: 'info',   label: 'My Info',     icon: 'bi-person',      items: ['profile', 'update-request'] },
+    { key: 'comms',  label: 'Messages',    icon: 'bi-envelope',    items: ['messages', 'notifications'] },
+    { key: 'other',  label: 'Support',     icon: 'bi-headset',     items: ['support', 'settings'] },
   ],
 
   /* ── Desktop top-nav items (subset) ── */
@@ -84,8 +96,8 @@ const StudentLayout = {
       <div class="dropdown">
         <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown" style="cursor:pointer">
           <div class="avatar avatar-sm text-white" id="student-nav-avatar" style="background:var(--rp-teal);font-weight:700">?</div>
-          <span class="d-none d-md-block text-white" style="font-size:0.8375rem;font-weight:600" id="student-nav-name">Student</span>
-          <i class="bi bi-chevron-down text-white" style="font-size:0.65rem"></i>
+          <span class="d-none d-md-block text-white" style="font-size: 0.725rem;font-weight:600" id="student-nav-name">Student</span>
+          <i class="bi bi-chevron-down text-white" style="font-size: 0.56rem"></i>
         </div>
         <ul class="dropdown-menu dropdown-menu-end shadow" style="border:none;border-radius:0.75rem;min-width:180px">
           <li><a class="dropdown-item" href="profile.html"><i class="bi bi-person-circle me-2"></i>My Profile</a></li>
@@ -95,7 +107,7 @@ const StudentLayout = {
           <li><a class="dropdown-item text-danger" href="#" data-action="logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
         </ul>
       </div>
-      <button class="nav-hamburger d-xl-none" id="sp-menu-btn" aria-label="Menu">
+      <button class="nav-hamburger" id="sp-menu-btn" aria-label="Toggle menu" title="Collapse menu">
         <i class="bi bi-list fs-5"></i>
       </button>
     </div>
@@ -110,15 +122,36 @@ const StudentLayout = {
     const el = document.getElementById('sp-sidebar');
     if (!el) return;
 
-    const navItems = this.NAV_ITEMS.map(item => {
-      const badge = item.badgeId
-        ? `<span class="nav-badge" id="${item.badgeId}" style="display:none">0</span>`
-        : '';
-      return `<div class="nav-item-wrapper">
-        <a href="${item.href}" class="nav-link-rp${activePage===item.key?' active':''}">
-          <i class="nav-icon bi ${item.icon}"></i>
-          <span class="nav-label">${item.label}</span>${badge}
-        </a>
+    /* Which group holds the active page? (always rendered open) */
+    const activeGroup = (this.NAV_GROUPS.find(g => g.items.includes(activePage)) || {}).key;
+
+    const groupsHtml = this.NAV_GROUPS.map(g => {
+      const savedOpen = localStorage.getItem('sp_nav_' + g.key);
+      const isOpen = savedOpen !== null ? savedOpen === '1' : true;
+      const open = (g.key === activeGroup) ? true : isOpen;
+
+      const items = g.items.map(key => {
+        const item = this.NAV_ITEMS.find(n => n.key === key);
+        if (!item) return '';
+        const badge = item.badgeId
+          ? `<span class="nav-badge" id="${item.badgeId}" style="display:none">0</span>`
+          : '';
+        return `<div class="nav-item-wrapper">
+          <a href="${item.href}" class="nav-link-rp${activePage===item.key?' active':''}">
+            <i class="nav-icon bi ${item.icon}"></i>
+            <span class="nav-label">${item.label}</span>${badge}
+          </a>
+        </div>`;
+      }).join('');
+
+      return `
+      <div class="nav-group" data-group="${g.key}">
+        <button type="button" class="nav-group-toggle${open ? ' open' : ''}" onclick="StudentLayout.toggleNavGroup('${g.key}', this)" aria-expanded="${open}">
+          <i class="nav-icon bi ${g.icon}"></i>
+          <span class="nav-label">${g.label}</span>
+          <i class="bi bi-chevron-down nav-group-arrow"></i>
+        </button>
+        <div class="nav-group-items"${open ? '' : ' style="display:none"'}>${items}</div>
       </div>`;
     }).join('');
 
@@ -131,16 +164,28 @@ const StudentLayout = {
       <div class="sp-regno" id="sidebar-regno">—</div>
     </div>
   </div>
-  <div class="nav-section-label">Menu</div>
-  ${navItems}
-  <div class="sidebar-divider"></div>
-  <div class="nav-item-wrapper">
-    <a href="#" class="nav-link-rp text-danger" data-action="logout">
-      <i class="nav-icon bi bi-box-arrow-right"></i>
-      <span class="nav-label">Sign Out</span>
-    </a>
+  <div class="sidebar-scroll" id="student-sidebar-scroll">
+    ${groupsHtml}
+    <div class="sidebar-divider"></div>
+    <div class="nav-item-wrapper">
+      <a href="#" class="nav-link-rp text-danger" data-action="logout">
+        <i class="nav-icon bi bi-box-arrow-right"></i>
+        <span class="nav-label">Sign Out</span>
+      </a>
+    </div>
   </div>
 </aside>`;
+  },
+
+  /* Expand / collapse a nav section (persisted) */
+  toggleNavGroup(key, btn) {
+    const group = btn.closest('.nav-group');
+    const items = group.querySelector('.nav-group-items');
+    const isOpen = items.style.display !== 'none';
+    items.style.display = isOpen ? 'none' : '';
+    btn.classList.toggle('open', !isOpen);
+    btn.setAttribute('aria-expanded', String(!isOpen));
+    localStorage.setItem('sp_nav_' + key, isOpen ? '0' : '1');
   },
 
   /* ─────────────────────────────────────────
@@ -173,13 +218,34 @@ const StudentLayout = {
       const sidebar  = document.getElementById('student-sidebar');
       const backdrop = document.getElementById('sp-backdrop');
       if (!sidebar) return;
+      /* Desktop: restore collapsed rail state */
+      if (window.innerWidth >= 1200 && localStorage.getItem('sp_sidebar_collapsed') === '1') {
+        sidebar.classList.add('collapsed');
+        StudentLayout._setToggleIcon(true);
+      }
 
       const open  = () => { sidebar.classList.add('mobile-open');    if (backdrop) backdrop.classList.add('show'); };
       const close = () => { sidebar.classList.remove('mobile-open'); if (backdrop) backdrop.classList.remove('show'); };
 
-      if (btn) btn.addEventListener('click', () => sidebar.classList.contains('mobile-open') ? close() : open());
+      if (btn) btn.addEventListener('click', () => {
+        if (window.innerWidth < 1200) {
+          sidebar.classList.contains('mobile-open') ? close() : open();
+        } else {
+          const collapsed = sidebar.classList.toggle('collapsed');
+          localStorage.setItem('sp_sidebar_collapsed', collapsed ? '1' : '0');
+          StudentLayout._setToggleIcon(collapsed);
+        }
+      });
       if (backdrop) backdrop.addEventListener('click', close);
     });
+  },
+
+  /* Desktop collapsed-rail toggle icon */
+  _setToggleIcon(collapsed) {
+    const btn = document.getElementById('sp-menu-btn');
+    if (!btn) return;
+    btn.innerHTML = `<i class="bi ${collapsed ? 'bi-text-indent-left' : 'bi-list'} fs-5"></i>`;
+    btn.title = collapsed ? 'Expand menu' : 'Collapse menu';
   },
 
   /* ─────────────────────────────────────────

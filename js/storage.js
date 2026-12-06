@@ -17,7 +17,13 @@ const STORAGE_KEYS = {
   SETTINGS:     'rp_settings',
   CURRENT_USER: 'rp_current_user',
   ADMIN_USERS:  'rp_admin_users',
+  STUDENT_UPDATES: 'rp_student_updates',
+  PAYMENTS:     'rp_card_payments',
+  OUTBOX:       'rp_message_outbox',
 };
+
+/* ── CARD FEES (RWF) ── */
+const CARD_FEES = { 'new-card': 2000, 'replacement': 3000 };
 
 /* ── SEED DEPARTMENTS ── */
 const SEED_DEPARTMENTS = [
@@ -178,6 +184,50 @@ function generateSeedNotifications(students) {
   ];
 }
 
+/* ── SEED STUDENT INFO UPDATE REQUESTS ── */
+function generateSeedStudentUpdates() {
+  return [
+    {
+      id: 'UPD001', refNo: 'SIR-2026-0001', studentId: 'STU010', regNo: '26RP40011',
+      changes: { phone: '+250780999888', address: 'Huye Campus, Room B12', emergencyName: 'Gerard BIZIMANA', emergencyPhone: '+250780999000' },
+      photo: null,
+      reason: 'Moved to campus residence and changed phone number.',
+      status: 'pending', submittedAt: '2026-12-01T09:15:00',
+      reviewedAt: null, reviewedBy: null, adminResponse: '', appliedAt: null,
+    },
+    {
+      id: 'UPD002', refNo: 'SIR-2026-0002', studentId: 'STU004', regNo: '24RP20098',
+      changes: { emergencyPhone: '+250780777666' },
+      photo: null,
+      reason: 'Emergency contact number changed.',
+      status: 'approved', submittedAt: '2026-11-18T10:00:00',
+      reviewedAt: '2026-11-20T14:30:00', reviewedBy: 'ADM001',
+      adminResponse: 'Approved and applied to the record.', appliedAt: '2026-11-20T14:30:00',
+    },
+  ];
+}
+
+/* ── SEED CARD PAYMENTS ── */
+function generateSeedPayments(students) {
+  const methods = ['MTN MoMo', 'Airtel Money', 'Bank Transfer'];
+  const paid = ['STU001','STU002','STU003','STU004','STU005','STU006','STU007','STU008','STU010'];
+  return paid.map((sid, i) => {
+    const s = students.find(x => x.id === sid);
+    const paidAt = new Date(s.admissionDate); paidAt.setDate(paidAt.getDate() + 2);
+    return {
+      id: 'PAY' + String(i + 1).padStart(3, '0'),
+      refNo: 'RCP-' + paidAt.getFullYear() + '-' + String(10001 + i),
+      studentId: sid, regNo: s.regNo,
+      type: 'new-card', amount: CARD_FEES['new-card'],
+      method: methods[i % methods.length],
+      status: 'completed',
+      paidAt: paidAt.toISOString(),
+      usedForCard: i < 4 ? ('CARD' + String(i + 1).padStart(4, '0')) : null,
+      consumedAt: i < 4 ? paidAt.toISOString() : null,
+    };
+  });
+}
+
 /* ── SEED ACTIVITY LOG ── */
 function generateSeedActivityLog() {
   return [
@@ -306,6 +356,63 @@ const Storage = {
   getSettings()       { return { ...DEFAULT_SETTINGS, ...(this.get(STORAGE_KEYS.SETTINGS)||{}) }; },
   saveSettings(s)     { this.set(STORAGE_KEYS.SETTINGS, s); },
 
+  /* ── Student Info Update Requests ──
+     Students request changes (incl. new photo); applied
+     only after admin approval. */
+  getStudentUpdates()    { return this.get(STORAGE_KEYS.STUDENT_UPDATES) || []; },
+  saveStudentUpdates(a) { this.set(STORAGE_KEYS.STUDENT_UPDATES, a); },
+  getStudentUpdate(id)  { return this.getStudentUpdates().find(u => u.id === id) || null; },
+  addStudentUpdate(u)   { const a = this.getStudentUpdates(); a.push(u); this.saveStudentUpdates(a); },
+  updateStudentUpdate(u){ const a = this.getStudentUpdates(); const i = a.findIndex(x => x.id === u.id); if (i !== -1) { a[i] = { ...a[i], ...u }; this.saveStudentUpdates(a); } },
+  getPendingStudentUpdate(studentId) {
+    return this.getStudentUpdates().find(u => u.studentId === studentId && u.status === 'pending') || null;
+  },
+
+  /* Apply an approved update request to the student record */
+  applyStudentUpdate(update) {
+    const s = this.getStudent(update.studentId);
+    if (!s) return false;
+    if (update.changes && Object.keys(update.changes).length) {
+      Object.assign(s, update.changes);
+      if (s.firstName || s.lastName) {
+        s.fullName = `${s.firstName} ${s.middleName ? s.middleName + ' ' : ''}${s.lastName}`.trim();
+      }
+    }
+    if (update.photo) s.photo = update.photo;
+    s.updatedAt = new Date().toISOString();
+    this.updateStudent(s);
+    update.appliedAt = new Date().toISOString();
+    this.updateStudentUpdate(update);
+    return true;
+  },
+
+  /* ── Card Fee Payments ──
+     A completed, unconsumed payment is required before a card
+     (or replacement card) can be issued. */
+  getPayments()    { return this.get(STORAGE_KEYS.PAYMENTS) || []; },
+  savePayments(a)  { this.set(STORAGE_KEYS.PAYMENTS, a); },
+  addPayment(p)    { const a = this.getPayments(); a.unshift(p); this.savePayments(a); },
+  updatePayment(p) { const a = this.getPayments(); const i = a.findIndex(x => x.id === p.id); if (i !== -1) { a[i] = { ...a[i], ...p }; this.savePayments(a); } },
+  getPaymentsFor(studentId) { return this.getPayments().filter(p => p.studentId === studentId); },
+  /* A valid payment = completed and not yet used for a card */
+  getValidPayment(studentId) {
+    return this.getPayments().find(p => p.studentId === studentId && p.status === 'completed' && !p.usedForCard) || null;
+  },
+  hasValidPayment(studentId) { return !!this.getValidPayment(studentId); },
+  consumePayment(studentId, cardId) {
+    const p = this.getValidPayment(studentId);
+    if (p) { p.usedForCard = cardId; p.consumedAt = new Date().toISOString(); this.updatePayment(p); }
+    return p;
+  },
+
+  /* ── Message Outbox (simulated Email + SMS) ── */
+  getOutbox()     { return this.get(STORAGE_KEYS.OUTBOX) || []; },
+  saveOutbox(a)   { this.set(STORAGE_KEYS.OUTBOX, a); },
+  addOutbox(m)    { const a = this.getOutbox(); a.unshift(m); this.saveOutbox(a); },
+  getOutboxForStudent(studentId) {
+    return this.getOutbox().filter(m => m.studentId === studentId);
+  },
+
   /* ── Auth ── */
   getCurrentUser()    { return this.get(STORAGE_KEYS.CURRENT_USER) || null; },
   setCurrentUser(u)   { this.set(STORAGE_KEYS.CURRENT_USER, u); },
@@ -326,7 +433,19 @@ const Storage = {
 
   /* ── SEED / RESET ── */
   seed() {
-    if (this.get('rp_seeded')) return; // already seeded
+    if (this.get('rp_seeded')) {
+      // Ensure newer stores exist for sessions seeded before they were added
+      if (!localStorage.getItem(STORAGE_KEYS.STUDENT_UPDATES)) {
+        this.saveStudentUpdates(generateSeedStudentUpdates());
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.PAYMENTS)) {
+        this.savePayments(generateSeedPayments(this.getStudents()));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.OUTBOX)) {
+        this.saveOutbox([]);
+      }
+      return; // already seeded
+    }
 
     this.saveDepts(SEED_DEPARTMENTS);
     this.saveProgs(SEED_PROGRAMMES);
@@ -342,6 +461,8 @@ const Storage = {
     this.saveStudents(students);
     this.saveCards(cards);
     this.saveRequests(requests);
+    this.saveStudentUpdates(generateSeedStudentUpdates());
+    this.savePayments(generateSeedPayments(students));
     this.saveNotifications(notifs);
     this.saveLog(log);
     this.saveSettings(DEFAULT_SETTINGS);

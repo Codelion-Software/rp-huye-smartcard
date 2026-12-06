@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Details – RP Huye SmartCard Admin</title>
+  <title>Student Details � RP Huye SmartCard Admin</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../css/variables.css">
@@ -42,17 +42,17 @@
       flex-shrink: 0;
       background: rgba(255,255,255,0.1);
       display: flex; align-items: center; justify-content: center;
-      font-size: 2rem; font-weight: 800; color: white;
+      font-size: 1.7rem; font-weight: 800; color: white;
     }
     .profile-hero .hero-photo img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
-    .profile-hero h3 { color: white; margin: 0 0 0.25rem; font-size: 1.5rem; font-weight: 800; }
-    .profile-hero .hero-meta { font-size: 0.875rem; color: rgba(255,255,255,0.75); display: flex; gap: 1rem; flex-wrap: wrap; }
+    .profile-hero h3 { color: white; margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 800; }
+    .profile-hero .hero-meta { font-size: 0.775rem; color: rgba(255,255,255,0.75); display: flex; gap: 1rem; flex-wrap: wrap; }
     .profile-hero .hero-badges { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
 
     .tab-nav { display: flex; gap: 0; border-bottom: 2px solid var(--border-light); margin-bottom: 1.5rem; overflow-x: auto; }
     .tab-nav-item {
       padding: 0.75rem 1.25rem;
-      font-size: 0.875rem;
+      font-size: 0.775rem;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
@@ -75,7 +75,7 @@
   </style>
 </head>
 <body>
-<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading Profile…</div></div>
+<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading Profile�</div></div>
 <div class="sidebar-backdrop"></div>
 
 <div class="admin-wrapper">
@@ -92,16 +92,16 @@
       <div class="nav-item-wrapper"><a href="students.html" class="nav-link-rp active"><i class="nav-icon bi bi-people-fill"></i><span class="nav-label">All Students</span></a></div>
       <div class="nav-item-wrapper"><a href="add-student.html" class="nav-link-rp"><i class="nav-icon bi bi-person-plus-fill"></i><span class="nav-label">Add Student</span></a></div>
       <div class="nav-section-label">Academic</div>
-      <div class="nav-item-wrapper"><a href="departments.html" class="nav-link-rp"><i class="nav-icon bi bi-building"></i><span class="nav-label">Departments</span></a></div>
-      <div class="nav-item-wrapper"><a href="programmes.html" class="nav-link-rp"><i class="nav-icon bi bi-mortarboard-fill"></i><span class="nav-label">Programmes</span></a></div>
-      <div class="nav-item-wrapper"><a href="academics.html" class="nav-link-rp"><i class="nav-icon bi bi-calendar3"></i><span class="nav-label">Academic Years</span></a></div>
+      <div class="nav-item-wrapper"><a href="departments.html" class="nav-link-rp"><i class="nav-icon bi bi-building"></i><span class="nav-label">Departments</span></a></div><div class="nav-item-wrapper"><a href="add-department.html" class="nav-link-rp"><i class="nav-icon bi bi-plus-square-fill"></i><span class="nav-label">Add Department</span></a></div>
+      <div class="nav-item-wrapper"><a href="programmes.html" class="nav-link-rp"><i class="nav-icon bi bi-mortarboard-fill"></i><span class="nav-label">Programmes</span></a></div><div class="nav-item-wrapper"><a href="add-programme.html" class="nav-link-rp"><i class="nav-icon bi bi-plus-square-dotted"></i><span class="nav-label">Add Programme</span></a></div>
+      <div class="nav-item-wrapper"><a href="academics.html" class="nav-link-rp"><i class="nav-icon bi bi-calendar3"></i><span class="nav-label">Academic Years</span></a></div><div class="nav-item-wrapper"><a href="add-academic-year.html" class="nav-link-rp"><i class="nav-icon bi bi-calendar-plus"></i><span class="nav-label">Add Academic Year</span></a></div><div class="nav-item-wrapper"><a href="add-level.html" class="nav-link-rp"><i class="nav-icon bi bi-layers"></i><span class="nav-label">Add Level</span></a></div>
       <div class="nav-section-label">ID Cards</div>
       <div class="nav-item-wrapper"><a href="card-management.html" class="nav-link-rp"><i class="nav-icon bi bi-credit-card-2-front-fill"></i><span class="nav-label">Card Management</span></a></div>
       <div class="nav-item-wrapper"><a href="bulk-generation.html" class="nav-link-rp"><i class="nav-icon bi bi-stack"></i><span class="nav-label">Bulk Generation</span></a></div>
-      <div class="nav-item-wrapper"><a href="card-requests.html" class="nav-link-rp"><i class="nav-icon bi bi-inbox-fill"></i><span class="nav-label">Card Requests</span><span class="nav-badge" id="badge-pending-reqs">0</span></a></div>
+      <div class="nav-item-wrapper"><a href="card-requests.html" class="nav-link-rp"><i class="nav-icon bi bi-inbox-fill"></i><span class="nav-label">Card Requests</span><span class="nav-badge" id="badge-pending-reqs">0</span></a></div><div class="nav-item-wrapper"><a href="student-updates.html" class="nav-link-rp"><i class="nav-icon bi bi-person-check-fill"></i><span class="nav-label">Update Approvals</span><span class="nav-badge" id="badge-pending-updates" style="background:var(--rp-orange)">0</span></a></div>
       <div class="nav-item-wrapper"><a href="qr-verification.html" class="nav-link-rp"><i class="nav-icon bi bi-qr-code-scan"></i><span class="nav-label">QR Verification</span></a></div>
       <div class="nav-section-label">Management</div>
-      <div class="nav-item-wrapper"><a href="notifications.html" class="nav-link-rp"><i class="nav-icon bi bi-bell-fill"></i><span class="nav-label">Notifications</span><span class="nav-badge" id="badge-notif-count" style="background:var(--rp-red)">0</span></a></div>
+      <div class="nav-item-wrapper"><a href="notifications.html" class="nav-link-rp"><i class="nav-icon bi bi-bell-fill"></i><span class="nav-label">Notifications</span><span class="nav-badge" id="badge-notif-count" style="background:var(--rp-red)">0</span></a></div><div class="nav-item-wrapper"><a href="compose-notification.html" class="nav-link-rp"><i class="nav-icon bi bi-send-plus-fill"></i><span class="nav-label">Send Notification</span></a></div>
       <div class="nav-item-wrapper"><a href="reports.html" class="nav-link-rp"><i class="nav-icon bi bi-graph-up-arrow"></i><span class="nav-label">Reports</span></a></div>
       <div class="nav-item-wrapper"><a href="activity-logs.html" class="nav-link-rp"><i class="nav-icon bi bi-clock-history"></i><span class="nav-label">Activity Logs</span></a></div>
       <div class="nav-item-wrapper"><a href="settings.html" class="nav-link-rp"><i class="nav-icon bi bi-gear-fill"></i><span class="nav-label">Settings</span></a></div>
@@ -163,19 +163,19 @@
         <div class="profile-hero" id="profile-hero">
           <div class="hero-photo" id="hero-photo"></div>
           <div>
-            <h3 id="hero-name">—</h3>
+            <h3 id="hero-name">�</h3>
             <div class="hero-meta">
-              <span><i class="bi bi-hash me-1"></i><span id="hero-regno">—</span></span>
-              <span><i class="bi bi-envelope me-1"></i><span id="hero-email">—</span></span>
-              <span><i class="bi bi-phone me-1"></i><span id="hero-phone">—</span></span>
+              <span><i class="bi bi-hash me-1"></i><span id="hero-regno">�</span></span>
+              <span><i class="bi bi-envelope me-1"></i><span id="hero-email">�</span></span>
+              <span><i class="bi bi-phone me-1"></i><span id="hero-phone">�</span></span>
             </div>
             <div class="hero-badges" id="hero-badges"></div>
           </div>
           <div class="ms-auto d-flex flex-column gap-2 d-none d-md-flex">
-            <a href="#" id="hero-edit-btn" class="btn text-white" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);font-size:0.8375rem">
+            <a href="#" id="hero-edit-btn" class="btn text-white" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);font-size: 0.725rem">
               <i class="bi bi-pencil me-1"></i>Edit Student
             </a>
-            <a href="#" id="hero-card-btn" class="btn text-white" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);font-size:0.8375rem">
+            <a href="#" id="hero-card-btn" class="btn text-white" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);font-size: 0.725rem">
               <i class="bi bi-credit-card me-1"></i>Manage Card
             </a>
           </div>
@@ -209,7 +209,7 @@
                 <div class="text-center p-2">
                   <img id="profile-photo-large" src="" alt="Student Photo"
                     style="max-width:160px;max-height:200px;object-fit:cover;border:3px solid var(--rp-blue);border-radius:var(--radius-md);display:none">
-                  <div id="profile-photo-placeholder" class="avatar avatar-2xl mx-auto" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size:2rem;font-weight:800"></div>
+                  <div id="profile-photo-placeholder" class="avatar avatar-2xl mx-auto" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size: 1.7rem;font-weight:800"></div>
                 </div>
               </div>
             </div>
@@ -283,7 +283,7 @@
           <option>Active</option><option>Inactive</option><option>Suspended</option>
           <option>Graduated</option><option>Deferred</option><option>Withdrawn</option>
         </select>
-        <div class="mt-3"><label class="form-label">Reason (optional)</label><textarea class="form-control" id="status-reason" rows="2" placeholder="Reason for status change…"></textarea></div>
+        <div class="mt-3"><label class="form-label">Reason (optional)</label><textarea class="form-control" id="status-reason" rows="2" placeholder="Reason for status change�"></textarea></div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
@@ -355,7 +355,7 @@ function dr(label, value) {
   return `<div class="detail-row"><div class="detail-label">${escHtml(label)}</div><div class="detail-value">${typeof value === 'string' ? escHtml(value) : value}</div></div>`;
 }
 
-// ── HERO ──
+// -- HERO --
 function renderHero() {
   const initials = getInitials(student.fullName);
   const photoEl  = document.getElementById('hero-photo');
@@ -372,16 +372,16 @@ function renderHero() {
 
   const badges = document.getElementById('hero-badges');
   badges.innerHTML = `
-    <span class="badge" style="background:rgba(255,255,255,0.2);color:white;font-size:0.775rem">${student.status}</span>
-    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size:0.775rem">${Storage.getDeptName(student.deptId).split(' ').slice(0,2).join(' ')}</span>
-    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size:0.775rem">${Storage.getLevelName(student.level)}</span>
-    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size:0.775rem">${Storage.getYearLabel(student.academicYear)}</span>
-    <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border-color:rgba(255,255,255,0.3);font-size:0.75rem;padding:2px 10px" onclick="document.getElementById('new-status-sel').value='${student.status}';new bootstrap.Modal(document.getElementById('statusModal')).show()">
+    <span class="badge" style="background:rgba(255,255,255,0.2);color:white;font-size: 0.675rem">${student.status}</span>
+    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size: 0.675rem">${Storage.getDeptName(student.deptId).split(' ').slice(0,2).join(' ')}</span>
+    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size: 0.675rem">${Storage.getLevelName(student.level)}</span>
+    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size: 0.675rem">${Storage.getYearLabel(student.academicYear)}</span>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border-color:rgba(255,255,255,0.3);font-size: 0.65rem;padding:2px 10px" onclick="document.getElementById('new-status-sel').value='${student.status}';new bootstrap.Modal(document.getElementById('statusModal')).show()">
       <i class="bi bi-pencil-square me-1"></i>Change Status
     </button>`;
 }
 
-// ── PERSONAL ──
+// -- PERSONAL --
 function renderPersonal() {
   document.getElementById('personal-info').innerHTML =
     dr('Full Name',  student.fullName) +
@@ -390,11 +390,11 @@ function renderPersonal() {
     dr('Nationality', student.nationality) +
     dr('Email',      student.email) +
     dr('Phone',      student.phone) +
-    dr('Address',    student.address || '—');
+    dr('Address',    student.address || '�');
 
   document.getElementById('emergency-info').innerHTML =
-    dr('Contact Name',  student.emergencyName  || '—') +
-    dr('Contact Phone', student.emergencyPhone || '—');
+    dr('Contact Name',  student.emergencyName  || '�') +
+    dr('Contact Phone', student.emergencyPhone || '�');
 
   const photoEl = document.getElementById('profile-photo-large');
   const placeholder = document.getElementById('profile-photo-placeholder');
@@ -408,7 +408,7 @@ function renderPersonal() {
   }
 }
 
-// ── ACADEMIC ──
+// -- ACADEMIC --
 function renderAcademic() {
   document.getElementById('academic-info').innerHTML =
     dr('Registration No', `<strong>${student.regNo}</strong>`) +
@@ -416,10 +416,10 @@ function renderAcademic() {
     dr('Academic Level', Storage.getLevelName(student.level)) +
     dr('Academic Year',  Storage.getYearLabel(student.academicYear)) +
     dr('Semester',       student.semester) +
-    dr('Intake',         student.intake || '—') +
+    dr('Intake',         student.intake || '�') +
     dr('Admission Date', formatDate(student.admissionDate)) +
     dr('Expected Graduation', formatDate(student.graduationDate)) +
-    dr('Sponsorship',    student.sponsorship || '—') +
+    dr('Sponsorship',    student.sponsorship || '�') +
     dr('Status',         statusBadge(student.status));
 
   document.getElementById('dept-prog-info').innerHTML =
@@ -428,7 +428,7 @@ function renderAcademic() {
     dr('Programme Code', Storage.getProgCode(student.progId));
 }
 
-// ── CARD TAB ──
+// -- CARD TAB --
 function renderCardTab() {
   const container = document.getElementById('card-tab-content');
 
@@ -466,13 +466,13 @@ function renderCardTab() {
       <div class="form-card">
         <div class="form-card-title"><i class="bi bi-credit-card-fill"></i>Card Details</div>
         ${dr('Card Number', `<span class="card-number-display">${card.cardNo}</span>`)}
-        ${dr('Verification Ref', `<span style="font-size:0.75rem;word-break:break-all;color:var(--text-muted)">${card.verifyRef}</span>`)}
+        ${dr('Verification Ref', `<span style="font-size: 0.65rem;word-break:break-all;color:var(--text-muted)">${card.verifyRef}</span>`)}
         ${dr('Issue Date',   formatDate(card.issueDate))}
         ${dr('Expiry Date',  formatDate(card.expiryDate))}
         ${dr('Card Status',  statusBadge(card.status))}
-        ${dr('Generated By', card.generatedBy || '—')}
+        ${dr('Generated By', card.generatedBy || '�')}
         ${dr('Generated At', formatDateTime(card.generatedAt))}
-        ${dr('Printed At',   formatDateTime(card.printedAt) || '—')}
+        ${dr('Printed At',   formatDateTime(card.printedAt) || '�')}
       </div>
       <div class="form-card mt-3">
         <div class="form-card-title"><i class="bi bi-shield-check-fill"></i>Card Status Actions</div>
@@ -482,7 +482,7 @@ function renderCardTab() {
             : `<button class="btn btn-sm text-white" style="background:var(--rp-green)" onclick="reactivateThisCard()"><i class="bi bi-check-circle me-1"></i>Reactivate Card</button>`}
           <a href="card-management.html?student=${studentId}" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-arrow-repeat me-1"></i>Regenerate Card</a>
         </div>
-        <div class="mt-3 alert alert-warning d-flex gap-2" style="font-size:0.8rem">
+        <div class="mt-3 alert alert-warning d-flex gap-2" style="font-size: 0.7rem">
           <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
           <div>Deactivating a card invalidates it immediately. The student's QR code will return "DEACTIVATED" on verification.</div>
         </div>
@@ -496,7 +496,7 @@ function renderCardTab() {
   }, 100);
 }
 
-// ── REQUESTS ──
+// -- REQUESTS --
 function renderRequests() {
   const myReqs = Storage.getRequests().filter(r => r.studentId === studentId);
   const tbody  = document.getElementById('student-requests-tbody');
@@ -509,16 +509,16 @@ function renderRequests() {
 
   tbody.innerHTML = myReqs.map(r => `
     <tr>
-      <td><span class="fw-600 text-rp-blue" style="font-size:0.8rem">${r.refNo}</span></td>
-      <td style="font-size:0.8rem">${typeLabels[r.type]||r.type}</td>
-      <td style="font-size:0.8rem;max-width:180px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(r.reason)}</div></td>
-      <td style="font-size:0.8rem">${formatTimeAgo(r.submittedAt)}</td>
+      <td><span class="fw-600 text-rp-blue" style="font-size: 0.7rem">${r.refNo}</span></td>
+      <td style="font-size: 0.7rem">${typeLabels[r.type]||r.type}</td>
+      <td style="font-size: 0.7rem;max-width:180px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(r.reason)}</div></td>
+      <td style="font-size: 0.7rem">${formatTimeAgo(r.submittedAt)}</td>
       <td>${statusBadge(r.status)}</td>
       <td><a href="card-requests.html" class="btn-action btn-action-view"><i class="bi bi-eye"></i></a></td>
     </tr>`).join('');
 }
 
-// ── ACTIVITY ──
+// -- ACTIVITY --
 function renderActivity() {
   const logs = Storage.getLog().filter(l => (l.target||'').includes(student.regNo) || (l.target||'').includes(student.fullName));
   const list = document.getElementById('student-activity');
@@ -547,7 +547,7 @@ function renderActivity() {
   }).join('');
 }
 
-// ── STATUS CHANGE ──
+// -- STATUS CHANGE --
 function applyStatusChange() {
   const newStatus = document.getElementById('new-status-sel').value;
   const reason    = document.getElementById('status-reason').value.trim();
@@ -561,7 +561,7 @@ function applyStatusChange() {
     adminId: Auth.getCurrentUser()?.id,
     adminName: Auth.getCurrentUser()?.name,
     action: `Student Status Changed to ${newStatus}`,
-    target: `${student.fullName} (${student.regNo})${reason ? ' – '+reason : ''}`,
+    target: `${student.fullName} (${student.regNo})${reason ? ' � '+reason : ''}`,
     category: 'student',
     createdAt: new Date().toISOString(),
   });
@@ -577,7 +577,7 @@ async function deactivateThisCard() {
   if (!ok || !card) return;
   Storage.updateCard({ ...card, status:'deactivated' });
   card = Storage.getCardByStudent(studentId);
-  Storage.addLog({ id:'LOG'+Date.now(), adminId:Auth.getCurrentUser()?.id, adminName:Auth.getCurrentUser()?.name, action:'Card Deactivated', target:`${student.fullName} – Card ${card?.cardNo}`, category:'card', createdAt:new Date().toISOString() });
+  Storage.addLog({ id:'LOG'+Date.now(), adminId:Auth.getCurrentUser()?.id, adminName:Auth.getCurrentUser()?.name, action:'Card Deactivated', target:`${student.fullName} � Card ${card?.cardNo}`, category:'card', createdAt:new Date().toISOString() });
   Toast.success('Card deactivated.');
   renderCardTab();
 }

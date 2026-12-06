@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Card Requests – RP Huye Student Portal</title>
+  <title>Card Requests � RP Huye Student Portal</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../css/variables.css">
@@ -13,7 +13,7 @@
 </head>
 <body class="student-portal">
 
-<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading…</div></div>
+<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading�</div></div>
 <div class="sidebar-backdrop" id="sp-backdrop"></div>
 <div id="sp-topbar"></div>
 
@@ -49,7 +49,7 @@
         <div class="mb-3">
           <label class="form-label">Request Type <span class="text-danger">*</span></label>
           <select class="form-select" id="req-type">
-            <option value="">Select type…</option>
+            <option value="">Select type�</option>
             <option value="first-time">First-Time Card</option>
             <option value="lost">Lost Card Replacement</option>
             <option value="damaged">Damaged Card Replacement</option>
@@ -58,7 +58,7 @@
           </select>
         </div>
         <div class="mb-3"><label class="form-label">Reason <span class="text-danger">*</span></label><input type="text" class="form-control" id="req-reason" placeholder="Brief reason for request"></div>
-        <div class="mb-3"><label class="form-label">Additional Description</label><textarea class="form-control" id="req-desc" rows="3" placeholder="Provide more details…"></textarea></div>
+        <div class="mb-3"><label class="form-label">Additional Description</label><textarea class="form-control" id="req-desc" rows="3" placeholder="Provide more details�"></textarea></div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
@@ -84,6 +84,7 @@
 <script src="../js/storage.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/app.js"></script>
+<script src="../js/mailer.js"></script>
 <script src="../js/rp-logo-assets.js"></script>
 <script src="../js/student-layout.js"></script>
 <script>
@@ -94,6 +95,24 @@ const student     = Storage.getStudent(studentUser.id);
 StudentLayout.init('card-requests');
 
 document.addEventListener('DOMContentLoaded', () => {
+  /* Payment gate banner */
+  if (!Storage.hasValidPayment(student?.id)) {
+    const btn = document.querySelector('[data-bs-target="#newRequestModal"]');
+    if (btn) {
+      btn.removeAttribute('data-bs-toggle');
+      btn.removeAttribute('data-bs-target');
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        Toast.warning('Payment required', 'Please pay the card fee before submitting a card request.');
+        window.location.href = 'payment.html';
+      });
+    }
+    const payBanner = document.createElement('div');
+    payBanner.className = 'alert alert-warning d-flex gap-2 mb-3';
+    payBanner.style.fontSize = 'var(--font-size-xs)';
+    payBanner.innerHTML = '<i class="bi bi-lock-fill flex-shrink-0 mt-1"></i><div>Card requests are locked until the card fee is paid. <a href="payment.html" class="fw-700">Pay now →</a></div>';
+    document.querySelector('.student-main').insertBefore(payBanner, document.querySelector('.student-main').firstElementChild.nextElementSibling);
+  }
   renderRequests();
 });
 
@@ -122,8 +141,8 @@ function renderRequests() {
     <div class="sp-card mb-3 overflow-hidden">
       <div class="d-flex align-items-center justify-content-between px-3 py-2" style="background:#f8f9fb;border-bottom:1px solid var(--border-light)">
         <div class="d-flex align-items-center gap-2">
-          <span class="fw-700 text-rp-blue" style="font-size:0.9rem">${r.refNo}</span>
-          <span class="badge bg-secondary bg-opacity-10 text-secondary" style="font-size:0.72rem">${typeLabels[r.type]||r.type}</span>
+          <span class="fw-700 text-rp-blue" style="font-size: 0.8rem">${r.refNo}</span>
+          <span class="badge bg-secondary bg-opacity-10 text-secondary" style="font-size: 0.62rem">${typeLabels[r.type]||r.type}</span>
         </div>
         ${statusBadge(r.status)}
       </div>
@@ -138,9 +157,9 @@ function renderRequests() {
             return `<div class="tracker-step ${cls}"><div class="ts-dot"><i class="bi ${n<=cur?'bi-check-lg':'bi-clock'}"></i></div><div class="ts-label">${lbl[i]}</div></div>`;
           }).join('')}
         </div>
-        <div class="detail-row" style="font-size:0.8375rem"><div class="detail-label">Reason</div><div class="detail-value">${escHtml(r.reason)}</div></div>
-        <div class="detail-row" style="font-size:0.8375rem"><div class="detail-label">Submitted</div><div class="detail-value">${formatTimeAgo(r.submittedAt)}</div></div>
-        ${r.adminResponse ? `<div class="detail-row" style="font-size:0.8375rem"><div class="detail-label">Admin Response</div><div class="detail-value fw-600" style="color:var(--rp-teal)">${escHtml(r.adminResponse)}</div></div>` : ''}
+        <div class="detail-row" style="font-size: 0.725rem"><div class="detail-label">Reason</div><div class="detail-value">${escHtml(r.reason)}</div></div>
+        <div class="detail-row" style="font-size: 0.725rem"><div class="detail-label">Submitted</div><div class="detail-value">${formatTimeAgo(r.submittedAt)}</div></div>
+        ${r.adminResponse ? `<div class="detail-row" style="font-size: 0.725rem"><div class="detail-label">Admin Response</div><div class="detail-value fw-600" style="color:var(--rp-teal)">${escHtml(r.adminResponse)}</div></div>` : ''}
         <button class="btn btn-sm btn-light border mt-2" onclick="viewDetail('${r.id}')"><i class="bi bi-eye me-1"></i>Details</button>
       </div>
     </div>`).join('');
@@ -162,6 +181,7 @@ function submitRequest() {
     reviewedAt:null, reviewedBy:null, adminResponse:'', supportDoc:null,
   };
   Storage.addRequest(req);
+  if (window.Mailer) Mailer.cardRequestReceived(student, req);
   bootstrap.Modal.getInstance(document.getElementById('newRequestModal'))?.hide();
   document.getElementById('req-type').value = '';
   document.getElementById('req-reason').value = '';
@@ -177,7 +197,7 @@ function viewDetail(id) {
     <div class="mb-3"><strong class="text-rp-blue">${r.refNo}</strong> ${statusBadge(r.status)}</div>
     <div class="detail-row"><div class="detail-label">Type</div><div class="detail-value">${typeLabels[r.type]||r.type}</div></div>
     <div class="detail-row"><div class="detail-label">Reason</div><div class="detail-value">${escHtml(r.reason)}</div></div>
-    <div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">${escHtml(r.description||'—')}</div></div>
+    <div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">${escHtml(r.description||'�')}</div></div>
     <div class="detail-row"><div class="detail-label">Submitted</div><div class="detail-value">${formatDateTime(r.submittedAt)}</div></div>
     ${r.reviewedAt ? `<div class="detail-row"><div class="detail-label">Reviewed</div><div class="detail-value">${formatDateTime(r.reviewedAt)}</div></div>` : ''}
     ${r.adminResponse ? `<div class="detail-row"><div class="detail-label">Admin Response</div><div class="detail-value fw-600" style="color:var(--rp-teal)">${escHtml(r.adminResponse)}</div></div>` : ''}`;

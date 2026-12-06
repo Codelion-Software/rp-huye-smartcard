@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    RP HUYE SMARTCARD – Core App Module
    Shared utilities, UI helpers, toast, sidebar
    ============================================================ */
@@ -69,15 +69,15 @@ const Confirm = {
       overlay.innerHTML = `
         <div class="bg-white rounded-4 shadow-lg p-4" style="max-width:420px;width:90%;animation:slideDown 0.2s ease">
           <div class="text-center mb-3">
-            <div style="width:56px;height:56px;border-radius:50%;background:${colours[type]}22;display:flex;align-items:center;justify-content:center;margin:0 auto 0.75rem;font-size:1.5rem;color:${colours[type]}">
+            <div style="width:56px;height:56px;border-radius:50%;background:${colours[type]}22;display:flex;align-items:center;justify-content:center;margin:0 auto 0.75rem;font-size: 1.25rem;color:${colours[type]}">
               <i class="bi ${icons[type] || icons.warning}"></i>
             </div>
             <h5 class="fw-700 mb-1">${title}</h5>
-            <p class="text-muted mb-0" style="font-size:0.875rem">${message}</p>
+            <p class="text-muted mb-0" style="font-size: 0.775rem">${message}</p>
           </div>
           <div class="d-flex gap-2 justify-content-center mt-3">
-            <button class="btn btn-light border px-4 btn-cancel" style="font-size:0.875rem">${cancelText}</button>
-            <button class="btn px-4 btn-confirm" style="background:${colours[type]};color:white;font-size:0.875rem;border:none">${confirmText}</button>
+            <button class="btn btn-light border px-4 btn-cancel" style="font-size: 0.775rem">${cancelText}</button>
+            <button class="btn px-4 btn-confirm" style="background:${colours[type]};color:white;font-size: 0.775rem;border:none">${confirmText}</button>
           </div>
         </div>
       `;
@@ -225,11 +225,13 @@ function initTopbarUserMenu() {
   const pendingReqs = requests.filter(r=>r.status==='pending').length;
   const expiredCards= cards.filter(c=>c.status==='expired').length;
   const unreadNotifs= notifs.filter(n=>!n.readBy.includes(user.id)).length;
+  const pendingUpdts= (Storage.getStudentUpdates ? Storage.getStudentUpdates() : []).filter(u=>u.status==='pending').length;
 
   updateBadge('badge-pending-reqs', pendingReqs);
   updateBadge('badge-expired-cards', expiredCards);
   updateBadge('badge-notif-count', unreadNotifs);
   updateBadge('topbar-notif-badge', unreadNotifs);
+  updateBadge('badge-pending-updates', pendingUpdts);
 
   // Year selector
   const yrSelect = document.getElementById('topbar-year');

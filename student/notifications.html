@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Notifications – RP Huye Student Portal</title>
+  <title>Notifications � RP Huye Student Portal</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../css/variables.css">
@@ -13,7 +13,7 @@
 </head>
 <body class="student-portal">
 
-<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading…</div></div>
+<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading�</div></div>
 <div class="sidebar-backdrop" id="sp-backdrop"></div>
 <div id="sp-topbar"></div>
 
@@ -34,7 +34,7 @@
     <div class="sp-card overflow-hidden">
       <div class="sp-tabs">
         <button class="sp-tab active" id="tab-all"    onclick="showTab('all')">All</button>
-        <button class="sp-tab"        id="tab-unread" onclick="showTab('unread')">Unread <span id="unread-count-badge" class="badge bg-primary ms-1" style="font-size:0.65rem;display:none">0</span></button>
+        <button class="sp-tab"        id="tab-unread" onclick="showTab('unread')">Unread <span id="unread-count-badge" class="badge bg-primary ms-1" style="font-size: 0.56rem;display:none">0</span></button>
       </div>
       <div id="notif-list-container" style="min-height:300px"></div>
     </div>
@@ -96,7 +96,7 @@ function renderNotifs() {
       <div class="notif-row${unread?' unread':''}" onclick="readNotif('${n.id}',this)">
         <div class="notif-icon-wrap" style="background:${color}22;color:${color}"><i class="bi ${icon}"></i></div>
         <div class="flex-1">
-          <div class="notif-title">${unread ? '<span class="badge bg-primary me-1" style="font-size:0.6rem">NEW</span>' : ''}${escHtml(n.title)}</div>
+          <div class="notif-title">${unread ? '<span class="badge bg-primary me-1" style="font-size: 0.52rem">NEW</span>' : ''}${escHtml(n.title)}</div>
           <div class="notif-body">${escHtml(n.message)}</div>
           <div class="notif-time">${formatTimeAgo(n.sentAt)}</div>
         </div>

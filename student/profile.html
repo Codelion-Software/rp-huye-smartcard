@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,22 +26,26 @@
         <h4><i class="bi bi-person-circle me-2 text-rp-blue"></i>My Profile</h4>
         <p class="sp-subtitle">View your academic and personal information</p>
       </div>
-      <button class="btn btn-sm text-white" style="background:var(--rp-blue)" data-bs-toggle="modal" data-bs-target="#editModal">
-        <i class="bi bi-pencil me-1"></i>Request Correction
-      </button>
+      <div class="d-flex gap-2">
+        <a href="update-request.html" class="btn btn-sm text-white" style="background:var(--rp-blue)">
+          <i class="bi bi-pencil-square me-1"></i>Update Info / Photo
+        </a>
+      </div>
     </div>
 
     <div class="row g-4">
       <!-- Photo & Summary -->
       <div class="col-md-4 col-xl-3">
         <div class="sp-card text-center p-3 mb-3">
-          <div class="avatar avatar-2xl mx-auto mb-3" id="profile-photo-big" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size:2rem;font-weight:800"></div>
+          <div class="avatar avatar-2xl mx-auto mb-3" id="profile-photo-big" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size: 1.7rem;font-weight:800"></div>
           <h5 class="fw-700 mb-0" id="pf-name">—</h5>
           <div class="text-muted small mb-2" id="pf-regno">—</div>
           <div id="pf-status-badge" class="mb-3"></div>
-          <div style="font-size:0.8rem;color:var(--text-muted)" id="pf-quick-info"></div>
-          <div class="d-grid mt-3">
+          <div id="pf-pending-update" class="mb-3"></div>
+          <div style="font-size: 0.7rem;color:var(--text-muted)" id="pf-quick-info"></div>
+          <div class="d-grid gap-2 mt-3">
             <a href="my-card.html" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-credit-card me-1"></i>View My Card</a>
+            <a href="update-request.html" class="btn btn-sm btn-light border"><i class="bi bi-pencil-square me-1"></i>Update Info / Photo</a>
           </div>
         </div>
       </div>
@@ -66,39 +70,6 @@
 </div>
 
 <div id="sp-footer"></div>
-
-<!-- Correction Modal -->
-<div class="modal fade" id="editModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-pencil-square me-2 text-rp-blue"></i>Request Information Correction</h5>
-        <button class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <div class="alert alert-info d-flex gap-2" style="font-size:0.8rem">
-          <i class="bi bi-info-circle-fill mt-1"></i>
-          <div>Sensitive changes are submitted as correction requests to the Registrar. You cannot directly modify official records.</div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Field to Correct <span class="text-danger">*</span></label>
-          <select class="form-select" id="correction-field">
-            <option value="">Select field…</option>
-            <option>Full Name</option><option>Date of Birth</option><option>Gender</option><option>Nationality</option>
-            <option>Email Address</option><option>Phone Number</option><option>Address</option><option>Emergency Contact</option>
-          </select>
-        </div>
-        <div class="mb-3"><label class="form-label">Current Value</label><input type="text" class="form-control" id="correction-current" placeholder="Current (incorrect) value"></div>
-        <div class="mb-3"><label class="form-label">Correct Value <span class="text-danger">*</span></label><input type="text" class="form-control" id="correction-new" placeholder="What it should be"></div>
-        <div class="mb-3"><label class="form-label">Explanation</label><textarea class="form-control" id="correction-reason" rows="2" placeholder="Why this correction is needed…"></textarea></div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-        <button class="btn text-white" style="background:var(--rp-blue)" onclick="submitCorrection()"><i class="bi bi-send me-1"></i>Submit Request</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 <div class="toast-container"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -160,29 +131,22 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('emergency-details').innerHTML =
     dr('Contact Name',  student.emergencyName||'—')  +
     dr('Contact Phone', student.emergencyPhone||'—');
+
+  /* Pending update request banner */
+  const pending = Storage.getPendingStudentUpdate ? Storage.getPendingStudentUpdate(student.id) : null;
+  const pendEl = document.getElementById('pf-pending-update');
+  if (pending && pendEl) {
+    pendEl.innerHTML = `
+      <div class="rounded p-2" style="background:var(--rp-orange-light);border-left:3px solid var(--status-pending)">
+        <div style="font-size: var(--font-size-xxs);color:var(--rp-orange)">
+          <i class="bi bi-hourglass-split me-1"></i>Update request <strong>${escHtml(pending.refNo)}</strong> is pending admin approval.
+          <a href="update-request.html" style="color:var(--rp-blue)">View details</a>
+        </div>
+      </div>`;
+  }
 });
 
-function submitCorrection() {
-  const field  = document.getElementById('correction-field').value;
-  const newVal = document.getElementById('correction-new').value.trim();
-  if (!field || !newVal) { Toast.warning('Please fill in the required fields.'); return; }
 
-  const request = {
-    id: Storage.newId('REQ'),
-    refNo: 'CREQ-'+new Date().getFullYear()+'-'+String(Storage.getRequests().length + 100).slice(-4),
-    studentId: student.id,
-    regNo: student.regNo,
-    type: 'correction',
-    reason: `Correction request for: ${field}`,
-    description: `Current: "${document.getElementById('correction-current').value}" → Correct: "${newVal}". Reason: ${document.getElementById('correction-reason').value}`,
-    status: 'pending',
-    submittedAt: new Date().toISOString(),
-    reviewedAt: null, reviewedBy: null, adminResponse: '', supportDoc: null,
-  };
-  Storage.addRequest(request);
-  bootstrap.Modal.getInstance(document.getElementById('editModal'))?.hide();
-  Toast.success('Correction request submitted!', `Ref: ${request.refNo}`);
-}
 </script>
 </body>
 </html>

@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Departments – RP Huye SmartCard</title>
+  <title>Departments � RP Huye SmartCard</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../css/variables.css">
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body>
-<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading…</div></div>
+<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading�</div></div>
 <div class="sidebar-backdrop"></div>
 <div class="admin-wrapper">
 
@@ -26,16 +26,16 @@
       <div class="nav-item-wrapper"><a href="students.html" class="nav-link-rp"><i class="nav-icon bi bi-people-fill"></i><span class="nav-label">All Students</span></a></div>
       <div class="nav-item-wrapper"><a href="add-student.html" class="nav-link-rp"><i class="nav-icon bi bi-person-plus-fill"></i><span class="nav-label">Add Student</span></a></div>
       <div class="nav-section-label">Academic</div>
-      <div class="nav-item-wrapper"><a href="departments.html" class="nav-link-rp active"><i class="nav-icon bi bi-building"></i><span class="nav-label">Departments</span></a></div>
-      <div class="nav-item-wrapper"><a href="programmes.html" class="nav-link-rp"><i class="nav-icon bi bi-mortarboard-fill"></i><span class="nav-label">Programmes</span></a></div>
-      <div class="nav-item-wrapper"><a href="academics.html" class="nav-link-rp"><i class="nav-icon bi bi-calendar3"></i><span class="nav-label">Academic Years</span></a></div>
+      <div class="nav-item-wrapper"><a href="departments.html" class="nav-link-rp active"><i class="nav-icon bi bi-building"></i><span class="nav-label">Departments</span></a></div><div class="nav-item-wrapper"><a href="add-department.html" class="nav-link-rp"><i class="nav-icon bi bi-plus-square-fill"></i><span class="nav-label">Add Department</span></a></div>
+      <div class="nav-item-wrapper"><a href="programmes.html" class="nav-link-rp"><i class="nav-icon bi bi-mortarboard-fill"></i><span class="nav-label">Programmes</span></a></div><div class="nav-item-wrapper"><a href="add-programme.html" class="nav-link-rp"><i class="nav-icon bi bi-plus-square-dotted"></i><span class="nav-label">Add Programme</span></a></div>
+      <div class="nav-item-wrapper"><a href="academics.html" class="nav-link-rp"><i class="nav-icon bi bi-calendar3"></i><span class="nav-label">Academic Years</span></a></div><div class="nav-item-wrapper"><a href="add-academic-year.html" class="nav-link-rp"><i class="nav-icon bi bi-calendar-plus"></i><span class="nav-label">Add Academic Year</span></a></div><div class="nav-item-wrapper"><a href="add-level.html" class="nav-link-rp"><i class="nav-icon bi bi-layers"></i><span class="nav-label">Add Level</span></a></div>
       <div class="nav-section-label">ID Cards</div>
       <div class="nav-item-wrapper"><a href="card-management.html" class="nav-link-rp"><i class="nav-icon bi bi-credit-card-2-front-fill"></i><span class="nav-label">Card Management</span></a></div>
       <div class="nav-item-wrapper"><a href="bulk-generation.html" class="nav-link-rp"><i class="nav-icon bi bi-stack"></i><span class="nav-label">Bulk Generation</span></a></div>
-      <div class="nav-item-wrapper"><a href="card-requests.html" class="nav-link-rp"><i class="nav-icon bi bi-inbox-fill"></i><span class="nav-label">Card Requests</span><span class="nav-badge" id="badge-pending-reqs">0</span></a></div>
+      <div class="nav-item-wrapper"><a href="card-requests.html" class="nav-link-rp"><i class="nav-icon bi bi-inbox-fill"></i><span class="nav-label">Card Requests</span><span class="nav-badge" id="badge-pending-reqs">0</span></a></div><div class="nav-item-wrapper"><a href="student-updates.html" class="nav-link-rp"><i class="nav-icon bi bi-person-check-fill"></i><span class="nav-label">Update Approvals</span><span class="nav-badge" id="badge-pending-updates" style="background:var(--rp-orange)">0</span></a></div>
       <div class="nav-item-wrapper"><a href="qr-verification.html" class="nav-link-rp"><i class="nav-icon bi bi-qr-code-scan"></i><span class="nav-label">QR Verification</span></a></div>
       <div class="nav-section-label">Management</div>
-      <div class="nav-item-wrapper"><a href="notifications.html" class="nav-link-rp"><i class="nav-icon bi bi-bell-fill"></i><span class="nav-label">Notifications</span></a></div>
+      <div class="nav-item-wrapper"><a href="notifications.html" class="nav-link-rp"><i class="nav-icon bi bi-bell-fill"></i><span class="nav-label">Notifications</span></a></div><div class="nav-item-wrapper"><a href="compose-notification.html" class="nav-link-rp"><i class="nav-icon bi bi-send-plus-fill"></i><span class="nav-label">Send Notification</span></a></div>
       <div class="nav-item-wrapper"><a href="reports.html" class="nav-link-rp"><i class="nav-icon bi bi-graph-up-arrow"></i><span class="nav-label">Reports</span></a></div>
       <div class="nav-item-wrapper"><a href="activity-logs.html" class="nav-link-rp"><i class="nav-icon bi bi-clock-history"></i><span class="nav-label">Activity Logs</span></a></div>
       <div class="nav-item-wrapper"><a href="settings.html" class="nav-link-rp"><i class="nav-icon bi bi-gear-fill"></i><span class="nav-label">Settings</span></a></div>
@@ -67,58 +67,42 @@
           <h4><i class="bi bi-building me-2 text-rp-blue"></i>Department Management</h4>
           <p>Manage academic departments at RP Huye College</p>
         </div>
-        <button class="btn btn-sm text-white" style="background:var(--rp-blue)" onclick="openDeptModal()">
-          <i class="bi bi-plus-circle me-1"></i>Add Department
-        </button>
+        <div class="d-flex gap-2 align-items-center">
+          <!-- View toggle -->
+          <div class="btn-group btn-group-sm" role="group" id="dept-view-toggle" title="Switch view">
+            <button type="button" class="btn btn-outline-secondary active" id="btn-view-card" onclick="setDeptView('card',this)" title="Card view">
+              <i class="bi bi-grid-3x3-gap"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" id="btn-view-table" onclick="setDeptView('table',this)" title="Table view">
+              <i class="bi bi-table"></i>
+            </button>
+          </div>
+          <a href="add-department.html" class="btn btn-sm text-white" style="background:var(--rp-blue)">
+            <i class="bi bi-plus-circle me-1"></i>Add Department
+          </a>
+        </div>
       </div>
 
       <!-- Department Cards Grid -->
       <div class="row g-3" id="dept-grid"></div>
+      <!-- Department Table (hidden by default) -->
+      <div class="table-card" id="dept-table-wrap" style="display:none">
+        <div class="table-card-header">
+          <h6><i class="bi bi-building me-2"></i>All Departments</h6>
+          <div class="search-box table-actions">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" class="form-control" id="dept-search" placeholder="Search…" oninput="renderDepts()">
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="rp-table" id="dept-tbl">
+            <thead><tr><th>Code</th><th>Department Name</th><th>Head of Dept</th><th>Programmes</th><th>Students</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="dept-tbody"></tbody>
+          </table>
+        </div>
+      </div>
 
     </main>
-  </div>
-</div>
-
-<!-- Department Modal -->
-<div class="modal fade" id="deptModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="dept-modal-title"><i class="bi bi-building me-2 text-rp-blue"></i>Add Department</h5>
-        <button class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <div class="mb-3">
-          <label class="form-label">Department Code <span class="text-danger">*</span></label>
-          <input type="text" class="form-control" id="d-code" placeholder="e.g. ICT" style="text-transform:uppercase" maxlength="6">
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Department Name <span class="text-danger">*</span></label>
-          <input type="text" class="form-control" id="d-name" placeholder="Full department name">
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Head of Department</label>
-          <input type="text" class="form-control" id="d-hod" placeholder="e.g. Dr. Jean Pierre NSHIMIYIMANA">
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Description</label>
-          <textarea class="form-control" id="d-desc" rows="2" placeholder="Brief description…"></textarea>
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Status</label>
-          <select class="form-select" id="d-status">
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-        <button class="btn text-white" id="dept-save-btn" style="background:var(--rp-blue)" onclick="saveDept()">
-          <i class="bi bi-check-circle me-1"></i>Save
-        </button>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -141,11 +125,31 @@
 <script src="../js/app.js"></script>
 <script>
 Auth.requireAdmin();
-let editDeptId = null;
 const deptColours = ['var(--rp-blue)','var(--rp-teal)','var(--rp-green)','var(--rp-yellow)','var(--rp-red)','var(--rp-purple)'];
 const deptBg      = ['#E3F2FD','#E0F2F1','#E8F5E9','#FFF8E1','#FFEBEE','#F3E5F5'];
+let deptView = localStorage.getItem('dept_view') || 'card';
 
-document.addEventListener('DOMContentLoaded', renderDepts);
+document.addEventListener('DOMContentLoaded', () => {
+  applyDeptView(deptView, false);
+  renderDepts();
+});
+
+function setDeptView(v, btn) {
+  deptView = v;
+  localStorage.setItem('dept_view', v);
+  document.getElementById('btn-view-card').classList.toggle('active', v === 'card');
+  document.getElementById('btn-view-table').classList.toggle('active', v === 'table');
+  document.getElementById('dept-grid').style.display = v === 'card' ? '' : 'none';
+  document.getElementById('dept-table-wrap').style.display = v === 'table' ? '' : 'none';
+  renderDepts();
+}
+function applyDeptView(v, render = true) {
+  document.getElementById('btn-view-card').classList.toggle('active', v === 'card');
+  document.getElementById('btn-view-table').classList.toggle('active', v === 'table');
+  document.getElementById('dept-grid').style.display = v === 'card' ? '' : 'none';
+  document.getElementById('dept-table-wrap').style.display = v === 'table' ? '' : 'none';
+  if (render) renderDepts();
+}
 
 function renderDepts() {
   const depts    = Storage.getDepts();
@@ -153,7 +157,7 @@ function renderDepts() {
   const grid     = document.getElementById('dept-grid');
 
   if (!depts.length) {
-    grid.innerHTML = `<div class="col-12"><div class="empty-state"><div class="empty-icon"><i class="bi bi-building"></i></div><h5>No departments yet</h5><button class="btn btn-sm text-white mt-2" style="background:var(--rp-blue)" onclick="openDeptModal()">Add Department</button></div></div>`;
+    grid.innerHTML = `<div class="col-12"><div class="empty-state"><div class="empty-icon"><i class="bi bi-building"></i></div><h5>No departments yet</h5><button class="btn btn-sm text-white mt-2" style="background:var(--rp-blue)" onclick="location.href='add-department.html'">Add Department</button></div></div>`;
     return;
   }
 
@@ -168,31 +172,31 @@ function renderDepts() {
           <div style="background:${col};padding:1.25rem 1.5rem;color:white">
             <div class="d-flex align-items-center justify-content-between">
               <div>
-                <div style="font-size:1.5rem;font-weight:900;letter-spacing:-0.02em">${d.code}</div>
-                <div style="font-size:0.8rem;opacity:0.8">${d.hod || 'HoD not assigned'}</div>
+                <div style="font-size: 1.25rem;font-weight:900;letter-spacing:-0.02em">${d.code}</div>
+                <div style="font-size: 0.7rem;opacity:0.8">${d.hod || 'HoD not assigned'}</div>
               </div>
-              <div style="width:48px;height:48px;background:rgba(255,255,255,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem">
+              <div style="width:48px;height:48px;background:rgba(255,255,255,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size: 1.25rem">
                 <i class="bi bi-building"></i>
               </div>
             </div>
           </div>
           <div class="p-3">
-            <h6 class="fw-700 mb-1" style="font-size:0.9rem">${escHtml(d.name)}</h6>
-            <p class="text-muted mb-3" style="font-size:0.775rem">${escHtml(d.description || '—')}</p>
+            <h6 class="fw-700 mb-1" style="font-size: 0.8rem">${escHtml(d.name)}</h6>
+            <p class="text-muted mb-3" style="font-size: 0.675rem">${escHtml(d.description || '�')}</p>
             <div class="d-flex gap-3 mb-3">
               <div class="text-center">
-                <div class="fw-700" style="font-size:1.1rem;color:${col}">${studentCount}</div>
-                <div class="text-muted" style="font-size:0.7rem">Students</div>
+                <div class="fw-700" style="font-size: 0.9375rem;color:${col}">${studentCount}</div>
+                <div class="text-muted" style="font-size: 0.6rem">Students</div>
               </div>
               <div class="text-center">
-                <div class="fw-700" style="font-size:1.1rem;color:${col}">${progCount}</div>
-                <div class="text-muted" style="font-size:0.7rem">Programmes</div>
+                <div class="fw-700" style="font-size: 0.9375rem;color:${col}">${progCount}</div>
+                <div class="text-muted" style="font-size: 0.6rem">Programmes</div>
               </div>
               <div class="ms-auto">${statusBadge(d.status)}</div>
             </div>
             <div class="d-flex gap-2">
               <button class="btn btn-sm btn-light border flex-1" onclick="viewDept('${d.id}')"><i class="bi bi-eye me-1"></i>View</button>
-              <button class="btn btn-sm text-white" style="background:${col}" onclick="openDeptModal('${d.id}')"><i class="bi bi-pencil me-1"></i>Edit</button>
+              <button class="btn btn-sm text-white" style="background:${col}" onclick="location.href='add-department.html?id=${d.id}'"><i class="bi bi-pencil me-1"></i>Edit</button>
               <button class="btn btn-sm btn-danger" onclick="deleteDept('${d.id}')"><i class="bi bi-trash3"></i></button>
             </div>
           </div>
@@ -201,46 +205,58 @@ function renderDepts() {
   }).join('');
 }
 
-function openDeptModal(id = null) {
-  editDeptId = id;
-  const title = document.getElementById('dept-modal-title');
-  title.innerHTML = `<i class="bi bi-building me-2 text-rp-blue"></i>${id ? 'Edit' : 'Add'} Department`;
-  if (id) {
-    const d = Storage.getDept(id);
-    document.getElementById('d-code').value   = d.code;
-    document.getElementById('d-name').value   = d.name;
-    document.getElementById('d-hod').value    = d.hod || '';
-    document.getElementById('d-desc').value   = d.description || '';
-    document.getElementById('d-status').value = d.status;
-  } else {
-    ['d-code','d-name','d-hod','d-desc'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('d-status').value = 'active';
+
+/* ── TABLE VIEW render (injected) ── */
+  const tbody = document.getElementById('dept-tbody');
+  if (tbody) {
+    const q2 = document.getElementById('dept-search') ? document.getElementById('dept-search').value.toLowerCase() : '';
+    const rows = depts.filter(function(d){ return !q2 || d.name.toLowerCase().includes(q2) || d.code.toLowerCase().includes(q2); });
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">No departments found</td></tr>';
+    } else {
+      tbody.innerHTML = rows.map(function(d, i) {
+        var studentCount = students.filter(function(s){ return s.deptId === d.id; }).length;
+        var progCount    = Storage.getProgs().filter(function(p){ return p.deptId === d.id; }).length;
+        var col = deptColours[i % deptColours.length];
+        return '<tr><td><span class="badge fw-700 px-2" style="background:' + col + ';color:white;font-size:var(--font-size-xxs)">' + escHtml(d.code) + '</span></td>'
+          + '<td class="fw-600">' + escHtml(d.name) + '</td>'
+          + '<td style="font-size:var(--font-size-xs)">' + escHtml(d.hod||'-') + '</td>'
+          + '<td class="fw-700 text-center" style="color:' + col + '">' + progCount + '</td>'
+          + '<td class="fw-700 text-center" style="color:' + col + '">' + studentCount + '</td>'
+          + '<td>' + statusBadge(d.status) + '</td>'
+          + '<td><div class="td-actions">'
+          + '<button class="btn-action btn-action-view" onclick="viewDept(\'' + d.id + '\')"><i class="bi bi-eye"></i></button>'
+          + '<a href="add-department.html?id=' + d.id + '" class="btn-action btn-action-edit"><i class="bi bi-pencil"></i></a>'
+          + '<button class="btn-action btn-action-delete" onclick="deleteDept(\'' + d.id + '\')"><i class="bi bi-trash3"></i></button>'
+          + '</div></td></tr>';
+      }).join('');
+    }
   }
-  new bootstrap.Modal(document.getElementById('deptModal')).show();
-}
-
-function saveDept() {
-  const code = document.getElementById('d-code').value.trim().toUpperCase();
-  const name = document.getElementById('d-name').value.trim();
-  if (!code || !name) { Toast.warning('Required Fields', 'Code and Name are required.'); return; }
-
-  const dept = {
-    id:          editDeptId || Storage.newId('D'),
-    code, name,
-    hod:         document.getElementById('d-hod').value.trim(),
-    description: document.getElementById('d-desc').value.trim(),
-    status:      document.getElementById('d-status').value,
-    students:    editDeptId ? (Storage.getDept(editDeptId)?.students || 0) : 0,
-    programmes:  editDeptId ? (Storage.getDept(editDeptId)?.programmes || []) : [],
-    createdAt:   editDeptId ? (Storage.getDept(editDeptId)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
-  };
-
-  if (editDeptId) Storage.updateDept(dept); else Storage.addDept(dept);
-  Storage.addLog({ id:'LOG'+Date.now(), adminId:Auth.getCurrentUser()?.id, adminName:Auth.getCurrentUser()?.name, action: editDeptId ? 'Department Updated' : 'Department Created', target:name, category:'department', createdAt:new Date().toISOString() });
-  bootstrap.Modal.getInstance(document.getElementById('deptModal'))?.hide();
-  Toast.success(editDeptId ? 'Department updated.' : 'Department added.');
-  renderDepts();
-}
+/* Table view inject */
+  const tbody = document.getElementById('dept-tbody');
+  if (tbody) {
+    const rows = depts;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan=7 class=text-center>No departments</td></tr>';
+    } else {
+      tbody.innerHTML = rows.map(function(d,i) {
+        var sc = students.filter(function(s){return s.deptId===d.id;}).length;
+        var pc = Storage.getProgs().filter(function(p){return p.deptId===d.id;}).length;
+        var col = deptColours[i % deptColours.length];
+        return '<tr><td><span class=badge style=background:'+col+';color:white;font-size:10px;padding:2px 6px>'+escHtml(d.code)+'</span></td>'
+             +'<td class=fw-600>'+escHtml(d.name)+'</td>'
+             +'<td style=font-size:10px>'+escHtml(d.hod||'-')+'</td>'
+             +'<td style=color:'+col+';font-weight:700;text-align:center>'+pc+'</td>'
+             +'<td style=color:'+col+';font-weight:700;text-align:center>'+sc+'</td>'
+             +'<td>'+statusBadge(d.status)+'</td>'
+             +'<td><div class=td-actions>'
+             +'<button class=btn-action onclick=viewDept(''+d.id+'')><i class=bi.bi-eye></i></button>'
+             +'<a href=add-department.html?id='+d.id+' class=btn-action><i class=bi.bi-pencil></i></a>'
+             +'<button class=btn-action onclick=deleteDept(''+d.id+'')><i class=bi.bi-trash3></i></button>'
+             +'</div></td></tr>';
+      }).join('');
+    }
+  }
 
 function viewDept(id) {
   const d = Storage.getDept(id);
@@ -255,7 +271,7 @@ function viewDept(id) {
         <div class="section-header-teal"><i class="bi bi-info-circle me-2"></i>Department Info</div>
         <div class="detail-row"><div class="detail-label">Code</div><div class="detail-value">${d.code}</div></div>
         <div class="detail-row"><div class="detail-label">Name</div><div class="detail-value">${d.name}</div></div>
-        <div class="detail-row"><div class="detail-label">Head of Dept</div><div class="detail-value">${d.hod || '—'}</div></div>
+        <div class="detail-row"><div class="detail-label">Head of Dept</div><div class="detail-value">${d.hod || '�'}</div></div>
         <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value">${statusBadge(d.status)}</div></div>
         <div class="detail-row"><div class="detail-label">Students</div><div class="detail-value fw-700">${students.length}</div></div>
       </div>
@@ -265,7 +281,7 @@ function viewDept(id) {
       </div>
       <div class="col-12">
         <div class="section-header-green"><i class="bi bi-people-fill me-2"></i>Students (${students.length})</div>
-        ${students.length ? `<div class="table-responsive"><table class="rp-table"><thead><tr><th>Name</th><th>Reg No</th><th>Level</th><th>Status</th></tr></thead><tbody>${students.slice(0,10).map(s=>`<tr><td>${escHtml(s.fullName)}</td><td>${s.regNo}</td><td style="font-size:0.8rem">${Storage.getLevelName(s.level)}</td><td>${statusBadge(s.status)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="text-muted small">No students in this department.</p>'}
+        ${students.length ? `<div class="table-responsive"><table class="rp-table"><thead><tr><th>Name</th><th>Reg No</th><th>Level</th><th>Status</th></tr></thead><tbody>${students.slice(0,10).map(s=>`<tr><td>${escHtml(s.fullName)}</td><td>${s.regNo}</td><td style="font-size: 0.7rem">${Storage.getLevelName(s.level)}</td><td>${statusBadge(s.status)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="text-muted small">No students in this department.</p>'}
       </div>
     </div>`;
   new bootstrap.Modal(document.getElementById('deptDetailModal')).show();

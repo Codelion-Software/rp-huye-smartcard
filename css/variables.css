@@ -59,16 +59,16 @@
   --text-light:      #9ca3af;
   --font-family:     'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 
-  /* Type scale — consistent across entire application */
-  --font-size-h1:    1.5rem;     /* 24px — main page headings     */
-  --font-size-h2:    1.1875rem;  /* 19px — section headings        */
-  --font-size-h3:    1rem;       /* 16px — card/widget headings    */
-  --font-size-base:  0.875rem;   /* 14px — body text, dropdowns    */
-  --font-size-sm:    0.8125rem;  /* 13px — labels, button text     */
-  --font-size-xs:    0.75rem;    /* 12px — table rows, badges      */
-  --font-size-xxs:   0.6875rem;  /* 11px — captions, tiny metadata */
-  --line-height:     1.55;
-  --line-height-tight: 1.3;
+  /* Type scale — compact professional scale (v3, reduced again ~8%) */
+  --font-size-h1:    1.1875rem;  /* 19px — main page headings     */
+  --font-size-h2:    0.9375rem;  /* 15px — section headings        */
+  --font-size-h3:    0.875rem;   /* 14px — card/widget headings    */
+  --font-size-base:  0.75rem;    /* 12px — body text, dropdowns    */
+  --font-size-sm:    0.6875rem;  /* 11px — labels, button text     */
+  --font-size-xs:    0.625rem;   /* 10px — table rows, badges      */
+  --font-size-xxs:   0.5625rem;  /* 9px — captions, tiny metadata */
+  --line-height:     1.5;
+  --line-height-tight: 1.25;
 
   /* ── Spacing ── */
   --space-xs:   0.25rem;

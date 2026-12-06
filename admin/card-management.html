@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Card Management – RP Huye SmartCard Admin</title>
+  <title>Card Management � RP Huye SmartCard Admin</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../css/variables.css">
@@ -14,16 +14,72 @@
   <link rel="stylesheet" href="../css/responsive.css">
   <style>
     .generator-panel { background:white; border-radius:var(--radius-xl); border:1px solid var(--border-light); overflow:hidden; box-shadow:var(--shadow-sm); }
-    .generator-top { background:linear-gradient(135deg,var(--rp-blue-dark) 0%,var(--rp-blue) 100%); padding:1.5rem; color:white; }
-    .student-search-result { border:2px solid var(--border-light); border-radius:var(--radius-lg); padding:1rem; display:flex; gap:1rem; align-items:center; margin-top:0.75rem; cursor:pointer; transition:all 0.15s; }
+    .generator-top { background:linear-gradient(135deg,var(--rp-blue-dark) 0%,var(--rp-blue) 100%); padding:1.25rem; color:white; }
+    .student-search-result { border:1.5px solid var(--border-light); border-radius:var(--radius-md); padding:0.5rem 0.65rem; display:flex; gap:0.6rem; align-items:center; margin-top:0.4rem; cursor:pointer; transition:all 0.15s; }
     .student-search-result:hover, .student-search-result.selected { border-color:var(--rp-blue); background:var(--rp-blue-pale); }
-    .wizard-panel { padding:1.5rem; }
+    .wizard-panel { padding:1.25rem; }
     .step-content { display:none; }
     .step-content.active { display:block; }
+
+    /* ── Wizard steps with connecting lines ── */
+    .card-wizard-steps { display:flex; align-items:flex-start; width:100%; }
+    .wizard-step { flex:1; text-align:center; position:relative; min-width:0; }
+    .wizard-step .step-num {
+      width:30px; height:30px; margin:0 auto;
+      border-radius:50%;
+      background:#e9eef5; color:var(--text-muted);
+      font-weight:700; font-size:var(--font-size-xs);
+      display:flex; align-items:center; justify-content:center;
+      border:2px solid #dfe6ee;
+      position:relative; z-index:2;
+      transition:all var(--transition-base);
+    }
+    .wizard-step .step-label {
+      margin-top:0.35rem;
+      font-size:var(--font-size-xxs);
+      font-weight:600;
+      color:var(--text-muted);
+      letter-spacing:0.03em;
+      white-space:nowrap;
+      overflow:hidden; text-overflow:ellipsis;
+    }
+    /* the connecting line between steps */
+    .wizard-step:not(:last-child)::after {
+      content:''; position:absolute; top:15px; left:calc(50% + 20px);
+      width:calc(100% - 40px); height:2px;
+      background:#dfe6ee; z-index:1;
+      transition:background var(--transition-base);
+    }
+    .wizard-step.active .step-num {
+      background:var(--rp-blue); border-color:var(--rp-blue); color:white;
+      box-shadow:0 0 0 4px rgba(21,101,192,0.18);
+    }
+    .wizard-step.active .step-label { color:var(--rp-blue); }
+    .wizard-step.done .step-num {
+      background:var(--rp-green); border-color:var(--rp-green); color:white;
+    }
+    .wizard-step.done .step-label { color:var(--rp-green); }
+    .wizard-step.done::after { background:var(--rp-green); }
+
+    /* status pill in preview header */
+    .card-status-indicator {
+      display:inline-flex; align-items:center; gap:0.3rem;
+      font-size:var(--font-size-xxs); font-weight:700;
+      padding:0.15rem 0.6rem; border-radius:var(--radius-full);
+      background:var(--bg-hover); color:var(--text-muted);
+      border:1px solid var(--border-light);
+    }
+    .card-status-indicator.valid   { background:var(--rp-green-light); color:var(--rp-green); border-color:transparent; }
+    .card-status-indicator.expired { background:var(--rp-orange-light); color:var(--rp-orange); border-color:transparent; }
+    .card-status-indicator.inactive{ background:var(--bg-hover); color:var(--text-muted); }
+
+    /* injected PDF / Print buttons share the template side-button style */
+    .card-side-button.cm-extra-btn { background:var(--rp-blue-pale); color:var(--rp-blue); border:1px solid rgba(21,101,192,0.25); }
+    .card-side-button.cm-extra-btn:hover { background:var(--rp-blue); color:#fff; }
   </style>
 </head>
 <body>
-<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading Card Engine…</div></div>
+<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading Card Engine�</div></div>
 <div class="sidebar-backdrop"></div>
 <div class="admin-wrapper">
 
@@ -40,16 +96,16 @@
       <div class="nav-item-wrapper"><a href="students.html" class="nav-link-rp"><i class="nav-icon bi bi-people-fill"></i><span class="nav-label">All Students</span></a></div>
       <div class="nav-item-wrapper"><a href="add-student.html" class="nav-link-rp"><i class="nav-icon bi bi-person-plus-fill"></i><span class="nav-label">Add Student</span></a></div>
       <div class="nav-section-label">Academic</div>
-      <div class="nav-item-wrapper"><a href="departments.html" class="nav-link-rp"><i class="nav-icon bi bi-building"></i><span class="nav-label">Departments</span></a></div>
-      <div class="nav-item-wrapper"><a href="programmes.html" class="nav-link-rp"><i class="nav-icon bi bi-mortarboard-fill"></i><span class="nav-label">Programmes</span></a></div>
-      <div class="nav-item-wrapper"><a href="academics.html" class="nav-link-rp"><i class="nav-icon bi bi-calendar3"></i><span class="nav-label">Academic Years</span></a></div>
+      <div class="nav-item-wrapper"><a href="departments.html" class="nav-link-rp"><i class="nav-icon bi bi-building"></i><span class="nav-label">Departments</span></a></div><div class="nav-item-wrapper"><a href="add-department.html" class="nav-link-rp"><i class="nav-icon bi bi-plus-square-fill"></i><span class="nav-label">Add Department</span></a></div>
+      <div class="nav-item-wrapper"><a href="programmes.html" class="nav-link-rp"><i class="nav-icon bi bi-mortarboard-fill"></i><span class="nav-label">Programmes</span></a></div><div class="nav-item-wrapper"><a href="add-programme.html" class="nav-link-rp"><i class="nav-icon bi bi-plus-square-dotted"></i><span class="nav-label">Add Programme</span></a></div>
+      <div class="nav-item-wrapper"><a href="academics.html" class="nav-link-rp"><i class="nav-icon bi bi-calendar3"></i><span class="nav-label">Academic Years</span></a></div><div class="nav-item-wrapper"><a href="add-academic-year.html" class="nav-link-rp"><i class="nav-icon bi bi-calendar-plus"></i><span class="nav-label">Add Academic Year</span></a></div><div class="nav-item-wrapper"><a href="add-level.html" class="nav-link-rp"><i class="nav-icon bi bi-layers"></i><span class="nav-label">Add Level</span></a></div>
       <div class="nav-section-label">ID Cards</div>
       <div class="nav-item-wrapper"><a href="card-management.html" class="nav-link-rp active"><i class="nav-icon bi bi-credit-card-2-front-fill"></i><span class="nav-label">Card Management</span></a></div>
       <div class="nav-item-wrapper"><a href="bulk-generation.html" class="nav-link-rp"><i class="nav-icon bi bi-stack"></i><span class="nav-label">Bulk Generation</span></a></div>
-      <div class="nav-item-wrapper"><a href="card-requests.html" class="nav-link-rp"><i class="nav-icon bi bi-inbox-fill"></i><span class="nav-label">Card Requests</span><span class="nav-badge" id="badge-pending-reqs">0</span></a></div>
+      <div class="nav-item-wrapper"><a href="card-requests.html" class="nav-link-rp"><i class="nav-icon bi bi-inbox-fill"></i><span class="nav-label">Card Requests</span><span class="nav-badge" id="badge-pending-reqs">0</span></a></div><div class="nav-item-wrapper"><a href="student-updates.html" class="nav-link-rp"><i class="nav-icon bi bi-person-check-fill"></i><span class="nav-label">Update Approvals</span><span class="nav-badge" id="badge-pending-updates" style="background:var(--rp-orange)">0</span></a></div>
       <div class="nav-item-wrapper"><a href="qr-verification.html" class="nav-link-rp"><i class="nav-icon bi bi-qr-code-scan"></i><span class="nav-label">QR Verification</span></a></div>
       <div class="nav-section-label">Management</div>
-      <div class="nav-item-wrapper"><a href="notifications.html" class="nav-link-rp"><i class="nav-icon bi bi-bell-fill"></i><span class="nav-label">Notifications</span></a></div>
+      <div class="nav-item-wrapper"><a href="notifications.html" class="nav-link-rp"><i class="nav-icon bi bi-bell-fill"></i><span class="nav-label">Notifications</span></a></div><div class="nav-item-wrapper"><a href="compose-notification.html" class="nav-link-rp"><i class="nav-icon bi bi-send-plus-fill"></i><span class="nav-label">Send Notification</span></a></div>
       <div class="nav-item-wrapper"><a href="reports.html" class="nav-link-rp"><i class="nav-icon bi bi-graph-up-arrow"></i><span class="nav-label">Reports</span></a></div>
       <div class="nav-item-wrapper"><a href="activity-logs.html" class="nav-link-rp"><i class="nav-icon bi bi-clock-history"></i><span class="nav-label">Activity Logs</span></a></div>
       <div class="nav-item-wrapper"><a href="settings.html" class="nav-link-rp"><i class="nav-icon bi bi-gear-fill"></i><span class="nav-label">Settings</span></a></div>
@@ -112,7 +168,7 @@
           <div class="generator-panel">
             <div class="generator-top">
               <h5 class="mb-1 fw-700"><i class="bi bi-credit-card-fill me-2"></i>Card Generator</h5>
-              <p class="mb-0" style="font-size:0.8375rem;opacity:0.8">Generate a new student ID card</p>
+              <p class="mb-0" style="font-size: 0.725rem;opacity:0.8">Generate a new student ID card</p>
             </div>
 
             <!-- Wizard Steps -->
@@ -129,13 +185,13 @@
                 <label class="form-label fw-600">Search Student</label>
                 <div class="search-box mb-2" style="max-width:100%">
                   <i class="bi bi-search search-icon"></i>
-                  <input type="text" class="form-control" id="student-search-gen" placeholder="Name, reg no, or email…" oninput="searchStudentsGen()">
+                  <input type="text" class="form-control" id="student-search-gen" placeholder="Name, reg no, or email�" oninput="searchStudentsGen()">
                 </div>
                 <div id="search-results-gen" style="max-height:280px;overflow-y:auto"></div>
                 <div id="selected-student-preview" style="display:none" class="mt-3">
                   <div class="d-flex align-items-center gap-2 mb-2">
                     <i class="bi bi-check-circle-fill text-success"></i>
-                    <strong style="font-size:0.875rem">Student Selected</strong>
+                    <strong style="font-size: 0.775rem">Student Selected</strong>
                   </div>
                   <div class="student-search-result selected" id="selected-card"></div>
                   <button class="btn btn-sm btn-light border mt-2 w-100" onclick="clearSelectedStudent()">
@@ -153,8 +209,8 @@
               <div class="step-content" id="step3">
                 <div class="text-center py-3" id="gen-progress">
                   <div class="spinner-border text-primary mb-3" role="status" style="width:3rem;height:3rem"></div>
-                  <h6>Generating Card…</h6>
-                  <p class="text-muted small" id="gen-status-msg">Retrieving student information…</p>
+                  <h6>Generating Card�</h6>
+                  <p class="text-muted small" id="gen-status-msg">Retrieving student information�</p>
                   <div class="progress-rp mt-3" style="height:6px">
                     <div class="progress-bar" id="gen-progress-bar" style="width:0%;background:var(--rp-blue);transition:width 0.3s"></div>
                   </div>
@@ -164,7 +220,7 @@
               <!-- Step 4: Done -->
               <div class="step-content" id="step4">
                 <div class="text-center py-2">
-                  <div style="width:64px;height:64px;border-radius:50%;background:var(--rp-green-light);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.75rem;color:var(--rp-green)">
+                  <div style="width:64px;height:64px;border-radius:50%;background:var(--rp-green-light);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size: 1.5rem;color:var(--rp-green)">
                     <i class="bi bi-check-circle-fill"></i>
                   </div>
                   <h5 class="fw-700 mb-1">Card Generated!</h5>
@@ -191,13 +247,9 @@
 
           <!-- Card Preview -->
           <div class="bg-white rounded-4 border p-3 mb-4" id="card-preview-panel" style="border-color:var(--border-light)!important;">
-            <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center justify-content-between mb-2">
               <h6 class="fw-700 mb-0"><i class="bi bi-credit-card me-2 text-rp-blue"></i>Card Preview</h6>
-              <div class="card-controls" id="card-preview-controls" style="display:none">
-                <button class="card-flip-btn" onclick="flipCard()"><i class="bi bi-arrow-left-right me-1"></i>Flip</button>
-                <button class="card-flip-btn" onclick="downloadCard()"><i class="bi bi-download me-1"></i>PDF</button>
-                <button class="card-flip-btn" onclick="printCard()"><i class="bi bi-printer me-1"></i>Print</button>
-              </div>
+              <span class="card-status-indicator" id="card-status-pill" style="display:none"><span id="card-status-text">—</span></span>
             </div>
 
             <!-- Empty state -->
@@ -207,18 +259,9 @@
               <p>Select a student from the generator to preview their card.</p>
             </div>
 
-            <!-- Card display area — CardTemplate renders into this div -->
+            <!-- Card display area � CardTemplate renders into this div -->
             <div id="card-display-area" style="display:none">
               <div id="card-tpl-mount" class="id-card-container"></div>
-              <!-- Card status + controls -->
-              <div class="card-controls mt-2" id="card-action-controls" style="display:none">
-                <div class="card-status-indicator" id="card-status-pill">
-                  <span id="card-status-text">—</span>
-                </div>
-                <button class="card-flip-btn" onclick="flipCard()"><i class="bi bi-arrow-left-right me-1"></i>Flip</button>
-                <button class="card-flip-btn" onclick="downloadCard()"><i class="bi bi-download me-1"></i>PDF</button>
-                <button class="card-flip-btn" onclick="printCard()"><i class="bi bi-printer me-1"></i>Print</button>
-              </div>
             </div>
           </div>
 
@@ -229,7 +272,7 @@
               <div class="table-actions">
                 <div class="search-box">
                   <i class="bi bi-search search-icon"></i>
-                  <input type="text" class="form-control" id="search-cards" placeholder="Search…" oninput="filterCards()">
+                  <input type="text" class="form-control" id="search-cards" placeholder="Search�" oninput="filterCards()">
                 </div>
                 <select class="form-select form-select-sm" id="filter-card-status" onchange="filterCards()" style="width:auto">
                   <option value="">All Statuses</option>
@@ -281,6 +324,7 @@
 <script src="../js/qr-generator.js"></script>
 <script src="../js/rp-logo-assets.js"></script>
 <script src="../js/card-template.js"></script>
+<script src="../js/mailer.js"></script>
 
 <script>
 Auth.requireAdmin();
@@ -311,7 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// ── STATS ──
+// -- STATS --
 function renderCardStats() {
   const cards    = Storage.getCards();
   const students = Storage.getStudents();
@@ -331,7 +375,7 @@ function renderCardStats() {
     </div>`).join('');
 }
 
-// ── STUDENT SEARCH ──
+// -- STUDENT SEARCH --
 function searchStudentsGen() {
   const q = document.getElementById('student-search-gen').value.toLowerCase();
   if (!q || q.length < 2) { document.getElementById('search-results-gen').innerHTML = ''; return; }
@@ -351,12 +395,12 @@ function searchStudentsGen() {
     const card = Storage.getCardByStudent(s.id);
     return `
       <div class="student-search-result" onclick="selectStudent(Storage.getStudent('${s.id}'))">
-        <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-weight:700;font-size:0.72rem">
+        <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-weight:700;font-size: 0.62rem">
           ${s.photo ? `<img src="${s.photo}" alt="${s.firstName}" onerror="this.parentElement.textContent='${initials}'">` : initials}
         </div>
         <div class="flex-1">
-          <div class="fw-600" style="font-size:0.875rem">${escHtml(s.fullName)}</div>
-          <div class="text-muted" style="font-size:0.775rem">${s.regNo} · ${Storage.getDeptName(s.deptId).split(' ').slice(0,3).join(' ')}</div>
+          <div class="fw-600" style="font-size: 0.775rem">${escHtml(s.fullName)}</div>
+          <div class="text-muted" style="font-size: 0.675rem">${s.regNo} � ${Storage.getDeptName(s.deptId).split(' ').slice(0,3).join(' ')}</div>
         </div>
         <div>${card ? statusBadge(card.status) : '<span class="badge-status badge-inactive">No Card</span>'}</div>
       </div>`;
@@ -377,7 +421,7 @@ function selectStudent(student) {
     </div>
     <div>
       <div class="fw-600">${escHtml(student.fullName)}</div>
-      <div class="text-muted small">${student.regNo} · ${Storage.getDeptName(student.deptId).split(' ').slice(0,3).join(' ')}</div>
+      <div class="text-muted small">${student.regNo} � ${Storage.getDeptName(student.deptId).split(' ').slice(0,3).join(' ')}</div>
       <div class="mt-1">${card ? statusBadge(card.status) : '<span class="badge-status badge-inactive">No Card Yet</span>'}</div>
     </div>`;
   document.getElementById('selected-student-preview').style.display = '';
@@ -391,30 +435,49 @@ function clearSelectedStudent() {
   document.getElementById('selected-student-preview').style.display = 'none';
   document.getElementById('card-display-area').style.display = 'none';
   document.getElementById('card-empty-state').style.display = '';
-  document.getElementById('card-action-controls').style.display = 'none';
+  document.getElementById('card-status-pill').style.display = 'none';
 }
 
-// ── CARD PREVIEW (CardTemplate-based) ──
+// -- CARD PREVIEW (CardTemplate-based) --
 function updateCardPreview(student, existingCard) {
   document.getElementById('card-empty-state').style.display = 'none';
   document.getElementById('card-display-area').style.display = '';
-  document.getElementById('card-action-controls').style.display = 'flex';
-  document.getElementById('card-preview-controls').style.display = 'flex';
 
-  // Status pill
+  // Status pill (in the preview header)
   const status = existingCard ? existingCard.status : 'preview';
   const statusPill = document.getElementById('card-status-pill');
+  statusPill.style.display = 'inline-flex';
   statusPill.className = `card-status-indicator ${status === 'active' ? 'valid' : status === 'expired' ? 'expired' : 'inactive'}`;
   document.getElementById('card-status-text').textContent = existingCard
     ? (status.charAt(0).toUpperCase() + status.slice(1)) : 'Preview';
 
   // Render card using the shared HTML template
   CardTemplate.render(document.getElementById('card-tpl-mount'), student, existingCard, 'adm');
+
+  // Inject Download PDF + Print buttons alongside Show Front / Show Back
+  injectPreviewActionButtons();
 }
 
-function flipCard() { CardTemplate.flip('adm'); }
+function injectPreviewActionButtons() {
+  const sideControls = document.querySelector('#card-tpl-mount .card-side-controls');
+  if (!sideControls || sideControls.querySelector('.cm-extra-btn')) return;
+  const pdfBtn = document.createElement('button');
+  pdfBtn.type = 'button';
+  pdfBtn.className = 'card-side-button cm-extra-btn';
+  pdfBtn.innerHTML = '<i class="bi bi-download"></i> Download PDF';
+  pdfBtn.onclick = () => downloadCard();
 
-// ── WIZARD ──
+  const printBtn = document.createElement('button');
+  printBtn.type = 'button';
+  printBtn.className = 'card-side-button cm-extra-btn';
+  printBtn.innerHTML = '<i class="bi bi-printer"></i> Print';
+  printBtn.onclick = () => printCard();
+
+  sideControls.appendChild(pdfBtn);
+  sideControls.appendChild(printBtn);
+}
+
+// -- WIZARD --
 function wizardNext() {
   if (currentStep === 1) {
     if (!selectedStudent) { Toast.warning('No student selected', 'Please search and select a student first.'); return; }
@@ -450,7 +513,7 @@ function showReviewStep() {
 
   document.getElementById('review-content').innerHTML = `
     <div class="d-flex gap-3 align-items-center mb-3">
-      <div class="avatar avatar-lg" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-weight:700;font-size:1.1rem">
+      <div class="avatar avatar-lg" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-weight:700;font-size: 0.9375rem">
         ${s.photo ? `<img src="${s.photo}" alt="${s.firstName}" onerror="this.parentElement.textContent='${getInitials(s.fullName)}'">` : getInitials(s.fullName)}
       </div>
       <div>
@@ -458,8 +521,8 @@ function showReviewStep() {
         <small class="text-muted">${s.regNo}</small>
       </div>
     </div>
-    ${existing ? `<div class="alert alert-warning d-flex gap-2 align-items-center" style="font-size:0.8rem"><i class="bi bi-exclamation-triangle-fill"></i>This student already has a card (<strong>${existing.status}</strong>). Generating a new card will replace it.</div>` : ''}
-    <div style="font-size:0.8rem">
+    ${existing ? `<div class="alert alert-warning d-flex gap-2 align-items-center" style="font-size: 0.7rem"><i class="bi bi-exclamation-triangle-fill"></i>This student already has a card (<strong>${existing.status}</strong>). Generating a new card will replace it.</div>` : ''}
+    <div style="font-size: 0.7rem">
       <div class="detail-row"><div class="detail-label">Department</div><div class="detail-value">${Storage.getDeptName(s.deptId)}</div></div>
       <div class="detail-row"><div class="detail-label">Programme</div><div class="detail-value">${Storage.getProgName(s.progId)}</div></div>
       <div class="detail-row"><div class="detail-label">Level</div><div class="detail-value">${Storage.getLevelName(s.level)}</div></div>
@@ -473,11 +536,11 @@ function runGeneration() {
   const bar = document.getElementById('gen-progress-bar');
   const msg = document.getElementById('gen-status-msg');
   const steps = [
-    [10, 'Retrieving student information…'],
-    [30, 'Generating card number…'],
-    [55, 'Creating QR verification code…'],
-    [75, 'Rendering card template…'],
-    [90, 'Saving card record…'],
+    [10, 'Retrieving student information�'],
+    [30, 'Generating card number�'],
+    [55, 'Creating QR verification code�'],
+    [75, 'Rendering card template�'],
+    [90, 'Saving card record�'],
     [100, 'Card generated successfully!'],
   ];
   let i = 0;
@@ -523,22 +586,19 @@ function finishGeneration() {
   };
   Storage.addCard(generatedCard);
   Storage.updateStudent({ ...s, cardStatus: 'active' });
+  if (window.Mailer) Mailer.cardReady(s, generatedCard);
   Storage.addLog({
     id: 'LOG'+Date.now(),
     adminId: Auth.getCurrentUser()?.id,
     adminName: Auth.getCurrentUser()?.name,
     action: 'Student Card Generated',
-    target: `${s.fullName} – Card ${cardNo}`,
+    target: `${s.fullName} � Card ${cardNo}`,
     category: 'card',
     createdAt: new Date().toISOString(),
   });
 
   // Update card preview with new data
   updateCardPreview(s, generatedCard);
-
-  // Show controls
-  document.getElementById('card-preview-controls').style.display = 'flex';
-  document.getElementById('card-action-controls').style.display  = 'flex';
 
   document.getElementById('card-success-msg').textContent = `Card ${cardNo} generated for ${s.fullName}.`;
   goToStep(4);
@@ -556,7 +616,7 @@ function resetWizard() {
   document.getElementById('gen-progress-bar').style.width = '0%';
 }
 
-// ── CARDS TABLE ──
+// -- CARDS TABLE --
 function loadCardsTable() {
   allCards = Storage.getCards().slice().reverse();
   filteredCards = [...allCards];
@@ -593,18 +653,18 @@ function renderCardsTable() {
       <tr>
         <td>
           <div class="student-row-info">
-            <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size:0.7rem;font-weight:700">
+            <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size: 0.6rem;font-weight:700">
               ${student?.photo ? `<img src="${student.photo}" alt="" onerror="this.parentElement.textContent='${initials}'">` : initials}
             </div>
-            <div>
-              <div class="student-name">${student ? escHtml(student.fullName) : c.regNo}</div>
-              <div class="student-id">${c.regNo}</div>
+            <div class="d-flex align-items-baseline gap-2" style="white-space:nowrap">
+              <span class="student-name">${student ? escHtml(student.fullName) : c.regNo}</span>
+              <span class="student-id">${c.regNo}</span>
             </div>
           </div>
         </td>
         <td><span class="card-number-display">${c.cardNo}</span></td>
-        <td style="font-size:0.8rem">${formatDate(c.issueDate)}</td>
-        <td style="font-size:0.8rem">${formatDate(c.expiryDate)}</td>
+        <td style="font-size: 0.7rem">${formatDate(c.issueDate)}</td>
+        <td style="font-size: 0.7rem">${formatDate(c.expiryDate)}</td>
         <td>${statusBadge(c.status)}</td>
         <td class="no-export">
           <div class="td-actions">
@@ -647,7 +707,7 @@ function reactivateCard(id) {
   renderCardStats();
 }
 
-// ── DOWNLOAD / PRINT ──
+// -- DOWNLOAD / PRINT --
 async function downloadCard() {
   if (!selectedStudent) { Toast.warning('No card selected.'); return; }
   const fname = `RP-Card-${selectedStudent.regNo}.pdf`;

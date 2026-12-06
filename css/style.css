@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    RP HUYE SMARTCARD – BASE STYLES
    ============================================================ */
 
@@ -97,7 +97,7 @@ img {
 }
 #page-loader .loader-text {
   color: rgba(255,255,255,0.7);
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   margin-top: 1rem;
   letter-spacing: 0.05em;
 }
@@ -136,7 +136,7 @@ img {
 .toast-item.toast-info    { border-color: var(--rp-blue); }
 
 .toast-item .toast-icon {
-  font-size: 1.1rem;
+  font-size: 0.9375rem;
   margin-top: 0.1rem;
   flex-shrink: 0;
 }
@@ -154,7 +154,7 @@ img {
   color: var(--text-muted);
   cursor: pointer;
   padding: 0;
-  font-size: 1rem;
+  font-size: 0.875rem;
   line-height: 1;
   flex-shrink: 0;
 }
@@ -220,7 +220,7 @@ img {
   color: var(--text-muted);
 }
 .empty-state .empty-icon {
-  font-size: 3.5rem;
+  font-size: 2.85rem;
   color: var(--border-color);
   margin-bottom: 1rem;
 }
@@ -258,6 +258,90 @@ img {
 
 /* Body and base */
 body { font-size: var(--font-size-base); line-height: var(--line-height); }
+
+/* ═══════════════════════════════════════════════════════════
+   CONSISTENT HEADING SYSTEM
+   ─────────────────────────────────────────────────────────
+   Admin portal  → blue left-border accent
+   Student portal → teal left-border accent
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Page-level headings (admin) ── */
+.page-header .page-title-block h4,
+.content-area h4 {
+  font-size: var(--font-size-h2);
+  font-weight: 700;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-left: 0.65rem;
+  border-left: 3px solid var(--rp-blue);
+  line-height: var(--line-height-tight);
+}
+.page-header .page-title-block p {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin-bottom: 0;
+  padding-left: 0.65rem;
+}
+
+/* ── Page-level headings (student portal) ── */
+.sp-page-header h4 {
+  font-size: var(--font-size-h2);
+  font-weight: 700;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-left: 0.65rem;
+  border-left: 3px solid var(--rp-teal);
+  line-height: var(--line-height-tight);
+}
+.sp-page-header .sp-subtitle {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin-bottom: 0;
+  padding-left: 0.65rem;
+}
+
+/* ── Section / card headings ── */
+.form-card-title {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-light);
+}
+.form-card-title i { color: var(--rp-blue); }
+
+.table-card-header h6 {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+/* section sub-headers */
+.section-header-teal,
+.section-header-blue,
+.section-header-green {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.section-header-blue  { background: var(--rp-blue-pale);  color: var(--rp-blue);  }
+.section-header-teal  { background: var(--rp-teal-light); color: var(--rp-teal);  }
+.section-header-green { background: var(--rp-green-light); color: var(--rp-green); }
 
 /* Headings */
 .page-header .page-title-block h4,

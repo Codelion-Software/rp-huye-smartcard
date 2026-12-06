@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -49,7 +49,7 @@
         <div class="col-xl-6">
           <div class="student-card-section text-center">
             <div class="d-flex align-items-center justify-content-between mb-3">
-              <h6 class="fw-700 mb-0" style="font-size:0.9375rem">ID Card Preview</h6>
+              <h6 class="fw-700 mb-0" style="font-size: 0.825rem">ID Card Preview</h6>
               <div class="card-status-indicator" id="student-card-status-pill">Valid</div>
             </div>
             <!-- CardTemplate renders here -->
@@ -73,9 +73,9 @@
             <div class="form-card-title"><i class="bi bi-qr-code"></i>QR Verification Code</div>
             <div class="text-center p-3">
               <div id="s-qr-enlarged" class="d-inline-block"></div>
-              <p class="text-muted mt-2 mb-0" style="font-size:0.775rem" id="s-verify-ref"></p>
+              <p class="text-muted mt-2 mb-0" style="font-size: 0.675rem" id="s-verify-ref"></p>
             </div>
-            <div class="alert alert-info d-flex gap-2 m-3 mt-0" style="font-size:0.775rem">
+            <div class="alert alert-info d-flex gap-2 m-3 mt-0" style="font-size: 0.675rem">
               <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
               <div>Present this QR code to college security to verify your card. Use the <a href="../admin/qr-verification.html" target="_blank">admin QR verification page</a> for a demo.</div>
             </div>
@@ -119,21 +119,30 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!student) { Auth.logout(); return; }
 
   card = Storage.getCardByStudent(student.id);
+  const paid = Storage.hasValidPayment(student.id);
 
   if (!card) {
     document.getElementById('no-card-panel').style.display = '';
+    // Show payment warning if not paid
+    if (!paid) {
+      const warn = document.createElement('div');
+      warn.className = 'alert alert-warning d-flex gap-2 mb-3';
+      warn.style.fontSize = 'var(--font-size-xs)';
+      warn.innerHTML = '<i class="bi bi-exclamation-triangle-fill flex-shrink-0 mt-1"></i><div>You have not paid the card fee. <a href="payment.html" class="fw-700">Pay now</a> to unlock card requests and downloads.</div>';
+      document.getElementById('no-card-panel').prepend(warn);
+    }
     return;
   }
 
   document.getElementById('card-panel').style.display = '';
-  populateCard();
+  populateCard(paid);
 
   if (window.location.hash === '#download') {
-    setTimeout(downloadMyCard, 800);
+    setTimeout(() => downloadMyCard(paid), 800);
   }
 });
 
-function populateCard() {
+function populateCard(paid) {
   const expiryDate = new Date(card.expiryDate);
   const isExpired  = expiryDate < new Date();
 
@@ -158,14 +167,37 @@ function populateCard() {
       ['Verification Ref', card.verifyRef],
     ].map(([l,v])=>`<div class="detail-row"><div class="detail-label">${escHtml(l)}</div><div class="detail-value">${escHtml(String(v))}</div></div>`).join('');
   }
+
+  /* Payment gate: lock download/print if no valid payment */
+  if (!paid) {
+    const gateHtml = `
+      <div class="alert alert-warning d-flex gap-2" style="font-size:var(--font-size-xs)">
+        <i class="bi bi-lock-fill flex-shrink-0 mt-1"></i>
+        <div><strong>Download & Print locked.</strong> You must pay the card fee before downloading or printing your card.
+        <a href="payment.html" class="fw-700 ms-1">Pay now →</a></div>
+      </div>`;
+    document.querySelectorAll('.card-flip-btn[onclick*="download"], .card-flip-btn[onclick*="print"], .d-grid .btn[onclick*="download"], .d-grid .btn[onclick*="print"]').forEach(btn => {
+      btn.disabled = true;
+      btn.classList.add('disabled');
+      btn.title = 'Payment required';
+    });
+    const grid = document.querySelector('#card-panel .d-grid');
+    if (grid) grid.insertAdjacentHTML('beforebegin', gateHtml);
+  }
 }
 
 function flipCard() { CardTemplate.flip('stu'); }
-async function downloadMyCard() {
+async function downloadMyCard(paid) {
+  if (paid === false || (paid === undefined && !Storage.hasValidPayment(student.id))) {
+    Toast.warning('Payment required', 'Please pay the card fee before downloading.'); return;
+  }
   if (!card) { Toast.warning('No card to download.'); return; }
   await CardTemplate.downloadPDF('stu', student, `RP-Card-${student.regNo}.pdf`);
 }
-async function printMyCard() {
+async function printMyCard(paid) {
+  if (paid === false || (paid === undefined && !Storage.hasValidPayment(student.id))) {
+    Toast.warning('Payment required', 'Please pay the card fee before printing.'); return;
+  }
   if (!card) { Toast.warning('No card to print.'); return; }
   CardTemplate.printCard('stu');
 }
