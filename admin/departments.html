@@ -203,26 +203,23 @@ function renderDepts() {
         </div>
       </div>`;
   }).join('');
-}
 
-
-/* ── TABLE VIEW render (injected) ── */
-  const tbody = document.getElementById('dept-tbody');
-  if (tbody) {
-    const q2 = document.getElementById('dept-search') ? document.getElementById('dept-search').value.toLowerCase() : '';
-    const rows = depts.filter(function(d){ return !q2 || d.name.toLowerCase().includes(q2) || d.code.toLowerCase().includes(q2); });
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">No departments found</td></tr>';
+  /* ── TABLE VIEW render ── */
+  var tbody2 = document.getElementById('dept-tbody');
+  if (tbody2) {
+    if (!depts.length) {
+      tbody2.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">No departments</td></tr>';
     } else {
-      tbody.innerHTML = rows.map(function(d, i) {
-        var studentCount = students.filter(function(s){ return s.deptId === d.id; }).length;
-        var progCount    = Storage.getProgs().filter(function(p){ return p.deptId === d.id; }).length;
-        var col = deptColours[i % deptColours.length];
-        return '<tr><td><span class="badge fw-700 px-2" style="background:' + col + ';color:white;font-size:var(--font-size-xxs)">' + escHtml(d.code) + '</span></td>'
-          + '<td class="fw-600">' + escHtml(d.name) + '</td>'
-          + '<td style="font-size:var(--font-size-xs)">' + escHtml(d.hod||'-') + '</td>'
-          + '<td class="fw-700 text-center" style="color:' + col + '">' + progCount + '</td>'
-          + '<td class="fw-700 text-center" style="color:' + col + '">' + studentCount + '</td>'
+      tbody2.innerHTML = depts.map(function(d, idx) {
+        var sc  = students.filter(function(s) { return s.deptId === d.id; }).length;
+        var pc  = Storage.getProgs().filter(function(p) { return p.deptId === d.id; }).length;
+        var col = deptColours[idx % deptColours.length];
+        return '<tr>'
+          + '<td><span class="badge fw-700" style="background:' + col + ';color:#fff;font-size:9px;padding:2px 6px;border-radius:4px">' + escHtml(d.code) + '</span></td>'
+          + '<td class="fw-600" style="font-size:11px">' + escHtml(d.name) + '</td>'
+          + '<td style="font-size:10px">' + escHtml(d.hod || '—') + '</td>'
+          + '<td class="fw-700 text-center" style="color:' + col + '">' + pc + '</td>'
+          + '<td class="fw-700 text-center" style="color:' + col + '">' + sc + '</td>'
           + '<td>' + statusBadge(d.status) + '</td>'
           + '<td><div class="td-actions">'
           + '<button class="btn-action btn-action-view" onclick="viewDept(\'' + d.id + '\')"><i class="bi bi-eye"></i></button>'
@@ -232,32 +229,7 @@ function renderDepts() {
       }).join('');
     }
   }
-/* Table view inject */
-  const tbody = document.getElementById('dept-tbody');
-  if (tbody) {
-    const rows = depts;
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan=7 class=text-center>No departments</td></tr>';
-    } else {
-      tbody.innerHTML = rows.map(function(d,i) {
-        var sc = students.filter(function(s){return s.deptId===d.id;}).length;
-        var pc = Storage.getProgs().filter(function(p){return p.deptId===d.id;}).length;
-        var col = deptColours[i % deptColours.length];
-        return '<tr><td><span class=badge style=background:'+col+';color:white;font-size:10px;padding:2px 6px>'+escHtml(d.code)+'</span></td>'
-             +'<td class=fw-600>'+escHtml(d.name)+'</td>'
-             +'<td style=font-size:10px>'+escHtml(d.hod||'-')+'</td>'
-             +'<td style=color:'+col+';font-weight:700;text-align:center>'+pc+'</td>'
-             +'<td style=color:'+col+';font-weight:700;text-align:center>'+sc+'</td>'
-             +'<td>'+statusBadge(d.status)+'</td>'
-             +'<td><div class=td-actions>'
-             +'<button class=btn-action onclick=viewDept(''+d.id+'')><i class=bi.bi-eye></i></button>'
-             +'<a href=add-department.html?id='+d.id+' class=btn-action><i class=bi.bi-pencil></i></a>'
-             +'<button class=btn-action onclick=deleteDept(''+d.id+'')><i class=bi.bi-trash3></i></button>'
-             +'</div></td></tr>';
-      }).join('');
-    }
-  }
-
+}
 function viewDept(id) {
   const d = Storage.getDept(id);
   if (!d) return;

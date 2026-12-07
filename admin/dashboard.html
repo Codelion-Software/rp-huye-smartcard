@@ -1,4 +1,4 @@
-﻿﻿<!DOCTYPE html>
+﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -415,6 +415,33 @@
 
       </div>
       <!-- end bottom row -->
+      <!-- Payment Status Row -->
+      <div class="row g-3 mt-0">
+        <div class="col-12">
+          <div class="table-card">
+            <div class="table-card-header">
+              <h6><i class="bi bi-credit-card-fill"></i>Student Card Payment Status</h6>
+              <div class="table-actions">
+                <div class="search-box">
+                  <i class="bi bi-search search-icon"></i>
+                  <input type="text" class="form-control" id="search-pay-dash" placeholder="Search student…" oninput="filterPayDash()">
+                </div>
+                <select class="form-select form-select-sm" id="filter-pay-status" onchange="filterPayDash()" style="width:auto">
+                  <option value="">All</option>
+                  <option value="paid">Paid</option>
+                  <option value="unpaid">Not Paid</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="rp-table" id="payment-status-table">
+                <thead><tr><th>Student</th><th>Reg No</th><th>Department</th><th>Payment Ref</th><th>Method</th><th>Paid On</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="pay-dash-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
 
     </main>
     <!-- end content-area -->
@@ -475,6 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderRecentStudents();
   renderPendingRequests();
   renderActivityTimeline();
+  renderPaymentDash();
 });
 
 // -- STATS --
@@ -664,6 +692,51 @@ function renderLevelChart() {
       }
     }
   });
+}
+
+// -- PAYMENT STATUS DASHBOARD --
+var _allPayDash = [];
+function renderPaymentDash() {
+  var students = Storage.getStudents();
+  var payments = Storage.getPayments ? Storage.getPayments() : [];
+  _allPayDash = students.map(function(s) {
+    var pay = payments.find(function(p) { return p.studentId === s.id && p.status === 'completed' && !p.usedForCard; });
+    return { student: s, payment: pay || null };
+  });
+  filterPayDash();
+}
+function filterPayDash() {
+  var q = (document.getElementById('search-pay-dash') ? document.getElementById('search-pay-dash').value.toLowerCase() : '');
+  var f = (document.getElementById('filter-pay-status') ? document.getElementById('filter-pay-status').value : '');
+  var rows = _allPayDash.filter(function(r) {
+    var matchQ = !q || r.student.fullName.toLowerCase().includes(q) || r.student.regNo.toLowerCase().includes(q);
+    var matchF = !f || (f === 'paid' && r.payment) || (f === 'unpaid' && !r.payment);
+    return matchQ && matchF;
+  });
+  var tbody = document.getElementById('pay-dash-tbody');
+  if (!tbody) return;
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">No students found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.slice(0, 30).map(function(r) {
+    var s = r.student; var p = r.payment;
+    var initials = getInitials(s.fullName);
+    var badge = p ? '<span class="badge-status badge-active">Paid</span>' : '<span class="badge-status badge-rejected">Not Paid</span>';
+    var action = p ? '' : '<a href="admin\students.html?id='+s.id+'" class="btn-action btn-action-view" title="View student"><i class="bi bi-person"></i></a>';
+    return '<tr>'
+      + '<td><div class="student-row-info"><div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size:9px;font-weight:700">'
+      + (s.photo ? '<img src="'+s.photo+'" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.textContent=\'' + initials + '\'">' : initials)
+      + '</div><span class="student-name" style="font-size:11px">' + escHtml(s.fullName) + '</span></div></td>'
+      + '<td style="font-size:10px">' + s.regNo + '</td>'
+      + '<td style="font-size:10px">' + Storage.getDeptName(s.deptId).split(' ').slice(0,2).join(' ') + '</td>'
+      + '<td style="font-size:10px">' + (p ? p.refNo : '—') + '</td>'
+      + '<td style="font-size:10px">' + (p ? p.method : '—') + '</td>'
+      + '<td style="font-size:10px">' + (p ? formatDate(p.paidAt) : '—') + '</td>'
+      + '<td>' + badge + '</td>'
+      + '<td>' + action + '</td>'
+      + '</tr>';
+  }).join('');
 }
 
 // -- RECENT STUDENTS --

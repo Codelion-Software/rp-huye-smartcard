@@ -71,18 +71,26 @@
   letter-spacing: 0.08em;
 }
 
-/* nav scroll area */
+/* ── SIDEBAR NAV SCROLL (admin) ──────────────────────────── */
+.sidebar {
+  overflow: hidden;  /* outer hides nothing, inner scrolls */
+}
 .sidebar-nav {
   flex: 1;
-  min-height: 0;      /* allow shrinking so footer stays visible */
+  min-height: 0;      /* must be 0 so flex child can scroll */
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 0.75rem 0;
+  padding: 0.5rem 0 0.75rem;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.18) transparent;
+  scrollbar-color: rgba(255,255,255,0.22) transparent;
 }
 .sidebar-nav::-webkit-scrollbar { width: 4px; }
-.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 4px; }
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.22);
+  border-radius: 4px;
+}
+/* footer stays pinned – flex-shrink:0 already on sidebar-footer */
+.sidebar-footer { flex-shrink: 0; }
 
 /* nav sections */
 .nav-section-label {

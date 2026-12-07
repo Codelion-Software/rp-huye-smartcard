@@ -20,6 +20,7 @@ const STORAGE_KEYS = {
   STUDENT_UPDATES: 'rp_student_updates',
   PAYMENTS:     'rp_card_payments',
   OUTBOX:       'rp_message_outbox',
+  CARD_INFO_REQUESTS: 'rp_card_info_req',
 };
 
 /* ── CARD FEES (RWF) ── */
@@ -386,6 +387,28 @@ const Storage = {
     return true;
   },
 
+  /* ── Card Info Requests (Admin → Student) ──────────────────
+     Admin sends a request asking a student to confirm / update
+     their info before a card is generated (new or replacement).
+     The student fills in the form; on submission it goes to the
+     standard update-approval flow.  Admin then generates the
+     card once approved. */
+  getCardInfoRequests()     { return this.get(STORAGE_KEYS.CARD_INFO_REQUESTS) || []; },
+  saveCardInfoRequests(a)   { this.set(STORAGE_KEYS.CARD_INFO_REQUESTS, a); },
+  getCardInfoRequest(id)    { return this.getCardInfoRequests().find(r => r.id === id) || null; },
+  addCardInfoRequest(r)     { const a = this.getCardInfoRequests(); a.unshift(r); this.saveCardInfoRequests(a); },
+  updateCardInfoRequest(r)  {
+    const a = this.getCardInfoRequests();
+    const i = a.findIndex(x => x.id === r.id);
+    if (i !== -1) { a[i] = { ...a[i], ...r }; this.saveCardInfoRequests(a); }
+  },
+  getCardInfoRequestsForStudent(studentId) {
+    return this.getCardInfoRequests().filter(r => r.studentId === studentId);
+  },
+  getPendingCardInfoRequest(studentId) {
+    return this.getCardInfoRequests().find(r => r.studentId === studentId && r.status === 'pending') || null;
+  },
+
   /* ── Card Fee Payments ──
      A completed, unconsumed payment is required before a card
      (or replacement card) can be issued. */
@@ -443,6 +466,9 @@ const Storage = {
       }
       if (!localStorage.getItem(STORAGE_KEYS.OUTBOX)) {
         this.saveOutbox([]);
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.CARD_INFO_REQUESTS)) {
+        this.saveCardInfoRequests([]);
       }
       return; // already seeded
     }

@@ -701,7 +701,12 @@
 .sp-empty h5 { color: var(--text-dark); font-weight: 700; margin-bottom: 0.4rem; }
 .sp-empty p  { color: var(--text-muted); font-size: 0.775rem; max-width: 320px; margin: 0 auto 1.25rem; }
 
-/* ── Collapsible nav groups ── */
+/* ── Student sidebar scroll (same approach) ── */
+.student-sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 .sidebar-scroll {
   flex: 1;
   min-height: 0;
@@ -710,8 +715,11 @@
   scrollbar-color: rgba(255,255,255,0.25) transparent;
   padding-bottom: 0.75rem;
 }
-.sidebar-scroll::-webkit-scrollbar { width: 5px; }
-.sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 5px; }
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.22);
+  border-radius: 4px;
+}
 
 .nav-group { margin-bottom: 2px; }
 .nav-group-toggle {
