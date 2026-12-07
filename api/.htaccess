@@ -1,0 +1,23 @@
+# RP Huye SmartCard API – front controller rewrite
+RewriteEngine On
+
+# Block sensitive files
+RewriteRule ^\.env - [F,L]
+RewriteRule ^composer\.(json|lock)$ - [F,L]
+RewriteRule ^(storage|cli|tests)/ - [F,L]
+
+# Send everything to the front controller
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
+
+# Security headers
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "DENY"
+  Header set Referrer-Policy "same-origin"
+</IfModule>
+
+# PHP hardening for anything PHPExecuted here
+php_flag display_errors off
+php_flag session.cookie_httponly on
