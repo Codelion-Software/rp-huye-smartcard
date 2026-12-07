@@ -20,25 +20,26 @@
 const StudentLayout = {
 
   NAV_ITEMS: [
-    { key: 'dashboard',      href: 'dashboard.html',     icon: 'bi-house-fill',              label: 'Dashboard'        },
-    { key: 'profile',        href: 'profile.html',       icon: 'bi-person-circle',           label: 'My Profile'       },
-    { key: 'my-card',        href: 'my-card.html',       icon: 'bi-credit-card-2-front-fill', label: 'My Student Card' },
-    { key: 'payment',        href: 'payment.html',       icon: 'bi-credit-card-fill',       label: 'Card Payment'    },
-    { key: 'update-request', href: 'update-request.html', icon: 'bi-pencil-square',          label: 'Update My Info'  },
-    { key: 'card-requests',  href: 'card-requests.html', icon: 'bi-inbox-fill',              label: 'Card Requests'    },
-    { key: 'messages',       href: 'messages.html',      icon: 'bi-envelope-fill',           label: 'My Messages'     },
-    { key: 'notifications',  href: 'notifications.html', icon: 'bi-bell-fill',               label: 'Notifications', badgeId: 'sb-notif-badge' },
-    { key: 'support',        href: 'support.html',       icon: 'bi-headset',                 label: 'Help & Support'   },
-    { key: 'settings',       href: 'settings.html',      icon: 'bi-gear-fill',               label: 'Settings'         },
+    { key: 'dashboard',      href: 'dashboard.html',      icon: 'bi-house-fill',              label: 'Dashboard'        },
+    { key: 'profile',        href: 'profile.html',        icon: 'bi-person-circle',           label: 'My Profile'       },
+    { key: 'my-card',        href: 'my-card.html',        icon: 'bi-credit-card-2-front-fill', label: 'My Student Card' },
+    { key: 'payment',        href: 'payment.html',        icon: 'bi-credit-card-fill',        label: 'Card Payment'    },
+    { key: 'update-request', href: 'update-request.html', icon: 'bi-pencil-square',           label: 'Update My Info'  },
+    { key: 'info-request',   href: 'info-request.html',   icon: 'bi-person-lines-fill',       label: 'Info Request', badgeId: 'sb-cir-badge' },
+    { key: 'card-requests',  href: 'card-requests.html',  icon: 'bi-inbox-fill',              label: 'Card Requests'    },
+    { key: 'messages',       href: 'messages.html',       icon: 'bi-envelope-fill',           label: 'My Messages'     },
+    { key: 'notifications',  href: 'notifications.html',  icon: 'bi-bell-fill',               label: 'Notifications', badgeId: 'sb-notif-badge' },
+    { key: 'support',        href: 'support.html',        icon: 'bi-headset',                 label: 'Help & Support'   },
+    { key: 'settings',       href: 'settings.html',       icon: 'bi-gear-fill',               label: 'Settings'         },
   ],
 
   /* ── Collapsible nav sections ── */
   NAV_GROUPS: [
-    { key: 'main',   label: 'Main',        icon: 'bi-house',       items: ['dashboard'] },
-    { key: 'card',   label: 'My ID Card',  icon: 'bi-credit-card', items: ['my-card', 'payment', 'card-requests'] },
-    { key: 'info',   label: 'My Info',     icon: 'bi-person',      items: ['profile', 'update-request'] },
-    { key: 'comms',  label: 'Messages',    icon: 'bi-envelope',    items: ['messages', 'notifications'] },
-    { key: 'other',  label: 'Support',     icon: 'bi-headset',     items: ['support', 'settings'] },
+    { key: 'main',   label: 'Main',        icon: 'bi-house',         items: ['dashboard'] },
+    { key: 'card',   label: 'My ID Card',  icon: 'bi-credit-card',   items: ['my-card', 'payment', 'card-requests'] },
+    { key: 'info',   label: 'My Info',     icon: 'bi-person',        items: ['profile', 'update-request', 'info-request'] },
+    { key: 'comms',  label: 'Messages',    icon: 'bi-envelope',      items: ['messages', 'notifications'] },
+    { key: 'other',  label: 'Support',     icon: 'bi-headset',       items: ['support', 'settings'] },
   ],
 
   /* ── Desktop top-nav items (subset) ── */
@@ -294,6 +295,17 @@ const StudentLayout = {
         if (unread > 0) {
           notifBadge.textContent = unread > 99 ? '99+' : unread;
           notifBadge.style.display = '';
+        }
+      }
+
+      /* Card Info Request badge */
+      const cirBadge = document.getElementById('sb-cir-badge');
+      if (cirBadge && typeof Storage !== 'undefined' && Storage.getPendingCardInfoRequest) {
+        const hasCIR = !!Storage.getPendingCardInfoRequest(student.id);
+        if (hasCIR) {
+          cirBadge.textContent = '!';
+          cirBadge.style.display = '';
+          cirBadge.style.background = 'var(--rp-purple)';
         }
       }
     });

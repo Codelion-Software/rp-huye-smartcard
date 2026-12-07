@@ -227,11 +227,12 @@ function initTopbarUserMenu() {
   const unreadNotifs= notifs.filter(n=>!n.readBy.includes(user.id)).length;
   const pendingUpdts= (Storage.getStudentUpdates ? Storage.getStudentUpdates() : []).filter(u=>u.status==='pending').length;
 
-  updateBadge('badge-pending-reqs', pendingReqs);
-  updateBadge('badge-expired-cards', expiredCards);
-  updateBadge('badge-notif-count', unreadNotifs);
-  updateBadge('topbar-notif-badge', unreadNotifs);
+  updateBadge('badge-pending-reqs',    pendingReqs);
+  updateBadge('badge-expired-cards',   expiredCards);
+  updateBadge('badge-notif-count',     unreadNotifs);
+  updateBadge('topbar-notif-badge',    unreadNotifs);
   updateBadge('badge-pending-updates', pendingUpdts);
+  updateBadge('badge-info-reqs',       (Storage.getCardInfoRequests ? Storage.getCardInfoRequests().filter(r=>r.status==='submitted').length : 0));
 
   // Year selector
   const yrSelect = document.getElementById('topbar-year');

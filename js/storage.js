@@ -489,6 +489,7 @@ const Storage = {
     this.saveRequests(requests);
     this.saveStudentUpdates(generateSeedStudentUpdates());
     this.savePayments(generateSeedPayments(students));
+    this.saveCardInfoRequests([]);
     this.saveNotifications(notifs);
     this.saveLog(log);
     this.saveSettings(DEFAULT_SETTINGS);
