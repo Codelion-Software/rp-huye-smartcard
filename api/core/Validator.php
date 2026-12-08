@@ -75,7 +75,6 @@ final class Validator
                     && preg_match('/[^A-Za-z0-9]/', (string)$value);
                 return $ok ? null : 'Password needs 8+ chars with upper, lower, digit and symbol.';
             case 'fk':
-<<<<<<< HEAD
                 /* Syntax: fk:tableName,columnName  e.g. fk:departments,id */
                 $parts = explode(',', (string)$arg, 2);
                 if (count($parts) !== 2) return null;
@@ -83,10 +82,6 @@ final class Validator
                 $table  = preg_replace('/[^a-z0-9_]/i', '', $table);   // whitelist table names
                 $column = preg_replace('/[^a-z0-9_]/i', '', $column);  // whitelist column names
                 $exists = Db::val("SELECT COUNT(*) FROM `$table` WHERE `$column` = ?", [$value]);
-=======
-                [$table, $column] = array_pad(explode('.', (string)$arg), 2, []);
-                $exists = Db::val("SELECT COUNT(*) FROM `$table` WHERE `$column` = ?", [(int)$value]);
->>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
                 return $exists ? null : 'Referenced record does not exist.';
             case 'emailUnique':
                 $exists = Db::val("SELECT COUNT(*) FROM students WHERE email = ?" . (isset($data['id']) ? ' AND id != ?' : ''), isset($data['id']) ? [(string)$value, (int)$data['id']] : [(string)$value]);

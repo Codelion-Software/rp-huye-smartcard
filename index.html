@@ -550,25 +550,22 @@
 
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/rp-logo-assets.js"></script>
 
 <script>
-  // If already logged in, redirect (only after page loads to avoid loop)
-  (function() {
+  // Check session via API
+  (async function() {
     try {
-      const raw = localStorage.getItem('rp_current_user');
-      if (!raw) return;
-      const user = JSON.parse(raw);
-      // Only redirect if the session was set within the last 8 hours to avoid stale loops
-      const loginAt = new Date(user.loginAt || 0).getTime();
-      if (user && (Date.now() - loginAt) < 8 * 3600 * 1000) {
-        window.location.href = user.type === 'admin' ? 'admin/dashboard.html' : 'student/dashboard.html';
+      const r = await API.auth.me();
+      if (r && r.data) {
+        API.setCsrf(r.data.csrfToken);
+        window.location.href = r.data.isAdmin ? 'admin/dashboard.html' : 'student/dashboard.html';
       }
-    } catch(e) {
-      localStorage.removeItem('rp_current_user');
-    }
+    } catch { /* not logged in */ }
   })();
 
   // Hide loader
@@ -629,51 +626,47 @@
     spin?.classList.toggle('d-none', !loading);
   }
 
-  function doAdminLogin() {
+  async function doAdminLogin() {
     clearAlerts();
     const email = document.getElementById('admin-email').value.trim();
     const pwd   = document.getElementById('admin-password').value;
     if (!email || !pwd) { showAlert('admin','Please enter your email and password.'); return; }
     setLoading('btn-admin-login', true);
-    setTimeout(() => {
-      const result = Auth.adminLogin(email, pwd);
-      setLoading('btn-admin-login', false);
-      if (result.success) {
-        window.location.href = 'admin/dashboard.html';
-      } else {
-        showAlert('admin', result.message);
-        document.getElementById('admin-password').value = '';
-      }
-    }, 900);
+    const result = await Auth.adminLogin(email, pwd);
+    setLoading('btn-admin-login', false);
+    if (result.success) {
+      window.location.href = 'admin/dashboard.html';
+    } else {
+      showAlert('admin', result.message);
+      document.getElementById('admin-password').value = '';
+    }
   }
 
-  function doStudentLogin() {
+  async function doStudentLogin() {
     clearAlerts();
     const reg = document.getElementById('student-reg').value.trim().toUpperCase();
     const pwd = document.getElementById('student-password').value;
     if (!reg || !pwd) { showAlert('student','Please enter your registration number and password.'); return; }
     setLoading('btn-student-login', true);
-    setTimeout(() => {
-      const result = Auth.studentLogin(reg, pwd);
-      setLoading('btn-student-login', false);
-      if (result.success) {
-        window.location.href = 'student/dashboard.html';
-      } else {
-        showAlert('student', result.message);
-        document.getElementById('student-password').value = '';
-      }
-    }, 900);
+    const result = await Auth.studentLogin(reg, pwd);
+    setLoading('btn-student-login', false);
+    if (result.success) {
+      window.location.href = 'student/dashboard.html';
+    } else {
+      showAlert('student', result.message);
+      document.getElementById('student-password').value = '';
+    }
   }
 
   function showForgotModal() {
     new bootstrap.Modal(document.getElementById('forgotModal')).show();
   }
 
-  function simulateReset() {
+  async function simulateReset() {
+    const val = document.querySelector('#forgotModal .form-control')?.value?.trim();
     bootstrap.Modal.getInstance(document.getElementById('forgotModal'))?.hide();
-    setTimeout(() => {
-      alert('Demo: Password reset link simulated. Check the demo credentials on the login screen.\n\nIn production, this would send a real reset email via PHP backend.');
-    }, 300);
+    if (val) { try { await API.auth.forgotPassword(val); } catch {} }
+    setTimeout(() => alert('If the account exists, a reset link has been sent to the registered email.'), 300);
   }
 
   // Enter key support

@@ -53,11 +53,7 @@ final class Response
 
     public static function error(string $message, int $status = 400, array $errors = []): never
     {
-<<<<<<< HEAD
         self::json(null, $status, [], $errors, $message);
-=======
-        self::json(null, $status, $errors, $message);
->>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
     }
 
     /** CSV stream (UTF-8 BOM, formula-injection safe). */
