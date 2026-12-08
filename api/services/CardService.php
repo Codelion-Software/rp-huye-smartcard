@@ -37,7 +37,11 @@ final class CardService
 
         $validity = (int)(Db::val("SELECT setting_val FROM system_settings WHERE setting_key = 'card_validity_months'") ?? 12 ?: 12);
 
+<<<<<<< HEAD
         $txResult = Db::tx(function () use ($actor, $studentId, $waive, $waiveReason, $batchId, $scope, $validity) {
+=======
+        return Db::tx(function () use ($actor, $studentId, $waive, $waiveReason, $batchId, $scope, $validity) {
+>>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
             /* lock the student row */
             $s = Db::one("SELECT * FROM students WHERE id = ? FOR UPDATE", [$studentId]);
             if (!$s) throw new HttpError('Student not found.', 404);
@@ -70,8 +74,14 @@ final class CardService
             $issue = date('Y-m-d');
             $expiry = (new DateTimeImmutable($issue))->add(new DateInterval('P' . $validity . 'M'))->format('Y-m-d');
 
+<<<<<<< HEAD
             /* Mark old card replaced */
             if ($isReplacement) {
+=======
+            /* mark old card replaced (old points to new) */
+            if ($isReplacement) {
+                $newIdPlaceholder = null; /* filled after insert */
+>>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
                 Db::q("UPDATE student_cards SET status = 'replaced', updated_at = NOW() WHERE id = ?", [(int)$existing['id']]);
             }
 
@@ -100,6 +110,7 @@ final class CardService
             /* linked CIRs → card-generated */
             Db::q("UPDATE card_info_requests SET status = 'card-generated' WHERE student_id = ? AND status = 'approved'", [$studentId]);
 
+<<<<<<< HEAD
             return ['cardId' => $cardId, 'cardNo' => $cardNo, 'studentId' => $studentId, 'isReplacement' => $isReplacement, 'waive' => $waive, 'waiveReason' => $waiveReason, 'payment' => $payment];
         });
 
@@ -107,10 +118,15 @@ final class CardService
         ['cardId' => $cardId, 'cardNo' => $cardNo, 'studentId' => $studentId, 'isReplacement' => $isReplacement, 'waive' => $waive, 'waiveReason' => $waiveReason, 'payment' => $payment] = $txResult;
         $student = StudentSerializer::one($studentId) ?? [];
         try {
+=======
+            /* notification + outbox */
+            $student = StudentSerializer::one($studentId) ?? [];
+>>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
             NotificationService::send(
                 $actor,
                 'Card Ready for Collection',
                 'Your student ID card (' . $cardNo . ') has been generated. You can download it from the portal or collect it at the Student Affairs office.',
+<<<<<<< HEAD
                 'card-ready', 'student', $studentId
             );
         } catch (Throwable) {}
@@ -131,6 +147,30 @@ final class CardService
 
         $row = Db::one("SELECT * FROM student_cards WHERE id = ?", [$cardId]) ?? [];
         return CardSerializer::row($row);
+=======
+                'card-ready',
+                'student',
+                $studentId
+            );
+            OutboxService::notifyStudent(
+                $student,
+                'Your student ID card is ready – ' . $cardNo,
+                ['Your student ID card has been generated.', 'Card number: ' . $cardNo, 'You can now download it from the portal or collect the printed copy at the Student Affairs office.'],
+                'RP-HUYE: Your ID card ' . $cardNo . ' is ready. Collect at Student Affairs office.',
+                (string)$cardId
+            );
+            ActivityLogger::log(
+                $isReplacement ? 'Replacement Card Generated' : 'Student Card Generated',
+                'card',
+                (string)$cardId,
+                ($student['fullName'] ?? '') . ' – Card ' . $cardNo,
+                $waive ? ('Payment waived: ' . $waiveReason) : ('Payment ' . ($payment['ref_no'] ?? 'n/a'))
+            );
+
+            $row = Db::one("SELECT * FROM student_cards WHERE id = ?", [$cardId]) ?? [];
+            return CardSerializer::row($row);
+        });
+>>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
     }
 
     /** Status lifecycle: active⇄deactivated, active→lost|damaged|expired. replaced is terminal. */

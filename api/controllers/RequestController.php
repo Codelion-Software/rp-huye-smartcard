@@ -79,17 +79,23 @@ final class RequestController
                 [$new, Auth::id(), $response, $id]);
             Db::q("INSERT INTO card_request_status_history (request_id, old_status, new_status, changed_by, note) VALUES (?,?,?,?,?)",
                 [$id, $old, $new, Auth::id(), $response ?: null]);
+<<<<<<< HEAD
         });
 
         /* Notifications & logging outside the transaction to avoid nesting */
         $s = StudentSerializer::one((int)$r['student_id']) ?? [];
         try {
+=======
+
+            $s = StudentSerializer::one((int)$r['student_id']) ?? [];
+>>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
             NotificationService::send(
                 Auth::user(),
                 'Card Request ' . ucfirst($new),
                 'Your card request (' . $r['ref_no'] . ') status is now ' . $new . '. ' . ($response ?: ''),
                 'request-update', 'student', (int)$r['student_id']
             );
+<<<<<<< HEAD
         } catch (Throwable) { /* notification failure must not break the status update */ }
         OutboxService::notifyStudent(
             $s,
@@ -99,6 +105,17 @@ final class RequestController
             (string)$id
         );
         ActivityLogger::log('Card Request ' . ucfirst($new), 'card_request', (string)$id, $r['ref_no'] . ' – ' . ($s['fullName'] ?? ''), $response ?: null);
+=======
+            OutboxService::notifyStudent(
+                $s,
+                'Card request ' . $new . ' – ' . $r['ref_no'],
+                ['Your card request (' . $r['ref_no'] . ') is now ' . $new . '.', $response ?: 'It will be processed shortly.'],
+                'RP-HUYE: Card request ' . $r['ref_no'] . ' ' . $new . '.',
+                (string)$id
+            );
+            ActivityLogger::log('Card Request ' . ucfirst($new), 'card_request', (string)$id, $r['ref_no'] . ' – ' . ($s['fullName'] ?? ''), $response ?: null);
+        });
+>>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
 
         $row = Db::one("SELECT * FROM card_requests WHERE id = ?", [$id]) ?? [];
         Response::ok(RequestSerializer::row($row), 'Request status updated.');

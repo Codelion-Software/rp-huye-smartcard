@@ -356,6 +356,7 @@ final class MeController
     {
         $s = self::student();
         $b = $req->json();
+<<<<<<< HEAD
         $allowedSubjects = ['Card Problem', 'Incorrect Student Information', 'Lost Card', 'Portal Access Issue', 'Other Inquiry'];
         if (empty($b['subject']) || !in_array($b['subject'], $allowedSubjects, true)) {
             throw new HttpError('Invalid subject.', 422, ['subject' => 'Allowed: ' . implode(', ', $allowedSubjects)]);
@@ -363,6 +364,12 @@ final class MeController
         if (empty($b['message']) || mb_strlen(trim((string)$b['message'])) > 2000) {
             throw new HttpError('Message is required (max 2000 chars).', 422, ['message' => 'Required.']);
         }
+=======
+        Validator::throwIfInvalid($b, [
+            'subject' => 'required in:Card Problem,Incorrect Student Information,Lost Card,Portal Access Issue,Other Inquiry',
+            'message' => 'required max:2000',
+        ]);
+>>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
         Db::q("INSERT INTO support_requests (student_id, subject, message) VALUES (?,?,?)", [(int)$s['id'], $b['subject'], $b['message']]);
         $id = (int)Db::pdo()->lastInsertId();
         OutboxService::adminAlert('New support ticket #' . $id, [$s['fullName'] . ' (' . $s['regNo'] . '): ' . $b['subject'], mb_substr((string)$b['message'], 0, 400)], 'support:' . $id);

@@ -172,7 +172,11 @@ $r->post('/me/support/{id}/messages',   fn(Request $req, string $id) => MeContro
 try {
     $r->dispatch($req);
 } catch (HttpError $e) {
+<<<<<<< HEAD
     Response::json(null, $e->getCode() ?: 400, [], $e->errors, $e->getMessage());
+=======
+    Response::json(null, $e->getCode() ?: 400, [], $e->getErrors(), $e->getMessage());
+>>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
 } catch (Throwable $e) {
     $dir = __DIR__ . '/storage/logs';
     if (!is_dir($dir)) @mkdir($dir, 0775, true);

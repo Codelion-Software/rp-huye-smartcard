@@ -25,9 +25,13 @@ final class Db
                     PDO::ATTR_EMULATE_PREPARES   => false,
                 ]
             );
+<<<<<<< HEAD
             /* match the schema collation everywhere (fixes 1267 illegal mix) */
             self::$pdo->exec("SET time_zone = '+02:00'");
             self::$pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
+=======
+            self::$pdo->exec("SET time_zone = '+02:00'");
+>>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
         }
         return self::$pdo;
     }
@@ -64,6 +68,7 @@ final class Db
         if (self::pdo()->inTransaction()) self::pdo()->rollBack();
     }
 
+<<<<<<< HEAD
     /** Run a callable inside a transaction. Nesting-safe via SAVEPOINTs. */
     public static function tx(callable $fn): mixed
     {
@@ -88,6 +93,18 @@ final class Db
             return $out;
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
+=======
+    /** Run a callable inside a transaction. */
+    public static function tx(callable $fn): mixed
+    {
+        self::begin();
+        try {
+            $out = $fn();
+            self::commit();
+            return $out;
+        } catch (Throwable $e) {
+            self::rollback();
+>>>>>>> aa4faf9cb982a5b9ecfcd7f0818800b6cbe7ac95
             throw $e;
         }
     }
