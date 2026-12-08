@@ -1,0 +1,24 @@
+{
+  "name": "rp-huye/smartcard-api",
+  "description": "RP Huye SmartCard REST API",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.2",
+    "vlucas/phpdotenv": "^5.6",
+    "phpmailer/phpmailer": "*"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "allow-plugins": {"composer/installers": true},
+    "policy": {
+      "advisories": {
+        "block": false
+      }
+    }
+  },
+  "autoload": {
+    "psr-4": { "": ["core/", "controllers/", "services/", "middleware/", "serializers/"] }
+  }
+}

@@ -1,0 +1,13 @@
+.env
+api/vendor/
+api/storage/logs/*
+!api/storage/logs/.gitkeep
+api/uploads/students/*
+api/uploads/support-docs/*
+api/uploads/branding/*
+!api/uploads/students/.gitkeep
+!api/uploads/support-docs/.gitkeep
+!api/uploads/branding/.gitkeep
+*.log
+.DS_Store
+Thumbs.db

@@ -150,9 +150,9 @@
   position: sticky;
   top: 93px;
   height: calc(100vh - 93px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.1) transparent;
+  height: calc(100dvh - 93px);  /* dynamic viewport height on mobile browsers */
+  max-height: calc(100vh - 93px);
+  overflow: hidden;  /* only the inner .sidebar-scroll scrolls */
   transition: transform var(--transition-slow);
 }
 
@@ -163,6 +163,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex-shrink: 0;  /* never squeezed — stays pinned above the scroll area */
 }
 .sidebar-avatar {
   width: 40px; height: 40px;
@@ -711,6 +712,10 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;            /* never allow horizontal scrolling */
+  -webkit-overflow-scrolling: touch; /* smooth momentum scroll on touch devices */
+  overscroll-behavior: contain;       /* don't chain to page scroll */
+  scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: rgba(255,255,255,0.25) transparent;
   padding-bottom: 0.75rem;
@@ -782,6 +787,7 @@
     position: fixed;
     left: 0; top: 0; bottom: 0;
     height: 100vh;
+    height: 100dvh;
     transform: translateX(-100%);
     z-index: var(--z-sidebar);
   }

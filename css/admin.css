@@ -12,10 +12,14 @@
 .sidebar {
   width: var(--sidebar-width);
   background: var(--sidebar-bg);
-  min-height: 100vh;
+  height: 100vh;      /* fixed height so the nav can scroll inside */
+  height: 100dvh;    /* dynamic viewport height on mobile browsers */
+  max-height: 100vh;
+  max-height: 100dvh;
   position: fixed;
   top: 0;
   left: 0;
+  bottom: 0;
   z-index: var(--z-sidebar);
   display: flex;
   flex-direction: column;
@@ -72,6 +76,8 @@
 }
 
 /* ── SIDEBAR NAV SCROLL (admin) ──────────────────────────── */
+/* Outer sidebar keeps its fixed viewport height; only the nav
+   area below the brand header scrolls. Footer stays pinned.  */
 .sidebar {
   overflow: hidden;  /* outer hides nothing, inner scrolls */
 }
@@ -79,7 +85,10 @@
   flex: 1;
   min-height: 0;      /* must be 0 so flex child can scroll */
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: hidden; /* never allow horizontal scrolling */
+  -webkit-overflow-scrolling: touch; /* smooth momentum scroll on touch devices */
+  overscroll-behavior: contain;       /* don't chain to page scroll */
+  scroll-behavior: smooth;
   padding: 0.5rem 0 0.75rem;
   scrollbar-width: thin;
   scrollbar-color: rgba(255,255,255,0.22) transparent;
