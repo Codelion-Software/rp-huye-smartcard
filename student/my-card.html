@@ -100,6 +100,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/api.js"></script>
 <script src="../js/storage.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/app.js"></script>
@@ -108,9 +110,8 @@
 <script src="../js/card-template.js"></script>
 <script src="../js/student-layout.js"></script>
 <script>
-Auth.requireStudent();
-const studentUser = Auth.getCurrentUser();
-const student     = Storage.getStudent(studentUser.id);
+// Student page – loaded via API (see DOMContentLoaded guard)
+let student = null;
 let card = null;
 
 StudentLayout.init('my-card');
@@ -201,6 +202,15 @@ async function printMyCard(paid) {
   if (!card) { Toast.warning('No card to print.'); return; }
   CardTemplate.printCard('stu');
 }
+
+// ── API Student Guard ──
+document.addEventListener('DOMContentLoaded', async function _apiGuard() {
+  document.removeEventListener('DOMContentLoaded', _apiGuard);
+  const _u = await Auth.requireStudent();
+  if (!_u) return;
+  student = _u;
+  if (typeof initPage === 'function') initPage(student);
+});
 </script>
 </body>
 </html>

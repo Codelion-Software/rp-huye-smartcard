@@ -232,90 +232,78 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../js/rp-logo-assets.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/api.js"></script>
 <script src="../js/storage.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/app.js"></script>
 
 <script>
-Auth.requireAdmin();
-
-let allStudents = [];
-let filtered    = [];
+/* Students list â€“ server-side search/filter/pagination */
 let currentPage = 1;
-let perPage     = 10;
+let perPage = 10;
+let total = 0;
 let selectedIds = new Set();
+let _statTotals = { students: 0, activeStudents: 0, graduated: 0 };
 
-document.addEventListener('DOMContentLoaded', () => {
+(async () => { if (await Auth.requireAdmin()) init(); })();
+
+async function init() {
+  await Lookups.load();
   populateFilters();
-  loadStudents();
-  renderStats();
-
-  // Check URL params for pre-filter
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('status')) {
-    document.getElementById('filter-status').value = params.get('status');
-    applyFilters();
-  }
-});
-
-function loadStudents() {
-  allStudents = Storage.getStudents();
-  filtered    = [...allStudents];
-  renderTable();
+  const params = new URLSearchParams(location.search);
+  if (params.get('status')) document.getElementById('filter-status').value = params.get('status');
+  await loadStudents();
+  await renderStats();
 }
 
 function populateFilters() {
   const deptSel = document.getElementById('filter-dept');
-  Storage.getDepts().forEach(d => {
+  Lookups.departments.forEach(d => {
     const o = document.createElement('option');
-    o.value = d.id; o.textContent = d.code + ' � ' + d.name.split(' ').slice(0,3).join(' ');
+    o.value = d.id; o.textContent = d.code + ' â€“ ' + d.name.split(' ').slice(0,3).join(' ');
     deptSel.appendChild(o);
   });
   const yrSel = document.getElementById('filter-year');
-  Storage.getAcademics().years.forEach(y => {
+  Lookups.academics.years.forEach(y => {
     const o = document.createElement('option');
     o.value = y.id; o.textContent = y.label;
     yrSel.appendChild(o);
   });
 }
 
-function applyFilters() {
-  const q    = document.getElementById('search-students').value.toLowerCase();
-  const dept = document.getElementById('filter-dept').value;
-  const stat = document.getElementById('filter-status').value;
-  const yr   = document.getElementById('filter-year').value;
-  const card = document.getElementById('filter-card').value;
-
-  filtered = allStudents.filter(s => {
-    const matchQ = !q || s.fullName.toLowerCase().includes(q) || s.regNo.toLowerCase().includes(q) || s.email.toLowerCase().includes(q);
-    const matchD = !dept || s.deptId === dept;
-    const matchS = !stat || s.status === stat;
-    const matchY = !yr   || s.academicYear === yr;
-    const hasCard = !!Storage.getCardByStudent(s.id);
-    const matchC = !card || (card==='has-card' && hasCard) || (card==='no-card' && !hasCard);
-    return matchQ && matchD && matchS && matchY && matchC;
-  });
-  currentPage = 1;
-  renderTable();
+async function loadStudents() {
+  const tbody = document.getElementById('students-tbody');
+  tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4"><div class="spinner-border text-primary spinner-border-sm"></div> Loadingâ€¦</td></tr>`;
+  try {
+    const res = await API.students.list({
+      page: currentPage, perPage,
+      search: document.getElementById('search-students').value.trim(),
+      department: document.getElementById('filter-dept').value,
+      status: document.getElementById('filter-status').value,
+      year: document.getElementById('filter-year').value,
+      cardStatus: document.getElementById('filter-card').value === 'has-card' ? 'active' : (document.getElementById('filter-card').value === 'no-card' ? 'none' : ''),
+    });
+    total = res.meta.total;
+    renderTable(res.data);
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center text-danger py-3">${escHtml(e.message)}</td></tr>`;
+  }
 }
 
+function applyFilters() { currentPage = 1; loadStudents(); }
 function clearFilters() {
-  ['search-students','filter-dept','filter-status','filter-year','filter-card'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.value = '';
-  });
+  ['search-students','filter-dept','filter-status','filter-year','filter-card'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   applyFilters();
 }
+function goToPage(p) { currentPage = p; loadStudents(); }
 
-function renderTable() {
-  const start = (currentPage - 1) * perPage;
-  const page  = filtered.slice(start, start + perPage);
+function renderTable(students) {
   const tbody = document.getElementById('students-tbody');
   const heading = document.getElementById('table-heading');
+  heading.textContent = `${total} student${total !== 1 ? 's' : ''} found`;
 
-  heading.textContent = `${filtered.length} student${filtered.length !== 1 ? 's' : ''} found`;
-
-  if (!page.length) {
+  if (!students.length) {
     tbody.innerHTML = `
       <tr><td colspan="9">
         <div class="empty-state">
@@ -329,18 +317,19 @@ function renderTable() {
     return;
   }
 
-  tbody.innerHTML = page.map((s, i) => {
-    const initials = getInitials(s.firstName + ' ' + s.lastName);
-    const card     = Storage.getCardByStudent(s.id);
+  const start = (currentPage - 1) * perPage;
+  tbody.innerHTML = students.map((s, i) => {
+    const initials = getInitials(s.fullName);
     const checked  = selectedIds.has(s.id) ? 'checked' : '';
+    const hasCard = s.cardStatus && s.cardStatus !== 'none';
     return `
       <tr>
-        <td><input type="checkbox" class="row-check" value="${s.id}" ${checked} onchange="toggleSelect('${s.id}',this.checked)"></td>
+        <td><input type="checkbox" class="row-check" value="${s.id}" ${checked} onchange="toggleSelect(${s.id},this.checked)"></td>
         <td class="text-muted" style="font-size: 0.7rem">${start + i + 1}</td>
         <td>
           <div class="student-row-info">
             <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size: 0.62rem;font-weight:700">
-              ${s.photo ? `<img src="${s.photo}" alt="${s.firstName}" onerror="this.parentElement.textContent='${initials}'">` : initials}
+              ${s.photo ? `<img src="${escHtml(s.photo)}" alt="">` : initials}
             </div>
             <div class="d-flex align-items-baseline gap-2" style="white-space:nowrap">
               <span class="student-name">${escHtml(s.firstName)} ${escHtml(s.lastName)}</span>
@@ -348,34 +337,41 @@ function renderTable() {
             </div>
           </div>
         </td>
-        <td><span class="fw-600" style="font-size: 0.75rem">${s.regNo}</span></td>
-        <td style="font-size: 0.7rem">${Storage.getDeptName(s.deptId).split(' ').slice(0,3).join(' ')}</td>
-        <td style="font-size: 0.7rem">${Storage.getLevelName(s.level)}</td>
+        <td><span class="fw-600" style="font-size: 0.75rem">${escHtml(s.regNo)}</span></td>
+        <td style="font-size: 0.7rem">${escHtml(s.deptName.split(' ').slice(0,3).join(' '))}</td>
+        <td style="font-size: 0.7rem">${escHtml(s.levelShort || s.levelName)}</td>
         <td>${statusBadge(s.status)}</td>
-        <td>${card ? statusBadge(card.status) : '<span class="badge-status badge-inactive">None</span>'}</td>
+        <td>${hasCard ? statusBadge(s.cardStatus) : '<span class="badge-status badge-inactive">None</span>'}</td>
         <td class="no-export">
           <div class="td-actions">
             <a href="student-details.html?id=${s.id}" class="btn-action btn-action-view" title="View full profile"><i class="bi bi-eye"></i></a>
             <a href="add-student.html?edit=${s.id}" class="btn-action btn-action-edit" title="Edit student"><i class="bi bi-pencil"></i></a>
             <a href="card-management.html?student=${s.id}" class="btn-action btn-action-card" title="Manage card"><i class="bi bi-credit-card"></i></a>
-            <button class="btn-action btn-action-delete" onclick="confirmDelete('${s.id}')" title="Delete"><i class="bi bi-trash3"></i></button>
+            <button class="btn-action btn-action-delete" onclick="confirmDelete(${s.id})" title="Delete"><i class="bi bi-trash3"></i></button>
           </div>
         </td>
       </tr>`;
   }).join('');
 
-  buildPagination('students-pagination', filtered.length, perPage, currentPage, (p) => { currentPage=p; renderTable(); });
+  buildPagination('students-pagination', total, perPage, currentPage, 'goToPage');
 }
 
-function renderStats() {
-  const students = Storage.getStudents();
+async function renderStats() {
+  try {
+    const res = await API.students.list({ page: 1, perPage: 100, sort: 'reg_no' });
+    const all = res.data;
+    _statTotals.students = res.meta.total;
+    _statTotals.activeStudents = all.filter(s => s.status === 'Active').length;
+    _statTotals.graduated = all.filter(s => s.status === 'Graduated').length;
+    _statTotals.other = Math.max(0, res.meta.total - _statTotals.activeStudents - _statTotals.graduated);
+  } catch (e) {}
   const stats = [
-    { label:'Total', value:students.length, icon:'bi-people-fill', cls:'stat-blue' },
-    { label:'Active', value:students.filter(s=>s.status==='Active').length, icon:'bi-person-check-fill', cls:'stat-teal' },
-    { label:'Graduated', value:students.filter(s=>s.status==='Graduated').length, icon:'bi-mortarboard-fill', cls:'stat-green' },
-    { label:'Inactive/Other', value:students.filter(s=>!['Active','Graduated'].includes(s.status)).length, icon:'bi-person-x-fill', cls:'stat-orange' },
+    { label:'Total', value:_statTotals.students || total, icon:'bi-people-fill', cls:'stat-blue' },
+    { label:'Active', value:_statTotals.activeStudents, icon:'bi-person-check-fill', cls:'stat-teal' },
+    { label:'Graduated', value:_statTotals.graduated, icon:'bi-mortarboard-fill', cls:'stat-green' },
+    { label:'Inactive/Other', value:_statTotals.other || 0, icon:'bi-person-x-fill', cls:'stat-orange' },
   ];
-  document.getElementById('student-stats-row').innerHTML = stats.map(s=>`
+  document.getElementById('student-stats-row').innerHTML = stats.map(s => `
     <div class="col-6 col-md-3">
       <div class="stat-card ${s.cls}">
         <div class="stat-icon"><i class="bi ${s.icon}"></i></div>
@@ -386,147 +382,67 @@ function renderStats() {
 }
 
 function toggleSelect(id, checked) {
-  if (checked) selectedIds.add(id);
-  else selectedIds.delete(id);
+  if (checked) selectedIds.add(id); else selectedIds.delete(id);
   updateBulkBar();
 }
 
 function toggleSelectAll(checkbox) {
-  const checks = document.querySelectorAll('.row-check');
-  checks.forEach(c => {
-    c.checked = checkbox.checked;
-    toggleSelect(c.value, checkbox.checked);
-  });
+  document.querySelectorAll('.row-check').forEach(c => { c.checked = checkbox.checked; toggleSelect(Number(c.value), checkbox.checked); });
 }
 
 function updateBulkBar() {
-  const bar   = document.getElementById('bulk-bar');
+  const bar = document.getElementById('bulk-bar');
   const count = document.getElementById('bulk-count');
-  if (selectedIds.size > 0) {
-    bar.style.display = 'flex';
-    count.textContent = selectedIds.size;
-  } else {
-    bar.style.display = 'none';
-  }
+  if (selectedIds.size > 0) { bar.style.display = 'flex'; count.textContent = selectedIds.size; }
+  else bar.style.display = 'none';
 }
 
 function clearSelection() {
   selectedIds.clear();
   document.querySelectorAll('.row-check').forEach(c => c.checked = false);
-  const sa = document.getElementById('select-all'); if(sa) sa.checked = false;
+  const sa = document.getElementById('select-all'); if (sa) sa.checked = false;
   updateBulkBar();
 }
 
 function bulkGenerateCards() {
-  const ids = Array.from(selectedIds).join(',');
-  window.location.href = `bulk-generation.html?students=${ids}`;
-}
-
-function viewStudent(id) {
-  const s = Storage.getStudent(id);
-  if (!s) return;
-  const card = Storage.getCardByStudent(id);
-
-  document.getElementById('modal-student-body').innerHTML = `
-    <div class="d-flex gap-3 align-items-start mb-4 flex-wrap">
-      <div class="avatar avatar-2xl" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size: 1.7rem;font-weight:800;flex-shrink:0">
-        ${s.photo ? `<img src="${s.photo}" alt="${s.firstName}" onerror="this.parentElement.textContent='${getInitials(s.fullName)}'">` : getInitials(s.fullName)}
-      </div>
-      <div>
-        <h5 class="mb-1 fw-700">${escHtml(s.fullName)}</h5>
-        <div class="mb-2">${statusBadge(s.status)}</div>
-        <div class="d-flex gap-3 flex-wrap" style="font-size: 0.725rem;color:var(--text-muted)">
-          <span><i class="bi bi-hash me-1"></i>${s.regNo}</span>
-          <span><i class="bi bi-envelope me-1"></i>${escHtml(s.email)}</span>
-          <span><i class="bi bi-phone me-1"></i>${escHtml(s.phone)}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="row g-3">
-      <div class="col-md-6">
-        <div class="section-header-teal"><i class="bi bi-person-fill me-2"></i>Personal Information</div>
-        ${detailRow('Full Name', s.fullName)}
-        ${detailRow('Gender', s.gender)}
-        ${detailRow('Date of Birth', formatDate(s.dob))}
-        ${detailRow('Nationality', s.nationality)}
-        ${detailRow('Email', s.email)}
-        ${detailRow('Phone', s.phone)}
-        ${detailRow('Address', s.address || '�')}
-      </div>
-      <div class="col-md-6">
-        <div class="section-header-blue"><i class="bi bi-mortarboard-fill me-2"></i>Academic Information</div>
-        ${detailRow('Reg. Number', s.regNo)}
-        ${detailRow('College', 'RP Huye College')}
-        ${detailRow('Department', Storage.getDeptName(s.deptId))}
-        ${detailRow('Programme', Storage.getProgName(s.progId))}
-        ${detailRow('Level', Storage.getLevelName(s.level))}
-        ${detailRow('Academic Year', Storage.getYearLabel(s.academicYear))}
-        ${detailRow('Intake', s.intake)}
-        ${detailRow('Admission Date', formatDate(s.admissionDate))}
-        ${detailRow('Graduation Date', formatDate(s.graduationDate))}
-        ${detailRow('Sponsorship', s.sponsorship)}
-      </div>
-      <div class="col-12">
-        <div class="section-header-green"><i class="bi bi-credit-card-fill me-2"></i>Card Information</div>
-        ${card ? `
-          ${detailRow('Card Number', card.cardNo)}
-          ${detailRow('Issue Date', formatDate(card.issueDate))}
-          ${detailRow('Expiry Date', formatDate(card.expiryDate))}
-          ${detailRow('Card Status', card.status)}
-          ${detailRow('Verify Ref', card.verifyRef)}
-        ` : `<p class="text-muted small">No card generated yet.</p>`}
-      </div>
-    </div>`;
-
-  document.getElementById('modal-edit-btn').onclick = () => { window.location.href = `add-student.html?edit=${id}`; };
-  document.getElementById('modal-card-btn').onclick = () => { window.location.href = `card-management.html?student=${id}`; };
-
-  new bootstrap.Modal(document.getElementById('studentModal')).show();
-}
-
-function detailRow(label, value) {
-  return `<div class="detail-row"><div class="detail-label">${escHtml(label)}</div><div class="detail-value">${escHtml(String(value||'�'))}</div></div>`;
+  window.location.href = `bulk-generation.html?students=${Array.from(selectedIds).join(',')}`;
 }
 
 let deleteTargetId = null;
 function confirmDelete(id) {
-  const s = Storage.getStudent(id);
-  if (!s) return;
   deleteTargetId = id;
-  document.getElementById('delete-student-name').textContent = s.fullName;
+  const s = document.querySelector(`.row-check[value="${id}"]`)?.closest('tr');
+  document.getElementById('delete-student-name').textContent =
+    (s ? s.querySelector('.student-name').textContent + ' ' : '') + '(student #' + id + ')';
   new bootstrap.Modal(document.getElementById('deleteModal')).show();
 }
 
-document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
   if (!deleteTargetId) return;
-  Storage.deleteStudent(deleteTargetId);
-  Storage.addLog({ id:'LOG'+Date.now(), adminId: Auth.getCurrentUser()?.id, adminName:Auth.getCurrentUser()?.name, action:'Student Deleted', target:deleteTargetId, category:'student', createdAt:new Date().toISOString() });
-  bootstrap.Modal.getInstance(document.getElementById('deleteModal'))?.hide();
-  Toast.success('Student deleted successfully.');
-  loadStudents();
-  renderStats();
-  deleteTargetId = null;
+  const btn = document.getElementById('confirm-delete-btn');
+  btn.disabled = true;
+  try {
+    await API.students.remove(deleteTargetId);
+    bootstrap.Modal.getInstance(document.getElementById('deleteModal'))?.hide();
+    Toast.success('Student deleted successfully.');
+    await loadStudents();
+    await renderStats();
+  } catch (e) {
+    if (e.status === 409) {
+      bootstrap.Modal.getInstance(document.getElementById('deleteModal'))?.hide();
+      Toast.warning('Cannot delete', e.message);
+    } else {
+      Toast.error('Delete failed', e.message);
+    }
+  } finally {
+    btn.disabled = false;
+    deleteTargetId = null;
+  }
 });
 
 function exportStudentsCSV() {
-  const cols = ['Reg No','Full Name','Gender','Email','Phone','Department','Programme','Level','Status'];
-  const rows = [cols.join(',')];
-  filtered.forEach(s => {
-    rows.push([
-      s.regNo, `"${s.fullName}"`, s.gender, s.email, s.phone,
-      `"${Storage.getDeptName(s.deptId)}"`,
-      `"${Storage.getProgName(s.progId)}"`,
-      Storage.getLevelName(s.level),
-      s.status
-    ].join(','));
-  });
-  const blob = new Blob([rows.join('\n')], { type:'text/csv' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'rp-huye-students.csv';
-  a.click();
-  Toast.success('CSV Downloaded', 'rp-huye-students.csv');
+  window.location.href = API.reports.exportUrl('students');
+  Toast.success('Export started', 'rp-huye students CSV');
 }
 </script>
 </body>

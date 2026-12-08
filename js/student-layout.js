@@ -251,65 +251,69 @@ const StudentLayout = {
 
   /* ─────────────────────────────────────────
      Populate topbar + sidebar with student data
+     Accepts the student object directly (from the async guard)
   ───────────────────────────────────────── */
-  _populateUser() {
-    document.addEventListener('DOMContentLoaded', () => {
-      if (typeof Auth === 'undefined' || typeof Storage === 'undefined') return;
+  populateUser(student) {
+    if (!student) return;
 
-      const user    = Auth.getCurrentUser();
-      const student = user ? Storage.getStudent(user.id) : null;
-      if (!student) return;
+    /* Topbar */
+    const navAvatar = document.getElementById('student-nav-avatar');
+    if (navAvatar) navAvatar.textContent = getInitials(student.fullName || student.name || '?');
 
-      /* Topbar */
-      const navAvatar = document.getElementById('student-nav-avatar');
-      if (navAvatar) navAvatar.textContent = getInitials(student.fullName);
+    const navName = document.getElementById('student-nav-name');
+    if (navName) navName.textContent = student.firstName || (student.fullName || '').split(' ')[0] || 'Student';
 
-      const navName = document.getElementById('student-nav-name');
-      if (navName) navName.textContent = student.firstName;
+    /* Academic year badge */
+    const yearBadge = document.getElementById('student-year-badge');
+    if (yearBadge && student.yearLabel) yearBadge.textContent = student.yearLabel;
 
-      const yearBadge = document.getElementById('student-year-badge');
-      const yearLabel = typeof Storage !== 'undefined' ? Storage.getYearLabel(student.academicYear) : '';
-      if (yearBadge && yearLabel) yearBadge.textContent = yearLabel;
+    /* Topbar year label (info bar) */
+    const topYearLabel = document.getElementById('topbar-year-label');
+    if (topYearLabel && student.yearLabel) topYearLabel.textContent = student.yearLabel;
 
-      /* Sidebar */
-      const sbAvatar = document.getElementById('sidebar-avatar');
-      if (sbAvatar) {
-        if (student.photo) {
-          sbAvatar.innerHTML = `<img src="${student.photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.parentElement.textContent='${getInitials(student.fullName)}'">`;
-        } else {
-          sbAvatar.textContent = getInitials(student.fullName);
-        }
+    /* Sidebar */
+    const sbAvatar = document.getElementById('sidebar-avatar');
+    if (sbAvatar) {
+      if (student.photo) {
+        sbAvatar.innerHTML = `<img src="${student.photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.parentElement.textContent='${getInitials(student.fullName || '?')}'">`;
+      } else {
+        sbAvatar.textContent = getInitials(student.fullName || '?');
       }
+    }
 
-      const sbName  = document.getElementById('sidebar-name');
-      if (sbName) sbName.textContent = student.fullName;
+    const sbName = document.getElementById('sidebar-name');
+    if (sbName) sbName.textContent = student.fullName || student.name || 'Student';
 
-      const sbRegno = document.getElementById('sidebar-regno');
-      if (sbRegno) sbRegno.textContent = student.regNo;
+    const sbRegno = document.getElementById('sidebar-regno');
+    if (sbRegno) sbRegno.textContent = student.regNo || '';
 
-      /* Notification badge */
-      const notifBadge = document.getElementById('sb-notif-badge');
-      if (notifBadge && typeof Notifications !== 'undefined') {
-        const unread = Notifications.getForUser(student.id, student.deptId)
-                        .filter(n => !n.readBy.includes(student.id)).length;
-        if (unread > 0) {
-          notifBadge.textContent = unread > 99 ? '99+' : unread;
-          notifBadge.style.display = '';
-        }
-      }
-
-      /* Card Info Request badge */
-      const cirBadge = document.getElementById('sb-cir-badge');
-      if (cirBadge && typeof Storage !== 'undefined' && Storage.getPendingCardInfoRequest) {
-        const hasCIR = !!Storage.getPendingCardInfoRequest(student.id);
-        if (hasCIR) {
-          cirBadge.textContent = '!';
-          cirBadge.style.display = '';
-          cirBadge.style.background = 'var(--rp-purple)';
-        }
-      }
-    });
+    /* Load notification + CIR badges from API */
+    StudentLayout._loadBadges(student);
   },
+
+  async _loadBadges(student) {
+    try {
+      const r = await API.me.counts();
+      const counts = r.data || {};
+      const notifBadge = document.getElementById('sb-notif-badge');
+      if (notifBadge) {
+        const n = counts.unreadNotifications || 0;
+        notifBadge.textContent = n > 99 ? '99+' : n;
+        notifBadge.style.display = n > 0 ? '' : 'none';
+      }
+      const cirBadge = document.getElementById('sb-cir-badge');
+      if (cirBadge && counts.pendingCardInfoRequest) {
+        cirBadge.textContent = '!';
+        cirBadge.style.display = '';
+        cirBadge.style.background = 'var(--rp-purple)';
+      } else if (cirBadge) {
+        cirBadge.style.display = 'none';
+      }
+    } catch { /* non-critical */ }
+  },
+
+  /* Legacy stub — kept for backward compat but does nothing useful */
+  _populateUser() { /* superseded by populateUser(student) */ },
 };
 
 window.StudentLayout = StudentLayout;

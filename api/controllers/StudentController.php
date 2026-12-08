@@ -256,7 +256,13 @@ final class StudentController
         ], Db::all("SELECT * FROM student_status_history WHERE student_id = ? ORDER BY changed_at DESC", [$id]));
         $cards = array_map(static fn($c) => CardSerializer::row($c), Db::all("SELECT * FROM student_cards WHERE student_id = ? ORDER BY id DESC", [$id]));
         $requests = array_map(static fn($r) => RequestSerializer::row($r), Db::all("SELECT * FROM card_requests WHERE student_id = ? ORDER BY submitted_at DESC", [$id]));
-        $logs = array_map([LogSerializer::class, 'row'], Db::all("SELECT * FROM activity_logs WHERE (target_type='student' AND target_id=?) OR (target_type='card' AND target_id IN (SELECT CAST(id AS CHAR) FROM student_cards WHERE student_id=?)) ORDER BY created_at DESC LIMIT 50", [$id, $id]));
+        $logs = array_map([LogSerializer::class, 'row'], Db::all(
+            "SELECT * FROM activity_logs
+             WHERE (target_type = 'student' AND target_id = ?)
+                OR (target_type = 'card' AND target_id IN (SELECT CAST(id AS CHAR) FROM student_cards WHERE student_id = ?))
+             ORDER BY created_at DESC LIMIT 50",
+            [(string)$id, $id]
+        ));
         Response::ok(['status' => $status, 'cards' => $cards, 'requests' => $requests, 'logs' => $logs]);
     }
 

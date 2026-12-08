@@ -3,18 +3,19 @@ declare(strict_types=1);
 
 final class Router
 {
-    /** @var array<string, array<string, callable>> method → [pattern → handler] */
+    /** @var array<string, array<string, mixed>> method → [pattern → handler] */
     private array $routes = [];
 
-    public function add(string $method, string $pattern, callable $handler): void
+    /** Accept any callable or [Class, method] pair. */
+    public function add(string $method, string $pattern, mixed $handler): void
     {
         $this->routes[strtoupper($method)][$pattern] = $handler;
     }
-    public function get(string $p, callable $h): void    { $this->add('GET', $p, $h); }
-    public function post(string $p, callable $h): void   { $this->add('POST', $p, $h); }
-    public function put(string $p, callable $h): void     { $this->add('PUT', $p, $h); }
-    public function patch(string $p, callable $h): void   { $this->add('PATCH', $p, $h); }
-    public function delete(string $p, callable $h): void  { $this->add('DELETE', $p, $h); }
+    public function get(string $p, mixed $h): void    { $this->add('GET', $p, $h); }
+    public function post(string $p, mixed $h): void   { $this->add('POST', $p, $h); }
+    public function put(string $p, mixed $h): void    { $this->add('PUT', $p, $h); }
+    public function patch(string $p, mixed $h): void  { $this->add('PATCH', $p, $h); }
+    public function delete(string $p, mixed $h): void { $this->add('DELETE', $p, $h); }
 
     public function dispatch(Request $req): void
     {
@@ -35,7 +36,10 @@ final class Router
                 $params = self::match($pattern, $path);
                 if ($params !== null) {
                     if ($m === $method) {
-                        ($handler)($req, ...array_values($params));
+                        $callable = is_array($handler) && is_string($handler[0])
+                            ? [$handler[0], $handler[1]]  // static call [ClassName, method]
+                            : $handler;
+                        ($callable)($req, ...array_values($params));
                         return;
                     }
                     $allowed[$m] = true;

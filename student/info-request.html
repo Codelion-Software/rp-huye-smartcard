@@ -1,15 +1,15 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Info Request – RP Huye Student Portal</title>
+  <title>My Info Request â€“ RP Huye Student Portal</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/student.css"><link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body class="student-portal">
 
-<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loading…</div></div>
+<div id="page-loader"><div class="loader-spinner"></div><div class="loader-text">Loadingâ€¦</div></div>
 <div class="sidebar-backdrop" id="sp-backdrop"></div>
 <div id="sp-topbar"></div>
 
@@ -39,13 +39,14 @@
 <div id="sp-footer"></div>
 <div class="toast-container"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/api.js"></script>
 <script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script>
 <script src="../js/mailer.js"></script><script src="../js/notifications.js"></script>
 <script src="../js/rp-logo-assets.js"></script><script src="../js/student-layout.js"></script>
 <script>
-Auth.requireStudent();
-const studentUser = Auth.getCurrentUser();
-const student     = Storage.getStudent(studentUser.id);
+// Student page – loaded via API (see DOMContentLoaded guard)
+let student = null;
 let newPhoto = null;
 
 StudentLayout.init('info-request');
@@ -83,7 +84,7 @@ function renderActiveRequest() {
     const inputType  = FIELD_TYPES[f] || 'text';
     return `
       <div class="col-md-6">
-        <label class="form-label">${FIELD_LABELS[f] || f} <span class="text-muted" style="font-weight:400">(current: ${escHtml(String(currentVal||'—'))})</span></label>
+        <label class="form-label">${FIELD_LABELS[f] || f} <span class="text-muted" style="font-weight:400">(current: ${escHtml(String(currentVal||'â€”'))})</span></label>
         <input type="${inputType}" class="form-control" id="cir-field-${f}" placeholder="Leave blank to keep current" value="${escHtml(currentVal)}">
       </div>`;
   }).join('');
@@ -96,8 +97,8 @@ function renderActiveRequest() {
         <div class="d-flex align-items-center gap-3">
           <div style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1.3rem"><i class="bi bi-person-lines-fill"></i></div>
           <div>
-            <div class="fw-700" style="font-size:var(--font-size-sm)">Action Required – Ref: ${escHtml(pending.refNo)}</div>
-            <div style="font-size:var(--font-size-xxs);opacity:0.85">Requested by Administration · ${formatTimeAgo(pending.sentAt)}</div>
+            <div class="fw-700" style="font-size:var(--font-size-sm)">Action Required â€“ Ref: ${escHtml(pending.refNo)}</div>
+            <div style="font-size:var(--font-size-xxs);opacity:0.85">Requested by Administration Â· ${formatTimeAgo(pending.sentAt)}</div>
           </div>
           <div class="ms-auto"><span class="badge bg-warning text-dark" style="font-size:var(--font-size-xxs)">Pending Your Response</span></div>
         </div>
@@ -129,7 +130,7 @@ function renderActiveRequest() {
           </div>` : `<div class="col-12"><div class="row g-2">${fieldHtml}</div></div>`}
           <div class="col-12">
             <label class="form-label">Additional Note (optional)</label>
-            <textarea class="form-control" id="cir-note" rows="2" placeholder="Anything you want to tell the admin about your submission…"></textarea>
+            <textarea class="form-control" id="cir-note" rows="2" placeholder="Anything you want to tell the admin about your submissionâ€¦"></textarea>
           </div>
         </div>
         <div class="d-flex gap-2 justify-content-end mt-3">
@@ -151,7 +152,7 @@ function renderActiveRequest() {
         prev.style.border = '2px solid var(--status-pending)';
         prev.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover">`;
         document.getElementById('cir-photo-clear').style.display = '';
-        document.getElementById('cir-photo-note').textContent = 'New photo selected – applied after admin approval';
+        document.getElementById('cir-photo-note').textContent = 'New photo selected â€“ applied after admin approval';
       });
     });
   }
@@ -234,7 +235,7 @@ async function submitCIRResponse(cirId) {
   /* Mailer confirmation to student */
   Mailer.email({
     student,
-    subject: `Submission Received – ${r.refNo}`,
+    subject: `Submission Received â€“ ${r.refNo}`,
     greeting: `Hello ${student.firstName},`,
     lines: [
       'Thank you! Your information has been submitted and is pending review by the administration.',
@@ -256,7 +257,7 @@ function renderHistory() {
     return;
   }
   const statusColors = { pending:'badge-pending', submitted:'badge-review', approved:'badge-approved', rejected:'badge-rejected', 'card-generated':'badge-completed' };
-  const statusLabels = { pending:'Pending Your Response', submitted:'Submitted – Under Review', approved:'Approved', rejected:'Rejected', 'card-generated':'Card Generated' };
+  const statusLabels = { pending:'Pending Your Response', submitted:'Submitted â€“ Under Review', approved:'Approved', rejected:'Rejected', 'card-generated':'Card Generated' };
   el.innerHTML = `
     <div class="table-responsive">
       <table class="rp-table">
@@ -265,15 +266,24 @@ function renderHistory() {
           ${all.map(r => `<tr>
             <td class="fw-600">${escHtml(r.refNo)}</td>
             <td>${r.type==='replacement'?'Replacement':'New Card'}</td>
-            <td style="font-size:var(--font-size-xxs);max-width:160px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml((r.message||'').slice(0,55))}…</div></td>
+            <td style="font-size:var(--font-size-xxs);max-width:160px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml((r.message||'').slice(0,55))}â€¦</div></td>
             <td style="font-size:var(--font-size-xxs)">${formatDate(r.sentAt)}</td>
-            <td style="font-size:var(--font-size-xxs)">${r.respondedAt ? formatDate(r.respondedAt) : '—'}</td>
+            <td style="font-size:var(--font-size-xxs)">${r.respondedAt ? formatDate(r.respondedAt) : 'â€”'}</td>
             <td><span class="badge-status ${statusColors[r.status]||'badge-inactive'}">${statusLabels[r.status]||r.status}</span></td>
           </tr>`).join('')}
         </tbody>
       </table>
     </div>`;
 }
+
+// ── API Student Guard ──
+document.addEventListener('DOMContentLoaded', async function _apiGuard() {
+  document.removeEventListener('DOMContentLoaded', _apiGuard);
+  const _u = await Auth.requireStudent();
+  if (!_u) return;
+  student = _u;
+  if (typeof initPage === 'function') initPage(student);
+});
 </script>
 </body>
 </html>

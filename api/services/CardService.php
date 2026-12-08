@@ -37,7 +37,7 @@ final class CardService
 
         $validity = (int)(Db::val("SELECT setting_val FROM system_settings WHERE setting_key = 'card_validity_months'") ?? 12 ?: 12);
 
-        return Db::tx(function () use ($actor, $studentId, $waive, $waiveReason, $batchId, $scope, $validity) {
+        $txResult = Db::tx(function () use ($actor, $studentId, $waive, $waiveReason, $batchId, $scope, $validity) {
             /* lock the student row */
             $s = Db::one("SELECT * FROM students WHERE id = ? FOR UPDATE", [$studentId]);
             if (!$s) throw new HttpError('Student not found.', 404);
@@ -70,9 +70,8 @@ final class CardService
             $issue = date('Y-m-d');
             $expiry = (new DateTimeImmutable($issue))->add(new DateInterval('P' . $validity . 'M'))->format('Y-m-d');
 
-            /* mark old card replaced (old points to new) */
+            /* Mark old card replaced */
             if ($isReplacement) {
-                $newIdPlaceholder = null; /* filled after insert */
                 Db::q("UPDATE student_cards SET status = 'replaced', updated_at = NOW() WHERE id = ?", [(int)$existing['id']]);
             }
 
@@ -101,34 +100,37 @@ final class CardService
             /* linked CIRs → card-generated */
             Db::q("UPDATE card_info_requests SET status = 'card-generated' WHERE student_id = ? AND status = 'approved'", [$studentId]);
 
-            /* notification + outbox */
-            $student = StudentSerializer::one($studentId) ?? [];
+            return ['cardId' => $cardId, 'cardNo' => $cardNo, 'studentId' => $studentId, 'isReplacement' => $isReplacement, 'waive' => $waive, 'waiveReason' => $waiveReason, 'payment' => $payment];
+        });
+
+        /* Notifications & logging outside the transaction to avoid nesting */
+        ['cardId' => $cardId, 'cardNo' => $cardNo, 'studentId' => $studentId, 'isReplacement' => $isReplacement, 'waive' => $waive, 'waiveReason' => $waiveReason, 'payment' => $payment] = $txResult;
+        $student = StudentSerializer::one($studentId) ?? [];
+        try {
             NotificationService::send(
                 $actor,
                 'Card Ready for Collection',
                 'Your student ID card (' . $cardNo . ') has been generated. You can download it from the portal or collect it at the Student Affairs office.',
-                'card-ready',
-                'student',
-                $studentId
+                'card-ready', 'student', $studentId
             );
-            OutboxService::notifyStudent(
-                $student,
-                'Your student ID card is ready – ' . $cardNo,
-                ['Your student ID card has been generated.', 'Card number: ' . $cardNo, 'You can now download it from the portal or collect the printed copy at the Student Affairs office.'],
-                'RP-HUYE: Your ID card ' . $cardNo . ' is ready. Collect at Student Affairs office.',
-                (string)$cardId
-            );
-            ActivityLogger::log(
-                $isReplacement ? 'Replacement Card Generated' : 'Student Card Generated',
-                'card',
-                (string)$cardId,
-                ($student['fullName'] ?? '') . ' – Card ' . $cardNo,
-                $waive ? ('Payment waived: ' . $waiveReason) : ('Payment ' . ($payment['ref_no'] ?? 'n/a'))
-            );
+        } catch (Throwable) {}
+        OutboxService::notifyStudent(
+            $student,
+            'Your student ID card is ready – ' . $cardNo,
+            ['Your student ID card has been generated.', 'Card number: ' . $cardNo, 'You can now download it from the portal or collect the printed copy at the Student Affairs office.'],
+            'RP-HUYE: Your ID card ' . $cardNo . ' is ready. Collect at Student Affairs office.',
+            (string)$cardId
+        );
+        ActivityLogger::log(
+            $isReplacement ? 'Replacement Card Generated' : 'Student Card Generated',
+            'card',
+            (string)$cardId,
+            ($student['fullName'] ?? '') . ' – Card ' . $cardNo,
+            $waive ? ('Payment waived: ' . $waiveReason) : ('Payment ' . ($payment['ref_no'] ?? 'n/a'))
+        );
 
-            $row = Db::one("SELECT * FROM student_cards WHERE id = ?", [$cardId]) ?? [];
-            return CardSerializer::row($row);
-        });
+        $row = Db::one("SELECT * FROM student_cards WHERE id = ?", [$cardId]) ?? [];
+        return CardSerializer::row($row);
     }
 
     /** Status lifecycle: active⇄deactivated, active→lost|damaged|expired. replaced is terminal. */

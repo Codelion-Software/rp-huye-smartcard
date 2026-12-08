@@ -29,10 +29,16 @@ final class NumberGenerator
     {
         /* RP-H-YYYY-00001, sequence per issue year */
         $year = (int)date('Y');
+        $prefix = "RP-H-{$year}-";
         for ($i = 0; $i < 3; $i++) {
-            $like = "RP-H-{$year}-%";
-            $max = Db::val("SELECT card_no FROM student_cards WHERE card_no LIKE ? ORDER BY card_no DESC LIMIT 1", [$like]);
-            $next = $max ? (int)substr((string)$max, 9) + 1 : 1;
+            $like = $prefix . '%';
+            /* highest sequence this year (numeric compare, prefix is fixed length) */
+            $max = Db::val(
+                "SELECT card_no FROM student_cards WHERE card_no LIKE ? ORDER BY CAST(SUBSTRING(card_no, ?) AS UNSIGNED) DESC LIMIT 1",
+                [$like, strlen($prefix) + 1]
+            );
+            $next = $max !== null ? (int)substr((string)$max, strlen($prefix)) + 1 : 1;
+            $next = max(1, $next);
             $ref = sprintf('RP-H-%d-%05d', $year, $next);
             if (!Db::val("SELECT COUNT(*) FROM student_cards WHERE card_no = ?", [$ref])) return $ref;
         }

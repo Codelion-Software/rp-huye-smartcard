@@ -185,8 +185,8 @@ const Sidebar = {
   },
 };
 
-/* ── TOP BAR USER MENU ── */
-function initTopbarUserMenu() {
+/* ── TOP BAR USER MENU (API-driven badges) ── */
+async function initTopbarUserMenu() {
   const user = Auth.getCurrentUser();
   if (!user) return;
 
@@ -196,55 +196,50 @@ function initTopbarUserMenu() {
   const sbNameEl  = document.querySelector('.sidebar-user .user-name');
   const sbRoleEl  = document.querySelector('.sidebar-user .user-role');
 
-  if (nameEl)   nameEl.textContent   = user.name;
-  if (roleEl)   roleEl.textContent   = user.roleLabel || user.role;
-  if (sbNameEl) sbNameEl.textContent = user.name;
-  if (sbRoleEl) sbRoleEl.textContent = user.roleLabel || user.role;
+  const displayName = user.name || user.email || 'Admin';
+  const roleLbl     = user.roleLabel || user.role || '';
+
+  if (nameEl)   nameEl.textContent   = displayName;
+  if (roleEl)   roleEl.textContent   = roleLbl;
+  if (sbNameEl) sbNameEl.textContent = displayName;
+  if (sbRoleEl) sbRoleEl.textContent = roleLbl;
 
   if (avatarEl) {
-    avatarEl.textContent = getInitials(user.name);
-    if (user.avatar) {
-      avatarEl.innerHTML = `<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
-    }
+    avatarEl.textContent = getInitials(displayName);
   }
-
-  // Sidebar avatar
   const sbAvatarEl = document.getElementById('sidebar-avatar');
   if (sbAvatarEl) {
-    sbAvatarEl.textContent = getInitials(user.name);
-    if (user.avatar) {
-      sbAvatarEl.innerHTML = `<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
-    }
+    sbAvatarEl.textContent = getInitials(displayName);
   }
 
-  // Nav badge counts
-  const cards     = Storage.getCards();
-  const requests  = Storage.getRequests();
-  const notifs    = Storage.getNotifications();
+  /* Load sidebar badges from API */
+  if (user.isAdmin) {
+    try {
+      const r = await API.reports.badges();
+      const b = r.data || {};
+      updateBadge('badge-pending-reqs',    b.pendingRequests   || 0);
+      updateBadge('badge-expired-cards',   b.expiredCards      || 0);
+      updateBadge('badge-pending-updates', b.pendingUpdates    || 0);
+      updateBadge('badge-info-reqs',       b.submittedCirs     || 0);
+      /* Topbar notification badge */
+      updateBadge('topbar-notif-badge', 0);
+    } catch { /* badges non-critical */ }
+  }
 
-  const pendingReqs = requests.filter(r=>r.status==='pending').length;
-  const expiredCards= cards.filter(c=>c.status==='expired').length;
-  const unreadNotifs= notifs.filter(n=>!n.readBy.includes(user.id)).length;
-  const pendingUpdts= (Storage.getStudentUpdates ? Storage.getStudentUpdates() : []).filter(u=>u.status==='pending').length;
-
-  updateBadge('badge-pending-reqs',    pendingReqs);
-  updateBadge('badge-expired-cards',   expiredCards);
-  updateBadge('badge-notif-count',     unreadNotifs);
-  updateBadge('topbar-notif-badge',    unreadNotifs);
-  updateBadge('badge-pending-updates', pendingUpdts);
-  updateBadge('badge-info-reqs',       (Storage.getCardInfoRequests ? Storage.getCardInfoRequests().filter(r=>r.status==='submitted').length : 0));
-
-  // Year selector
+  /* Year selector */
   const yrSelect = document.getElementById('topbar-year');
-  if (yrSelect) {
-    const academics = Storage.getAcademics();
-    academics.years.forEach(y => {
-      const o = document.createElement('option');
-      o.value = y.id;
-      o.textContent = y.label;
-      if (y.current) o.selected = true;
-      yrSelect.appendChild(o);
-    });
+  if (yrSelect && !yrSelect.options.length) {
+    try {
+      const r = await API.academics();
+      const years = r.data?.years || [];
+      years.forEach(y => {
+        const o = document.createElement('option');
+        o.value = y.id;
+        o.textContent = y.label;
+        if (y.current) o.selected = true;
+        yrSelect.appendChild(o);
+      });
+    } catch { /* non-critical */ }
   }
 }
 
@@ -255,47 +250,38 @@ function updateBadge(id, count) {
   el.style.display = count > 0 ? '' : 'none';
 }
 
-/* ── POPULATE NOTIFICATION DROPDOWN ── */
-function populateNotifDropdown() {
+/* ── POPULATE NOTIFICATION DROPDOWN (API) ── */
+async function populateNotifDropdown() {
   const container = document.getElementById('notif-dropdown-items');
   if (!container) return;
-  const user = Auth.getCurrentUser();
-  const notifs = Storage.getNotifications()
-    .filter(n => n.targetType === 'all' || n.targetId === (user?.id || '') || n.targetType === 'dept')
-    .slice(0, 10);
-
-  if (!notifs.length) {
-    container.innerHTML = `<div class="p-3 text-center text-muted small">No notifications</div>`;
-    return;
-  }
-
-  const catIcons = {
-    'card-ready':    { icon:'bi-credit-card-fill',   bg:'#E3F2FD', col:'#1565C0' },
-    'request-update':{ icon:'bi-arrow-repeat',       bg:'#E0F2F1', col:'#00897B' },
-    'registration':  { icon:'bi-person-check-fill',  bg:'#FFF8E1', col:'#F9A825' },
-    'announcement':  { icon:'bi-megaphone-fill',     bg:'#F3E5F5', col:'#7B1FA2' },
-  };
-
-  container.innerHTML = notifs.map(n => {
-    const cat = catIcons[n.category] || catIcons['announcement'];
-    const unread = !n.readBy.includes(user?.id || '');
-    return `
-      <div class="notif-item ${unread?'unread':''}" onclick="markNotifRead('${n.id}',this)">
+  try {
+    const r = await API.notifications.list('perPage=10');
+    const notifs = r.data || [];
+    const catIcons = {
+      'card-ready':    { icon:'bi-credit-card-fill',   bg:'#E3F2FD', col:'#1565C0' },
+      'request-update':{ icon:'bi-arrow-repeat',       bg:'#E0F2F1', col:'#00897B' },
+      'registration':  { icon:'bi-person-check-fill',  bg:'#FFF8E1', col:'#F9A825' },
+      'announcement':  { icon:'bi-megaphone-fill',     bg:'#F3E5F5', col:'#7B1FA2' },
+    };
+    if (!notifs.length) {
+      container.innerHTML = `<div class="p-3 text-center text-muted small">No notifications</div>`;
+      return;
+    }
+    container.innerHTML = notifs.map(n => {
+      const cat = catIcons[n.category] || catIcons['announcement'];
+      return `<div class="notif-item">
         <div class="notif-icon" style="background:${cat.bg};color:${cat.col}"><i class="bi ${cat.icon}"></i></div>
         <div class="notif-text">
-          <div class="notif-title">${n.title}</div>
-          <div class="notif-desc">${n.message.slice(0,80)}${n.message.length>80?'…':''}</div>
+          <div class="notif-title">${escHtml(n.title)}</div>
+          <div class="notif-desc">${escHtml((n.message||'').slice(0,80))}</div>
           <div class="notif-time">${formatTimeAgo(n.sentAt)}</div>
         </div>
       </div>`;
-  }).join('');
+    }).join('');
+  } catch { container.innerHTML = `<div class="p-3 text-center text-muted small">Could not load notifications</div>`; }
 }
 
-function markNotifRead(id, el) {
-  const user = Auth.getCurrentUser();
-  if (user) Storage.markNotifRead(id, user.id);
-  el?.classList.remove('unread');
-}
+function markNotifRead(id, el) { el?.classList.remove('unread'); }
 window.markNotifRead = markNotifRead;
 
 /* ── PAGE LOADER ── */
@@ -488,11 +474,11 @@ document.addEventListener('click', e => {
 });
 
 /* ── INIT ── */
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   hidePageLoader();
   Sidebar.init();
-  initTopbarUserMenu();
-  populateNotifDropdown();
+  await initTopbarUserMenu();
+  await populateNotifDropdown();
   initBackToTop();
   initLogoutBtn();
   initStudentMobileSidebar();

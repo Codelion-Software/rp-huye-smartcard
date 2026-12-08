@@ -108,9 +108,11 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../js/rp-logo-assets.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/api.js"></script>
 <script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script>
 <script>
-Auth.requireAdmin();
+// Guard loaded asynchronously in DOMContentLoaded – see bottom of script
 let barChart, pieChart;
 const palette = ['#1565C0','#00897B','#43A047','#F9A825','#E53935','#7B1FA2','#F57C00','#0288D1'];
 
@@ -250,6 +252,13 @@ function clearReportFilters() {
 function exportCurrentReport() {
   exportTableToCSV('report-data-table', `rp-report-${document.getElementById('report-type').value}.csv`);
 }
+
+// ── API Auth Guard ──
+document.addEventListener('DOMContentLoaded', async () => {
+  const _user = await Auth.requireAdmin();
+  if (!_user) return;
+  if (typeof initPage === 'function') initPage(_user);
+});
 </script>
 </body>
 </html>
