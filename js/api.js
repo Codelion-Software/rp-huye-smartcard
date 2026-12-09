@@ -30,20 +30,27 @@ const _baseReq = async (method, path, data = null, isMultipart = false) => {
     opts.body = isMultipart ? data : JSON.stringify(data);
   }
 
+  /* Timeout: abort after 15 seconds so fetch never hangs forever */
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  opts.signal = controller.signal;
+
   let res;
   try {
     res = await fetch(url, opts);
+    clearTimeout(timer);
   } catch (e) {
+    clearTimeout(timer);
+    if (e.name === 'AbortError') throw new ApiError('Request timed out. Server may be busy.', 0);
     throw new ApiError('Network error – server unreachable.', 0);
   }
 
-  /* 401 → redirect to login */
+  /* 401 → redirect to login (but NOT if we are already on the login page) */
   if (res.status === 401) {
     const isLogin = path === '/auth/admin/login' || path === '/auth/student/login';
-    if (!isLogin) {
-      const depth = window.location.pathname.split('/').filter(Boolean).length;
-      const back = depth >= 2 ? '../index.html' : 'index.html';
-      window.location.href = back;
+    const isLoginPage = window.location.pathname.includes('index.php') || window.location.pathname.endsWith('/rp-huye-smartcard/') || window.location.pathname.endsWith('/rp-huye-smartcard');
+    if (!isLogin && !isLoginPage) {
+      window.location.href = '/rp-huye-smartcard/index.php';
       return;
     }
   }

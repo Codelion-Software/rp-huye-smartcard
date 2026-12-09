@@ -61,7 +61,7 @@ const Auth = {
     this._user = null;
     const path = window.location.pathname;
     const isSubDir = path.includes('/admin/') || path.includes('/student/');
-    window.location.href = isSubDir ? '../index.html' : 'index.html';
+    window.location.href = '/rp-huye-smartcard/index.php';
   },
 
   /* ── Page guards ── */
@@ -74,9 +74,8 @@ const Auth = {
   async requireAdmin(permission = null) {
     const user = await this.loadMe();
     if (!user || !user.isAdmin) {
-      const path = window.location.pathname;
-      const isSubDir = path.includes('/admin/') || path.includes('/student/');
-      window.location.href = isSubDir ? '../index.html' : 'index.html';
+      hidePageLoader && hidePageLoader();
+      window.location.href = '/rp-huye-smartcard/index.php';
       return null;
     }
     if (permission && !this.hasPermission(permission)) {
@@ -92,9 +91,8 @@ const Auth = {
   async requireStudent() {
     const user = await this.loadMe();
     if (!user || user.isAdmin) {
-      const path = window.location.pathname;
-      const isSubDir = path.includes('/admin/') || path.includes('/student/');
-      window.location.href = isSubDir ? '../index.html' : 'index.html';
+      hidePageLoader && hidePageLoader();
+      window.location.href = '/rp-huye-smartcard/index.php';
       return null;
     }
     return user.student || user;

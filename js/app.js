@@ -287,13 +287,15 @@ window.markNotifRead = markNotifRead;
 /* ── PAGE LOADER ── */
 function hidePageLoader() {
   const loader = document.getElementById('page-loader');
-  if (loader) {
-    setTimeout(() => {
-      loader.classList.add('fade-out');
-      setTimeout(() => loader.remove(), 400);
-    }, 300);
-  }
+  if (!loader) return;
+  loader.style.opacity = '0';
+  loader.style.transition = 'opacity 0.3s';
+  setTimeout(() => { if (loader.parentNode) loader.parentNode.removeChild(loader); }, 350);
 }
+/* Hide loader immediately on DOMContentLoaded — do NOT wait for API calls */
+document.addEventListener('DOMContentLoaded', function() { hidePageLoader(); });
+/* Absolute safety net — 1 second max, never hang on black screen */
+setTimeout(hidePageLoader, 1000);
 
 /* ── FORMAT HELPERS ── */
 function formatDate(dateStr) {
