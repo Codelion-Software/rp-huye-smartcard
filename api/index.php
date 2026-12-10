@@ -41,7 +41,7 @@ $r->post('/auth/reset-password', [AuthController::class, 'resetPassword']);
 
 /* Lookups (any authenticated) */
 $r->get('/academics',                   [LookupController::class, 'academics']);
-$r->post('/academics/years',            [LookupController::class, 'createYear']);
+$r->post('/academics/years',            [LookupController::class, 'years']);
 $r->post('/academics/years/{id}/set-current', fn(Request $req, string $id) => LookupController::setYear(['id'=>$id], $req));
 $r->delete('/academics/{kind}/{id}',    fn(Request $req, string $kind, string $id) => LookupController::deleteAcademic(['kind'=>$kind,'id'=>$id], $req));
 $r->post('/academics/levels',           [LookupController::class, 'createLevel']);
@@ -57,6 +57,8 @@ $r->get ('/programmes/{id}',            fn(Request $req, string $id) => LookupCo
 $r->put ('/programmes/{id}',            fn(Request $req, string $id) => LookupController::updateProgramme(['id'=>$id], $req));
 $r->delete('/programmes/{id}',          fn(Request $req, string $id) => LookupController::deleteProgramme(['id'=>$id], $req));
 $r->get ('/roles',                      [LookupController::class, 'roles']);
+$r->get ('/roles/permissions',          [LookupController::class, 'rolePermissions']);
+$r->put ('/roles/permissions',          [LookupController::class, 'saveRolePermissions']);
 $r->get ('/faq',                        [LookupController::class, 'faq']);
 $r->get ('/settings',                   [LookupController::class, 'settings']);
 $r->put ('/settings',                   [LookupController::class, 'updateSettings']);

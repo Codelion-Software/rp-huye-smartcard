@@ -143,7 +143,7 @@ final class StudentController
     /* POST /students/{id} with _method=PUT (multipart update) */
     public static function update(array $params, Request $req): never
     {
-        Guards::permission('edit-students');
+        Guards::permission('edit-student');
         $id = (int)$params['id'];
         self::scopedStudent($id);
         $b = $req->isMultipart() ? $req->form() : $req->json();
@@ -186,7 +186,7 @@ final class StudentController
     /* PATCH /students/{id}/status */
     public static function changeStatus(array $params, Request $req): never
     {
-        Guards::permission('edit-students');
+        Guards::permission('edit-student');
         $id = (int)$params['id'];
         self::scopedStudent($id);
         $b = $req->json();

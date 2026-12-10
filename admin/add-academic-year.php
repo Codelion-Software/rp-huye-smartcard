@@ -89,10 +89,7 @@ async function saveYear() {
   const end   = document.getElementById('y-end').value;
   const isCurrent = document.getElementById('y-current').checked;
   try {
-    const r = await API.post('/academics/years', { label, startDate: start, endDate: end });
-    if (isCurrent && r.data?.id) {
-      await API.post('/academics/years/' + r.data.id + '/set-current', {});
-    }
+    await API.post('/academics/years', { label, startDate: start, endDate: end, isCurrent });
     Toast.success('Academic year added!', label);
     setTimeout(() => location.href = 'academics.php', 900);
   } catch(e) { Toast.error('Error', e.message); }

@@ -169,10 +169,29 @@ if (empty($_SESSION['user_id'])) {
           <div class="settings-tab" id="tab-roles" style="display:none">
             <div class="form-card">
               <div class="form-card-title"><i class="bi bi-shield-lock"></i>Role Management <span class="badge bg-warning text-dark ms-2" style="font-size:var(--font-size-xxs)">Super Admin Only</span></div>
-              <p class="text-muted" style="font-size:0.775rem">Change the role assigned to each administrator. The role determines what menus and features that admin can access and use.</p>
+              <p class="text-muted" style="font-size:0.775rem">Select which features each role can access. Changes are saved to the database, apply to users immediately, and notify affected administrators.</p>
+
+              <!-- Permissions Matrix -->
+              <div class="table-responsive mt-3">
+                <table class="table table-bordered table-sm" id="permissions-matrix-table" style="font-size:0.75rem;min-width:700px">
+                  <thead id="permissions-matrix-head" style="background:var(--rp-blue);color:#fff"></thead>
+                  <tbody id="permissions-matrix-body">
+                    <tr><td colspan="5" class="text-center text-muted py-3">Loading permissions…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="d-flex gap-2 mt-3">
+                <button class="btn text-white" style="background:var(--rp-blue)" onclick="savePermissionsMatrix()"><i class="bi bi-check-circle me-1"></i>Save Permissions</button>
+                <button class="btn btn-light border" onclick="loadPermissionsMatrix()"><i class="bi bi-arrow-clockwise me-1"></i>Reset</button>
+              </div>
+            </div>
+
+            <!-- Role assignment per admin -->
+            <div class="form-card mt-3">
+              <div class="form-card-title"><i class="bi bi-person-badge"></i>Assign Roles to Admins</div>
               <div class="table-responsive">
                 <table class="rp-table">
-                  <thead><tr><th>Admin Name</th><th>Email</th><th>Current Role</th><th>Assign Role</th><th></th></tr></thead>
+                  <thead><tr><th>Admin Name</th><th>Email</th><th>Current Role</th><th>Assign New Role</th><th></th></tr></thead>
                   <tbody id="roles-tbody"><tr><td colspan="5" class="text-center text-muted small py-3">Loading…</td></tr></tbody>
                 </table>
               </div>
@@ -470,13 +489,67 @@ function showTab(id, btn) {
   if (tab) tab.style.display = '';
   document.querySelectorAll('#settings-tabs .btn').forEach(b => { b.style.background = ''; b.style.color = ''; });
   if (btn) { btn.style.background = 'var(--rp-blue-pale)'; btn.style.color = 'var(--rp-blue)'; btn.style.fontWeight = '600'; }
-  if (id === 'roles' || id === 'admin-users') loadAdminUsers();
+  if (id === 'roles' || id === 'admin-users') { loadAdminUsers(); loadPermissionsMatrix(); }
+}
+function showSettingsTab(id, btn) { showTab(id, btn); }
+function resetDemoData() { Toast.info('The system uses only real database data. No demo data to reset.'); }
+
+// ── Permissions Matrix ────────────────────────────────────────────────────────
+let _matrixRoles = [];
+let _allPermissions = [];
+let _currentPerms = {};
+
+async function loadPermissionsMatrix() {
+  if (_user?.role !== 'super-admin') return;
+  const tbody = document.getElementById('permissions-matrix-body');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Loading permissions…</td></tr>';
+  try {
+    const r = await API.rolePermissions();
+    _matrixRoles = r.data?.roles || [];
+    _allPermissions = r.data?.permissions || [];
+    _currentPerms = {};
+    _matrixRoles.forEach(role => { _currentPerms[role.code] = new Set(role.permissionCodes || []); });
+    renderPermissionsMatrix();
+  } catch(e) {
+    if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-3">${escHtml(e.message)}</td></tr>`;
+  }
 }
 
-function showSettingsTab(id, btn) { showTab(id, btn); } // alias for old calls
+function renderPermissionsMatrix() {
+  const head = document.getElementById('permissions-matrix-head');
+  const tbody = document.getElementById('permissions-matrix-body');
+  if (!head || !tbody) return;
+  head.innerHTML = `<tr><th style="min-width:160px">Feature / Permission</th>${_matrixRoles.map(role => `<th class="text-center">${escHtml(role.label)}</th>`).join('')}</tr>`;
+  tbody.innerHTML = _allPermissions.map(permission => {
+    const cells = _matrixRoles.map(role => {
+      const checked = _currentPerms[role.code]?.has(permission.code) ? 'checked' : '';
+      return `<td class="text-center"><input type="checkbox" class="form-check-input perm-checkbox" data-role="${escHtml(role.code)}" data-perm="${escHtml(permission.code)}" ${checked} onchange="updatePerm(this)"></td>`;
+    }).join('');
+    return `<tr><td style="font-size:0.75rem;padding:6px 8px">${escHtml(permission.label)}<br><small class="text-muted">${escHtml(permission.code)}</small></td>${cells}</tr>`;
+  }).join('') || '<tr><td colspan="5" class="text-center text-muted py-3">No permissions are configured.</td></tr>';
+}
 
-// Keep resetDemoData as a no-op since we use real data
-function resetDemoData() { Toast.info('The system uses only real database data. No demo data to reset.'); }
+function updatePerm(checkbox) {
+  const role = checkbox.getAttribute('data-role');
+  const permission = checkbox.getAttribute('data-perm');
+  if (!_currentPerms[role]) _currentPerms[role] = new Set();
+  if (checkbox.checked) _currentPerms[role].add(permission);
+  else _currentPerms[role].delete(permission);
+}
+
+async function savePermissionsMatrix() {
+  if (_user?.role !== 'super-admin') { Toast.error('Only Super Admin can change permissions.'); return; }
+  const roles = _matrixRoles.map(role => ({
+    code: role.code,
+    permissionCodes: Array.from(_currentPerms[role.code] || []),
+  }));
+  try {
+    await API.saveRolePermissions(roles);
+    Toast.success('Permissions saved. Affected administrators have been notified.');
+    await loadPermissionsMatrix();
+  } catch(e) { Toast.error('Could not save permissions', e.message); }
+}
+
 </script>
 </body>
 </html>

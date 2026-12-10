@@ -255,29 +255,67 @@ final class MiscController
             return $id;
         });
         ActivityLogger::log('Admin User Created', 'admin', (string)$id, $b['name'] . ' (' . $b['email'] . ')');
+        OutboxService::queueEmail(null, strtolower((string)$b['email']), 'RP Huye SmartCard administrator account created',
+            ['An administrator account was created for you.', 'Assigned role: ' . $role['label'] . '.', 'Contact the Super Admin if you did not expect this account.'],
+            'Hello ' . $b['name'] . ',');
         Response::created(['id' => $id], 'Admin user created.');
     }
 
     public static function updateAdminUser(array $params, Request $req): never
     {
-        Guards::permission('assign-roles');
         $id = (int)$params['id'];
-        $u = Db::one("SELECT u.*, r.code AS role FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id = ?", [$id]);
-        if (!$u || (int)$u['role_id'] === 0) Response::notFound('Admin user not found.');
+        $isSelf = $id === Auth::id();
+        if (!$isSelf) Guards::permission('assign-roles');
+        $u = Db::one("SELECT u.*, r.code AS role, r.label AS role_label, r.is_admin, p.name AS admin_name
+                      FROM users u JOIN roles r ON r.id=u.role_id
+                      LEFT JOIN admin_profiles p ON p.user_id=u.id WHERE u.id = ?", [$id]);
+        if (!$u || (int)$u['is_admin'] !== 1) Response::notFound('Admin user not found.');
         $b = $req->json();
+        if ($isSelf) {
+            if (array_key_exists('roleCode', $b) || array_key_exists('departmentId', $b)) {
+                throw new HttpError('You can only change your own name and email.', 403);
+            }
+            Validator::throwIfInvalid($b, ['name' => 'required max:100', 'email' => 'required email max:150']);
+        } else {
+            if (array_key_exists('name', $b)) Validator::throwIfInvalid($b, ['name' => 'required max:100']);
+            if (array_key_exists('email', $b)) Validator::throwIfInvalid($b, ['email' => 'required email max:150']);
+            if (array_key_exists('roleCode', $b)) Validator::throwIfInvalid($b, ['roleCode' => 'required max:30']);
+            if (array_key_exists('departmentId', $b) && $b['departmentId'] !== null) {
+                Validator::throwIfInvalid($b, ['departmentId' => 'required int fk:departments,id']);
+            }
+        }
         self::protectSuperAdmin($id, $u, $b);
 
-        Db::tx(function () use ($id, $b, $u) {
-            if (!empty($b['roleCode']) && $b['roleCode'] !== $u['role']) {
-                $role = Db::one("SELECT id FROM roles WHERE code = ? AND is_admin = 1", [$b['roleCode']]);
-                if ($role) Db::q("UPDATE users SET role_id = ? WHERE id = ?", [(int)$role['id'], $id]);
+        $nextEmail = array_key_exists('email', $b) ? strtolower(trim((string)$b['email'])) : (string)$u['email'];
+        if ($nextEmail !== $u['email'] && Db::val("SELECT COUNT(*) FROM users WHERE email = ? AND id <> ?", [$nextEmail, $id])) {
+            throw new HttpError('Email already in use.', 409, ['email' => 'Duplicate.']);
+        }
+        $nextRole = null;
+        if (array_key_exists('roleCode', $b)) {
+            $nextRole = Db::one("SELECT id, code, label FROM roles WHERE code = ? AND is_admin = 1", [$b['roleCode']]);
+            if (!$nextRole) throw new HttpError('Unknown administrator role.', 422, ['roleCode' => 'Unknown role.']);
+        }
+        $roleChanged = $nextRole && $nextRole['code'] !== $u['role'];
+
+        Db::tx(function () use ($id, $b, $nextEmail, $nextRole, $roleChanged) {
+            if (array_key_exists('email', $b)) Db::q("UPDATE users SET email = ? WHERE id = ?", [$nextEmail, $id]);
+            if ($roleChanged) {
+                Db::q("UPDATE users SET role_id = ? WHERE id = ?", [(int)$nextRole['id'], $id]);
             }
             if (!empty($b['name'])) Db::q("UPDATE admin_profiles SET name = ? WHERE user_id = ?", [$b['name'], $id]);
             if (array_key_exists('departmentId', $b)) {
                 Db::q("UPDATE admin_profiles SET department_id = ? WHERE user_id = ?", [$b['departmentId'] !== null ? (int)$b['departmentId'] : null, $id]);
             }
         });
+        $name = $b['name'] ?? ($u['admin_name'] ?? $u['email']);
         ActivityLogger::log('Admin User Updated', 'admin', (string)$id, $u['email']);
+        if ($nextEmail !== $u['email'] || ($b['name'] ?? null) !== null || $roleChanged) {
+            $changes = [];
+            if ($nextEmail !== $u['email']) $changes[] = 'Your email address was changed.';
+            if (($b['name'] ?? null) !== null) $changes[] = 'Your profile name was updated.';
+            if ($roleChanged) $changes[] = 'Your role is now ' . $nextRole['label'] . '.';
+            OutboxService::queueEmail(null, $nextEmail, 'Your SmartCard account was updated', $changes, 'Hello ' . $name . ',');
+        }
         Response::ok(null, 'Admin user updated.');
     }
 
@@ -285,8 +323,10 @@ final class MiscController
     {
         Guards::permission('assign-roles');
         $id = (int)$params['id'];
-        $u = Db::one("SELECT u.*, r.code AS role FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id = ?", [$id]);
-        if (!$u) Response::notFound('Admin user not found.');
+        $u = Db::one("SELECT u.*, r.code AS role, r.is_admin, p.name AS admin_name
+                      FROM users u JOIN roles r ON r.id=u.role_id
+                      LEFT JOIN admin_profiles p ON p.user_id=u.id WHERE u.id = ?", [$id]);
+        if (!$u || (int)$u['is_admin'] !== 1) Response::notFound('Admin user not found.');
         $b = $req->json();
         $active = !empty($b['isActive']);
         self::protectSuperAdmin($id, $u, ['isActive' => $active]);
@@ -298,6 +338,9 @@ final class MiscController
         }
         Db::q("UPDATE users SET is_active = ? WHERE id = ?", [(int)$active, $id]);
         ActivityLogger::log('Admin User ' . ($active ? 'Activated' : 'Deactivated'), 'admin', (string)$id, $u['email']);
+        OutboxService::queueEmail(null, (string)$u['email'], 'Your SmartCard administrator account status changed',
+            ['Your administrator account was ' . ($active ? 'activated' : 'deactivated') . ' by a Super Admin.'],
+            'Hello ' . ($u['admin_name'] ?? $u['email']) . ',');
         Response::ok(null, 'Status updated.');
     }
 
@@ -305,12 +348,14 @@ final class MiscController
     {
         Guards::permission('assign-roles');
         $id = (int)$params['id'];
-        $u = Db::one("SELECT u.* FROM users u WHERE u.id = ?", [$id]);
-        if (!$u) Response::notFound('User not found.');
+        $u = Db::one("SELECT u.*, r.is_admin FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id = ?", [$id]);
+        if (!$u || (int)$u['is_admin'] !== 1) Response::notFound('Admin user not found.');
         $b = $req->json();
         Validator::throwIfInvalid($b, ['newPassword' => 'required password']);
         Db::q("UPDATE users SET password_hash = ? WHERE id = ?", [password_hash((string)$b['newPassword'], PASSWORD_BCRYPT, ['cost' => 12]), $id]);
         ActivityLogger::log('Admin Password Reset', 'admin', (string)$id, $u['email']);
+        OutboxService::queueEmail(null, (string)$u['email'], 'Your SmartCard password was reset',
+            ['A Super Admin reset your administrator password.', 'Contact the Super Admin immediately if you did not request this change.']);
         Response::ok(null, 'Password reset.');
     }
 

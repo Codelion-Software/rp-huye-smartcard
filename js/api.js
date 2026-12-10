@@ -38,7 +38,6 @@ const _baseReq = async (method, path, data = null, isMultipart = false) => {
   let res;
   try {
     res = await fetch(url, opts);
-    clearTimeout(timer);
   } catch (e) {
     clearTimeout(timer);
     if (e.name === 'AbortError') throw new ApiError('Request timed out. Server may be busy.', 0);
@@ -50,13 +49,21 @@ const _baseReq = async (method, path, data = null, isMultipart = false) => {
     const isLogin = path === '/auth/admin/login' || path === '/auth/student/login';
     const isLoginPage = window.location.pathname.includes('index.php') || window.location.pathname.endsWith('/rp-huye-smartcard/') || window.location.pathname.endsWith('/rp-huye-smartcard');
     if (!isLogin && !isLoginPage) {
+      clearTimeout(timer);
       window.location.href = '/rp-huye-smartcard/index.php';
       return;
     }
   }
 
   let json;
-  try { json = await res.json(); } catch { json = { status: 'error', message: 'Invalid server response.', data: null }; }
+  try {
+    json = await res.json();
+  } catch (e) {
+    if (e.name === 'AbortError') throw new ApiError('Request timed out. Server may be busy.', 0);
+    json = { status: 'error', message: 'Invalid server response.', data: null };
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (!res.ok || json.status === 'error') {
     throw new ApiError(json.message || 'Request failed.', res.status, json.errors || {});
@@ -94,6 +101,8 @@ const API = {
   settings:     () => API.get('/settings'),
   faq:          () => API.get('/faq'),
   roles:        () => API.get('/roles'),
+  rolePermissions: () => API.get('/roles/permissions'),
+  saveRolePermissions: (roles) => API.put('/roles/permissions', { roles }),
   fees:         () => API.get('/payments/fees'),
 
   /* ── Students ── */

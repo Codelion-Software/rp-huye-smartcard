@@ -40,10 +40,17 @@ final class ReportService
         /* payment status (students × unconsumed payment) */
         $paidRows = Db::all(
             "SELECT s.id, s.reg_no, s.first_name, s.last_name, s.department_id,
-                    (SELECT p.ref_no FROM card_payments p WHERE p.student_id = s.id AND p.status='completed' AND p.used_for_card_id IS NULL ORDER BY p.paid_at ASC LIMIT 1) AS ref_no,
-                    (SELECT pm.label FROM card_payments p JOIN payment_methods pm ON pm.id=p.payment_method_id WHERE p.student_id = s.id AND p.status='completed' AND p.used_for_card_id IS NULL ORDER BY p.paid_at ASC LIMIT 1) AS method,
-                    (SELECT p.paid_at FROM card_payments p WHERE p.student_id = s.id AND p.status='completed' AND p.used_for_card_id IS NULL ORDER BY p.paid_at ASC LIMIT 1) AS paid_at
-             FROM students s WHERE 1=1 $sc ORDER BY s.reg_no",
+                    p.ref_no, pm.label AS method, p.paid_at
+             FROM students s
+             LEFT JOIN card_payments p ON p.id = (
+                 SELECT eligible_payment.id FROM card_payments eligible_payment
+                 WHERE eligible_payment.student_id = s.id
+                   AND eligible_payment.status='completed'
+                   AND eligible_payment.used_for_card_id IS NULL
+                 ORDER BY eligible_payment.paid_at ASC LIMIT 1
+             )
+             LEFT JOIN payment_methods pm ON pm.id = p.payment_method_id
+             WHERE 1=1 $sc ORDER BY s.reg_no",
             $args
         );
 

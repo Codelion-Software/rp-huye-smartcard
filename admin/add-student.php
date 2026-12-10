@@ -424,52 +424,122 @@ async function loadEditData(id) {
 }
 
 async function submitForm(goToCard) {
+  // Clear previous errors
+  document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+
   const regNo = document.getElementById('f-regNo').value.trim().toUpperCase();
-  if (!regNo) { Toast.warning('Registration number is required.'); return; }
+  const firstName = document.getElementById('f-firstName').value.trim();
+  const lastName  = document.getElementById('f-lastName').value.trim();
+  const gender    = document.getElementById('f-gender').value;
+  const dob       = document.getElementById('f-dob').value;
+  const email     = document.getElementById('f-email').value.trim();
+  const phone     = document.getElementById('f-phone').value.trim();
+  const deptId    = document.getElementById('f-dept').value;
+  const progId    = document.getElementById('f-prog').value;
+  const levelId   = document.getElementById('f-level').value;
+  const yearId    = document.getElementById('f-year').value;
+  const semId     = document.getElementById('f-semester').value;
+  const admDate   = document.getElementById('f-admissionDate').value;
+  const status    = document.getElementById('f-status').value;
+  const sponsor   = document.getElementById('f-sponsorship').value;
+
+  // Validate required fields
+  let hasError = false;
+  const required = [
+    ['f-regNo', regNo, 'Registration number is required (e.g. 25RP10198)'],
+    ['f-firstName', firstName, 'First name is required'],
+    ['f-lastName', lastName, 'Last name is required'],
+    ['f-gender', gender, 'Gender is required'],
+    ['f-dob', dob, 'Date of birth is required'],
+    ['f-email', email, 'Email is required'],
+    ['f-phone', phone, 'Phone is required'],
+    ['f-dept', deptId, 'Department is required'],
+    ['f-prog', progId, 'Programme is required'],
+    ['f-level', levelId, 'Level is required'],
+    ['f-year', yearId, 'Academic year is required'],
+    ['f-semester', semId, 'Semester is required'],
+    ['f-admissionDate', admDate, 'Admission date is required'],
+  ];
+  for (const [id, val, msg] of required) {
+    if (!val) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('is-invalid');
+      hasError = true;
+    }
+  }
+  if (hasError) {
+    Toast.error('Missing required fields', 'Please fill in all highlighted fields.');
+    document.querySelector('.is-invalid')?.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  // Validate regNo format
+  if (!/^\d{2}RP\d{5}$/.test(regNo)) {
+    document.getElementById('f-regNo').classList.add('is-invalid');
+    Toast.error('Invalid registration number', 'Format must be like 25RP10198 (2 digits + RP + 5 digits)');
+    return;
+  }
+
   if (!_editMode) {
-    // Check for duplicate regNo
     try {
       const cr = await API.students.checkReg(regNo);
-      if (!cr.data?.available) { Toast.error('Duplicate', 'A student with this registration number already exists.'); return; }
+      if (!cr.data?.available) {
+        document.getElementById('f-regNo').classList.add('is-invalid');
+        Toast.error('Duplicate registration number', 'A student with reg no ' + regNo + ' already exists.');
+        return;
+      }
     } catch(e) {}
   }
+
   const fd = new FormData();
   fd.append('regNo', regNo);
-  fd.append('firstName',    document.getElementById('f-firstName').value.trim());
-  fd.append('middleName',   document.getElementById('f-middleName').value.trim());
-  fd.append('lastName',     document.getElementById('f-lastName').value.trim().toUpperCase());
-  fd.append('gender',       document.getElementById('f-gender').value);
-  fd.append('dob',          document.getElementById('f-dob').value);
-  fd.append('nationality',  document.getElementById('f-nationality').value.trim() || 'Rwandan');
-  fd.append('email',        document.getElementById('f-email').value.trim().toLowerCase());
-  fd.append('phone',        document.getElementById('f-phone').value.trim());
-  fd.append('address',      document.getElementById('f-address').value.trim());
-  fd.append('departmentId', document.getElementById('f-dept').value);
-  fd.append('programmeId',  document.getElementById('f-prog').value);
-  fd.append('levelId',      document.getElementById('f-level').value);
-  fd.append('academicYearId', document.getElementById('f-year').value);
-  fd.append('semesterId',   document.getElementById('f-semester').value);
-  fd.append('admissionDate',document.getElementById('f-admissionDate').value);
-  fd.append('graduationDate',document.getElementById('f-graduationDate')?.value || '');
-  fd.append('status',       document.getElementById('f-status').value);
-  fd.append('sponsorship',  document.getElementById('f-sponsorship').value);
-  fd.append('emergencyName',document.getElementById('f-emergencyName')?.value || '');
-  fd.append('emergencyPhone',document.getElementById('f-emergencyPhone')?.value || '');
-  fd.append('createLogin',  '1'); // Always create login with Student@123
-  const photoInput = document.querySelector('input[type=file]');
-  if (photoInput && photoInput.files && photoInput.files[0]) fd.append('photo', photoInput.files[0]);
+  fd.append('firstName',      firstName);
+  fd.append('middleName',     document.getElementById('f-middleName').value.trim());
+  fd.append('lastName',       lastName.toUpperCase());
+  fd.append('gender',         gender);
+  fd.append('dob',            dob);
+  fd.append('nationality',    document.getElementById('f-nationality').value.trim() || 'Rwandan');
+  fd.append('email',          email.toLowerCase());
+  fd.append('phone',          phone);
+  fd.append('address',        document.getElementById('f-address')?.value.trim() || '');
+  fd.append('departmentId',   deptId);
+  fd.append('programmeId',    progId);
+  fd.append('levelId',        levelId);
+  fd.append('academicYearId', yearId);
+  fd.append('semesterId',     semId);
+  fd.append('admissionDate',  admDate);
+  fd.append('graduationDate', document.getElementById('f-graduationDate')?.value || '');
+  fd.append('status',         status);
+  fd.append('sponsorship',    sponsor);
+  fd.append('emergencyName',  document.getElementById('f-emergencyName')?.value || '');
+  fd.append('emergencyPhone', document.getElementById('f-emergencyPhone')?.value || '');
+  fd.append('createLogin',    '1');
+
+  const photoInput = document.getElementById('photo-input');
+  if (photoInput && photoInput.files && photoInput.files[0]) {
+    fd.append('photo', photoInput.files[0]);
+  }
+
   if (_editMode) fd.append('_method', 'PUT');
+
+  // Show saving state
+  const btn = document.querySelector('[onclick*="submitForm"]');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving…'; }
+
   try {
     let r;
     if (_editMode) r = await API.upload('/students/' + _editId, fd);
     else r = await API.upload('/students', fd);
     const s = r.data?.student || r.data;
-    Toast.success(_editMode ? 'Student updated!' : `Student registered! Login: ${s?.regNo || regNo} / Student@123`);
+    Toast.success(_editMode ? 'Student updated successfully!' : `Student registered! Login: ${s?.regNo || regNo} / Student@123`);
     setTimeout(() => {
       if (goToCard && s?.id) location.href = 'card-management.php?student=' + s.id;
       else location.href = 'students.php';
-    }, 1200);
-  } catch(e) { Toast.error('Error saving student', e.message); }
+    }, 1500);
+  } catch(e) {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-check-circle me-1"></i><span id="submit-btn-label">' + (_editMode ? 'Update Student' : 'Save Student') + '</span>'; }
+    Toast.error('Error saving student', e.message);
+  }
 }
 </script>
 </body>
