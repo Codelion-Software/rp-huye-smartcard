@@ -39,7 +39,7 @@ final class LookupController
         };
     }
 
-    private static function createYear(Request $req): never
+    public static function createYear(Request $req): never
     {
         $b = $req->body();
         Validator::throwIfInvalid($b, ['label' => 'required max:20', 'startDate' => 'date', 'endDate' => 'date']);

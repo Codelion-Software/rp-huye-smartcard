@@ -179,7 +179,7 @@ const CardTemplate = {
 
     set(
       'dept',
-      lookup(
+      student.deptName || lookup(
         'getDeptName',
         student.deptId,
         student.deptName
@@ -189,7 +189,7 @@ const CardTemplate = {
     set(
       'option',
       String(
-        lookup(
+        student.progName || lookup(
           'getProgName',
           student.progId,
           student.progName
@@ -202,7 +202,7 @@ const CardTemplate = {
 
     set(
       'year',
-      lookup(
+      student.yearLabel || lookup(
         'getYearLabel',
         student.academicYear,
         student.academicYear
@@ -211,7 +211,7 @@ const CardTemplate = {
 
     set(
       'level',
-      lookup(
+      student.levelName || lookup(
         'getLevelName',
         student.level,
         student.level

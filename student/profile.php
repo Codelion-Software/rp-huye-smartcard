@@ -98,7 +98,7 @@ let student = null;
 StudentLayout.init('profile');
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!student) { Auth.logout(); return; }
+  if (!student) return;
 
   const photoEl = document.getElementById('profile-photo-big');
   if (student.photo) {

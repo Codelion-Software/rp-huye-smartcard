@@ -424,6 +424,7 @@ async function loadEditData(id) {
 }
 
 async function submitForm(goToCard) {
+<<<<<<< HEAD
   // Clear previous errors
   document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
 
@@ -526,11 +527,49 @@ async function submitForm(goToCard) {
   const btn = document.querySelector('[onclick*="submitForm"]');
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving…'; }
 
+=======
+  const regNo = document.getElementById('f-regNo').value.trim().toUpperCase();
+  if (!regNo) { Toast.warning('Registration number is required.'); return; }
+  if (!_editMode) {
+    // Check for duplicate regNo
+    try {
+      const cr = await API.students.checkReg(regNo);
+      if (!cr.data?.available) { Toast.error('Duplicate', 'A student with this registration number already exists.'); return; }
+    } catch(e) {}
+  }
+  const fd = new FormData();
+  fd.append('regNo', regNo);
+  fd.append('firstName',    document.getElementById('f-firstName').value.trim());
+  fd.append('middleName',   document.getElementById('f-middleName').value.trim());
+  fd.append('lastName',     document.getElementById('f-lastName').value.trim().toUpperCase());
+  fd.append('gender',       document.getElementById('f-gender').value);
+  fd.append('dob',          document.getElementById('f-dob').value);
+  fd.append('nationality',  document.getElementById('f-nationality').value.trim() || 'Rwandan');
+  fd.append('email',        document.getElementById('f-email').value.trim().toLowerCase());
+  fd.append('phone',        document.getElementById('f-phone').value.trim());
+  fd.append('address',      document.getElementById('f-address').value.trim());
+  fd.append('departmentId', document.getElementById('f-dept').value);
+  fd.append('programmeId',  document.getElementById('f-prog').value);
+  fd.append('levelId',      document.getElementById('f-level').value);
+  fd.append('academicYearId', document.getElementById('f-year').value);
+  fd.append('semesterId',   document.getElementById('f-semester').value);
+  fd.append('admissionDate',document.getElementById('f-admissionDate').value);
+  fd.append('graduationDate',document.getElementById('f-graduationDate')?.value || '');
+  fd.append('status',       document.getElementById('f-status').value);
+  fd.append('sponsorship',  document.getElementById('f-sponsorship').value);
+  fd.append('emergencyName',document.getElementById('f-emergencyName')?.value || '');
+  fd.append('emergencyPhone',document.getElementById('f-emergencyPhone')?.value || '');
+  fd.append('createLogin',  '1'); // Always create login with Student@123
+  const photoInput = document.querySelector('input[type=file]');
+  if (photoInput && photoInput.files && photoInput.files[0]) fd.append('photo', photoInput.files[0]);
+  if (_editMode) fd.append('_method', 'PUT');
+>>>>>>> 0360521 (debugging files all students)
   try {
     let r;
     if (_editMode) r = await API.upload('/students/' + _editId, fd);
     else r = await API.upload('/students', fd);
     const s = r.data?.student || r.data;
+<<<<<<< HEAD
     Toast.success(_editMode ? 'Student updated successfully!' : `Student registered! Login: ${s?.regNo || regNo} / Student@123`);
     setTimeout(() => {
       if (goToCard && s?.id) location.href = 'card-management.php?student=' + s.id;
@@ -540,6 +579,14 @@ async function submitForm(goToCard) {
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-check-circle me-1"></i><span id="submit-btn-label">' + (_editMode ? 'Update Student' : 'Save Student') + '</span>'; }
     Toast.error('Error saving student', e.message);
   }
+=======
+    Toast.success(_editMode ? 'Student updated!' : `Student registered! Login: ${s?.regNo || regNo} / Student@123`);
+    setTimeout(() => {
+      if (goToCard && s?.id) location.href = 'card-management.php?student=' + s.id;
+      else location.href = 'students.php';
+    }, 1200);
+  } catch(e) { Toast.error('Error saving student', e.message); }
+>>>>>>> 0360521 (debugging files all students)
 }
 </script>
 </body>

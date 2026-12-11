@@ -85,7 +85,7 @@ let channelFilter = 'all';
 StudentLayout.init('messages');
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!student) { Auth.logout(); return; }
+  if (!student) return;
   renderMessages();
 });
 

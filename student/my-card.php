@@ -128,7 +128,7 @@ let card = null;
 StudentLayout.init('my-card');
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!student) { Auth.logout(); return; }
+  if (!student) return;
 
   card = Storage.getCardByStudent(student.id);
   const paid = Storage.hasValidPayment(student.id);

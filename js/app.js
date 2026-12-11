@@ -288,6 +288,7 @@ window.markNotifRead = markNotifRead;
 function hidePageLoader() {
   const loader = document.getElementById('page-loader');
   if (!loader) return;
+<<<<<<< HEAD
   loader.style.opacity = '0';
   loader.style.transition = 'opacity 0.3s';
   setTimeout(() => { if (loader.parentNode) loader.parentNode.removeChild(loader); }, 350);
@@ -296,6 +297,14 @@ function hidePageLoader() {
 document.addEventListener('DOMContentLoaded', function() { hidePageLoader(); });
 /* Absolute safety net — 1 second max, never hang on black screen */
 setTimeout(hidePageLoader, 1000);
+=======
+  loader.style.display = 'none';   /* instant — no fade, no race condition */
+}
+/* Hide loader immediately on DOMContentLoaded */
+document.addEventListener('DOMContentLoaded', hidePageLoader);
+/* Hard safety net at 500ms regardless */
+setTimeout(hidePageLoader, 500);
+>>>>>>> 0360521 (debugging files all students)
 
 /* ── FORMAT HELPERS ── */
 function formatDate(dateStr) {

@@ -70,6 +70,7 @@ $r->get ('/students',                   [StudentController::class, 'index']);
 $r->post('/students',                   [StudentController::class, 'store']);
 $r->get ('/students/{id}',              fn(Request $req, string $id) => StudentController::show(['id'=>$id], $req));
 $r->post('/students/{id}',              fn(Request $req, string $id) => StudentController::update(['id'=>$id], $req));  // _method=PUT
+$r->put ('/students/{id}',              fn(Request $req, string $id) => StudentController::update(['id'=>$id], $req));  // edit form sends _method=PUT
 $r->patch('/students/{id}/status',      fn(Request $req, string $id) => StudentController::changeStatus(['id'=>$id], $req));
 $r->delete('/students/{id}',            fn(Request $req, string $id) => StudentController::destroy(['id'=>$id], $req));
 $r->get ('/students/{id}/history',      fn(Request $req, string $id) => StudentController::history(['id'=>$id], $req));

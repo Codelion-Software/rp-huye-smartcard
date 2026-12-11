@@ -72,12 +72,12 @@ img {
   position: fixed;
   inset: 0;
   background: var(--rp-blue-dark);
-  display: flex;
+  display: none;        /* hidden by default — JS shows it only if needed */
   align-items: center;
   justify-content: center;
   flex-direction: column;
   z-index: 9999;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.3s ease;
 }
 #page-loader.fade-out {
   opacity: 0;

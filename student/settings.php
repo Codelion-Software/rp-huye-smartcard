@@ -145,11 +145,14 @@ async function changePwd() {
     ['s-cur-pwd','s-new-pwd','s-conf-pwd'].forEach(id => document.getElementById(id).value = '');
     Toast.success('Password changed successfully!');
   } catch(e) { Toast.error('Password change failed', e.message); }
+<<<<<<< HEAD
 }
   if (nw !== conf) { Toast.error('Passwords do not match.'); return; }
   if (nw.length < 8) { Toast.warning('Password must be at least 8 characters.'); return; }
   ['s-cur-pwd','s-new-pwd','s-conf-pwd'].forEach(id => document.getElementById(id).value = '');
   Toast.success('Password changed! (Demo only)');
+=======
+>>>>>>> 0360521 (debugging files all students)
 }
 
 // ── API Student Guard ──

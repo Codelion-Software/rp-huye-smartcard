@@ -327,35 +327,44 @@ let studentId = null;
 let student   = null;
 let card      = null;
 
-document.addEventListener('DOMContentLoaded', () => {
-  const params = new URLSearchParams(window.location.search);
-  studentId = params.get('id');
+let history_ = { cards: [], requests: [], logs: [] };
 
-  if (!studentId) {
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!(await Auth.requireAdmin())) return;
+  studentId = new URLSearchParams(window.location.search).get('id');
+  if (!studentId || !(await loadData())) {
     document.getElementById('not-found-panel').style.display = '';
     return;
   }
-
-  student = Storage.getStudent(studentId);
-  if (!student) {
-    document.getElementById('not-found-panel').style.display = '';
-    return;
-  }
-
   document.getElementById('profile-content').style.display = '';
-  card = Storage.getCardByStudent(studentId);
+  renderAll();
+  document.getElementById('hero-edit-btn').href = `add-student.php?edit=${studentId}`;
+  document.getElementById('hero-card-btn').href = `card-management.php?student=${studentId}`;
+});
 
+async function loadData() {
+  try {
+    const [sR, hR] = await Promise.all([API.students.get(studentId), API.students.history(studentId)]);
+    student  = sR.data;
+    history_ = hR.data;
+    card     = (history_.cards || []).find(c => c.status !== 'replaced') || null;
+    return true;
+  } catch (e) {
+    Toast.error('Could not load student', e.message);
+    return false;
+  }
+}
+
+function renderAll() {
   renderHero();
   renderPersonal();
   renderAcademic();
   renderCardTab();
   renderRequests();
   renderActivity();
-
-  document.getElementById('bc-student-name').textContent = student.fullName;
-  document.getElementById('hero-edit-btn').href = `add-student.html?edit=${studentId}`;
-  document.getElementById('hero-card-btn').href = `card-management.html?student=${studentId}`;
-});
+  const crumb = document.getElementById('bc-student-name');
+  if (crumb) crumb.textContent = student.fullName;
+}
 
 function showTab(id) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
@@ -386,9 +395,9 @@ function renderHero() {
   const badges = document.getElementById('hero-badges');
   badges.innerHTML = `
     <span class="badge" style="background:rgba(255,255,255,0.2);color:white;font-size: 0.675rem">${student.status}</span>
-    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size: 0.675rem">${Storage.getDeptName(student.deptId).split(' ').slice(0,2).join(' ')}</span>
-    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size: 0.675rem">${Storage.getLevelName(student.level)}</span>
-    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size: 0.675rem">${Storage.getYearLabel(student.academicYear)}</span>
+    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size: 0.675rem">${String(student.deptName).split(' ').slice(0,2).join(' ')}</span>
+    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size: 0.675rem">${student.levelName}</span>
+    <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size: 0.675rem">${student.yearLabel}</span>
     <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border-color:rgba(255,255,255,0.3);font-size: 0.65rem;padding:2px 10px" onclick="document.getElementById('new-status-sel').value='${student.status}';new bootstrap.Modal(document.getElementById('statusModal')).show()">
       <i class="bi bi-pencil-square me-1"></i>Change Status
     </button>`;
@@ -426,9 +435,9 @@ function renderAcademic() {
   document.getElementById('academic-info').innerHTML =
     dr('Registration No', `<strong>${student.regNo}</strong>`) +
     dr('College',        'RP Huye College') +
-    dr('Academic Level', Storage.getLevelName(student.level)) +
-    dr('Academic Year',  Storage.getYearLabel(student.academicYear)) +
-    dr('Semester',       student.semester) +
+    dr('Academic Level', student.levelName) +
+    dr('Academic Year',  student.yearLabel) +
+    dr('Semester',       String(student.semesterId || '')) +
     dr('Intake',         student.intake || '�') +
     dr('Admission Date', formatDate(student.admissionDate)) +
     dr('Expected Graduation', formatDate(student.graduationDate)) +
@@ -436,9 +445,9 @@ function renderAcademic() {
     dr('Status',         statusBadge(student.status));
 
   document.getElementById('dept-prog-info').innerHTML =
-    dr('Department', Storage.getDeptName(student.deptId)) +
-    dr('Programme',  Storage.getProgName(student.progId)) +
-    dr('Programme Code', Storage.getProgCode(student.progId));
+    dr('Department', String(student.deptName)) +
+    dr('Programme',  student.progName) +
+    dr('Programme Code', student.progCode);
 }
 
 // -- CARD TAB --
@@ -452,7 +461,7 @@ function renderCardTab() {
           <div class="empty-icon"><i class="bi bi-credit-card-2-front"></i></div>
           <h5>No Card Generated</h5>
           <p>No ID card has been generated for this student yet.</p>
-          <a href="card-management.html?student=${studentId}" class="btn text-white mt-2" style="background:var(--rp-blue)">
+          <a href="card-management.php?student=${studentId}" class="btn text-white mt-2" style="background:var(--rp-blue)">
             <i class="bi bi-credit-card me-1"></i>Generate Card
           </a>
         </div>
@@ -470,7 +479,11 @@ function renderCardTab() {
         <h6 class="fw-700 mb-3">Card Preview</h6>
         <div id="detail-canvas-mount" style="margin:0 auto;overflow:hidden"></div>
         <div class="d-flex gap-2 justify-content-center mt-3 flex-wrap">
+<<<<<<< HEAD
           <a href="card-management.html?student=${studentId}" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-credit-card me-1"></i>Manage Card</a>
+=======
+          <a href="card-management.php?student=${studentId}" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-credit-card me-1"></i>Manage Card</a>
+>>>>>>> 0360521 (debugging files all students)
           <a href="qr-verification.php" class="btn btn-sm text-white" style="background:var(--rp-teal)"><i class="bi bi-qr-code-scan me-1"></i>Verify QR</a>
         </div>
       </div>
@@ -483,7 +496,7 @@ function renderCardTab() {
         ${dr('Issue Date',   formatDate(card.issueDate))}
         ${dr('Expiry Date',  formatDate(card.expiryDate))}
         ${dr('Card Status',  statusBadge(card.status))}
-        ${dr('Generated By', card.generatedBy || '�')}
+        ${dr('Generated By', card.generatedByName || '�')}
         ${dr('Generated At', formatDateTime(card.generatedAt))}
         ${dr('Printed At',   formatDateTime(card.printedAt) || '�')}
       </div>
@@ -492,8 +505,8 @@ function renderCardTab() {
         <div class="d-flex gap-2 flex-wrap">
           ${card.status === 'active'
             ? `<button class="btn btn-sm btn-danger" onclick="deactivateThisCard()"><i class="bi bi-slash-circle me-1"></i>Deactivate Card</button>`
-            : `<button class="btn btn-sm text-white" style="background:var(--rp-green)" onclick="reactivateThisCard()"><i class="bi bi-check-circle me-1"></i>Reactivate Card</button>`}
-          <a href="card-management.html?student=${studentId}" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-arrow-repeat me-1"></i>Regenerate Card</a>
+            : card.status === 'deactivated' ? `<button class="btn btn-sm text-white" style="background:var(--rp-green)" onclick="reactivateThisCard()"><i class="bi bi-check-circle me-1"></i>Reactivate Card</button>` : ''}
+          <a href="card-management.php?student=${studentId}" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-arrow-repeat me-1"></i>Regenerate Card</a>
         </div>
         <div class="mt-3 alert alert-warning d-flex gap-2" style="font-size: 0.7rem">
           <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
@@ -511,7 +524,7 @@ function renderCardTab() {
 
 // -- REQUESTS --
 function renderRequests() {
-  const myReqs = Storage.getRequests().filter(r => r.studentId === studentId);
+  const myReqs = history_.requests || [];
   const tbody  = document.getElementById('student-requests-tbody');
   const typeLabels = { 'first-time':'First Card','lost':'Lost Card','damaged':'Damaged','correction':'Correction','expired':'Expired' };
 
@@ -533,7 +546,7 @@ function renderRequests() {
 
 // -- ACTIVITY --
 function renderActivity() {
-  const logs = Storage.getLog().filter(l => (l.target||'').includes(student.regNo) || (l.target||'').includes(student.fullName));
+  const logs = history_.logs || [];
   const list = document.getElementById('student-activity');
 
   if (!logs.length) {
@@ -561,54 +574,36 @@ function renderActivity() {
 }
 
 // -- STATUS CHANGE --
-function applyStatusChange() {
-  const newStatus = document.getElementById('new-status-sel').value;
-  const reason    = document.getElementById('status-reason').value.trim();
-  if (!newStatus) return;
-
-  student.status = newStatus;
-  student.updatedAt = new Date().toISOString();
-  Storage.updateStudent(student);
-  Storage.addLog({
-    id: 'LOG'+Date.now(),
-    adminId: Auth.getCurrentUser()?.id,
-    adminName: Auth.getCurrentUser()?.name,
-    action: `Student Status Changed to ${newStatus}`,
-    target: `${student.fullName} (${student.regNo})${reason ? ' � '+reason : ''}`,
-    category: 'student',
-    createdAt: new Date().toISOString(),
-  });
-
-  bootstrap.Modal.getInstance(document.getElementById('statusModal'))?.hide();
-  Toast.success(`Status updated to "${newStatus}".`);
-  renderHero();
-  renderAcademic();
+async function applyStatusChange() {
+  const status = document.getElementById('new-status-sel').value;
+  const reason = document.getElementById('status-reason').value.trim();
+  if (!status) return;
+  try {
+    await API.students.changeStatus(studentId, { status, reason });
+    bootstrap.Modal.getInstance(document.getElementById('statusModal'))?.hide();
+    Toast.success(`Status updated to "${status}".`);
+    await loadData();
+    renderAll();
+  } catch (e) { Toast.error('Could not update status', e.message); }
 }
 
 async function deactivateThisCard() {
   const ok = await Confirm.show({ title:'Deactivate Card', message:'This card will be deactivated immediately.', confirmText:'Deactivate', type:'danger' });
-  if (!ok || !card) return;
-  Storage.updateCard({ ...card, status:'deactivated' });
-  card = Storage.getCardByStudent(studentId);
-  Storage.addLog({ id:'LOG'+Date.now(), adminId:Auth.getCurrentUser()?.id, adminName:Auth.getCurrentUser()?.name, action:'Card Deactivated', target:`${student.fullName} � Card ${card?.cardNo}`, category:'card', createdAt:new Date().toISOString() });
-  Toast.success('Card deactivated.');
-  renderCardTab();
+  if (ok) await setCardStatus('deactivated');
 }
 
-function reactivateThisCard() {
+function reactivateThisCard() { return setCardStatus('active'); }
+
+async function setCardStatus(status) {
   if (!card) return;
-  Storage.updateCard({ ...card, status:'active' });
-  card = Storage.getCardByStudent(studentId);
-  Toast.success('Card reactivated.');
-  renderCardTab();
+  try {
+    await API.cards.status(card.id, { status });
+    Toast.success(status === 'active' ? 'Card reactivated.' : 'Card deactivated.');
+    await loadData();
+    renderAll();
+  } catch (e) { Toast.error('Could not update card', e.message); }
 }
 
-// ── API Auth Guard ──
-document.addEventListener('DOMContentLoaded', async () => {
-  const _user = await Auth.requireAdmin();
-  if (!_user) return;
-  if (typeof initPage === 'function') initPage(_user);
-});
 </script>
 </body>
 </html>

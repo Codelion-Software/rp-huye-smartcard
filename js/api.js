@@ -38,6 +38,7 @@ const _baseReq = async (method, path, data = null, isMultipart = false) => {
   let res;
   try {
     res = await fetch(url, opts);
+    clearTimeout(timer);
   } catch (e) {
     clearTimeout(timer);
     if (e.name === 'AbortError') throw new ApiError('Request timed out. Server may be busy.', 0);
@@ -49,7 +50,10 @@ const _baseReq = async (method, path, data = null, isMultipart = false) => {
     const isLogin = path === '/auth/admin/login' || path === '/auth/student/login';
     const isLoginPage = window.location.pathname.includes('index.php') || window.location.pathname.endsWith('/rp-huye-smartcard/') || window.location.pathname.endsWith('/rp-huye-smartcard');
     if (!isLogin && !isLoginPage) {
+<<<<<<< HEAD
       clearTimeout(timer);
+=======
+>>>>>>> 0360521 (debugging files all students)
       window.location.href = '/rp-huye-smartcard/index.php';
       return;
     }
@@ -107,7 +111,8 @@ const API = {
 
   /* ── Students ── */
   students: {
-    list:       (params='')   => API.get('/students?' + params),
+    list:       (params='')   => API.get('/students?' + (typeof params === 'string' ? params
+                  : new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v != null)).toString())),
     get:        (id)          => API.get('/students/' + id),
     history:    (id)          => API.get('/students/' + id + '/history'),
     checkReg:   (regNo)       => API.get('/students/check-reg?regNo=' + encodeURIComponent(regNo)),

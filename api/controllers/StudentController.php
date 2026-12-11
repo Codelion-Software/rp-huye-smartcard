@@ -31,7 +31,7 @@ final class StudentController
         if ($st = $req->query('status')) { $cond .= ' AND s.status = ?'; $args[] = $st; }
         if ($cs = $req->query('cardStatus')) {
             if ($cs === 'none') $cond .= " AND NOT EXISTS (SELECT 1 FROM student_cards c WHERE c.student_id = s.id AND c.status='active')";
-            else $cond .= ' AND s.card_status = ?'; $args[] = $cs;
+            else { $cond .= ' AND s.card_status = ?'; $args[] = $cs; }
         }
         if ($q = $req->query('search')) {
             $like = '%' . $q . '%';
@@ -259,7 +259,7 @@ final class StudentController
         $logs = array_map([LogSerializer::class, 'row'], Db::all(
             "SELECT * FROM activity_logs
              WHERE (target_type = 'student' AND target_id = ?)
-                OR (target_type = 'card' AND target_id IN (SELECT CAST(id AS CHAR) FROM student_cards WHERE student_id = ?))
+                OR (target_type = 'card' AND target_id IN (SELECT CAST(id AS CHAR) COLLATE utf8mb4_unicode_ci FROM student_cards WHERE student_id = ?))
              ORDER BY created_at DESC LIMIT 50",
             [(string)$id, $id]
         ));

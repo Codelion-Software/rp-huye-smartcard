@@ -127,7 +127,7 @@ let student = null;
 StudentLayout.init('dashboard');
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!student) { Auth.logout(); return; }
+  if (!student) return;
 
   /* Welcome banner */
   const hour = new Date().getHours();

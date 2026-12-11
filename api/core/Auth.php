@@ -127,6 +127,7 @@ final class Auth
         Db::q("INSERT INTO login_history (user_id, ip_address, user_agent, status) VALUES (?,?,?, 'success')", [$userId, $ip, $ua]);
         Session::regenerate();
         Session::set('user_id', $userId);
+        Session::set('is_student', Db::val("SELECT student_id FROM users WHERE id = ?", [$userId]) !== null);
         self::$user = null;
         return ['success' => true, 'user_id' => $userId];
     }

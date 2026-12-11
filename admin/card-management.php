@@ -350,33 +350,33 @@ let filteredCards = [];
 let cardPage = 1;
 const CARDS_PER_PAGE = 8;
 
-document.addEventListener('DOMContentLoaded', () => {
-  renderCardStats();
-  loadCardsTable();
+let studentResults = [];
 
-  // Check if student pre-selected from URL
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!(await Auth.requireAdmin())) return;
   const params = new URLSearchParams(window.location.search);
+  if (params.get('status')) document.getElementById('filter-card-status').value = params.get('status');
+  await loadCardsTable();
+  renderCardStats();
   if (params.get('student')) {
-    const s = Storage.getStudent(params.get('student'));
-    if (s) { selectStudent(s); }
-  }
-
-  // Check status filter
-  if (params.get('status')) {
-    document.getElementById('filter-card-status').value = params.get('status');
-    filterCards();
+    try { await selectStudent((await API.students.get(params.get('student'))).data); }
+    catch (e) { Toast.error('Could not load student', e.message); }
   }
 });
 
+function cardOf(studentId) {
+  return allCards.find(c => c.studentId === studentId && c.status !== 'replaced') || null;
+}
+
 // -- STATS --
-function renderCardStats() {
-  const cards    = Storage.getCards();
-  const students = Storage.getStudents();
+async function renderCardStats() {
+  let noCard = 0;
+  try { noCard = (await API.students.list('cardStatus=none&perPage=1')).meta.total; } catch (e) { console.error(e); }
   const stats = [
-    { label:'Total Cards',   value:cards.length,                        icon:'bi-credit-card-2-front-fill', cls:'stat-blue' },
-    { label:'Active',        value:cards.filter(c=>c.status==='active').length, icon:'bi-shield-check-fill', cls:'stat-green' },
-    { label:'Expired',       value:cards.filter(c=>c.status==='expired').length, icon:'bi-clock-history', cls:'stat-orange' },
-    { label:'No Card Yet',   value:students.filter(s=>!Storage.getCardByStudent(s.id)).length, icon:'bi-credit-card-fill', cls:'stat-red' },
+    { label:'Total Cards',   value:allCards.length,                                icon:'bi-credit-card-2-front-fill', cls:'stat-blue' },
+    { label:'Active',        value:allCards.filter(c=>c.status==='active').length,  icon:'bi-shield-check-fill', cls:'stat-green' },
+    { label:'Expired',       value:allCards.filter(c=>c.status==='expired').length, icon:'bi-clock-history', cls:'stat-orange' },
+    { label:'No Card Yet',   value:noCard,                                          icon:'bi-credit-card-fill', cls:'stat-red' },
   ];
   document.getElementById('card-stats-row').innerHTML = stats.map(s=>`
     <div class="col-6 col-md-3">
@@ -389,14 +389,14 @@ function renderCardStats() {
 }
 
 // -- STUDENT SEARCH --
-function searchStudentsGen() {
+async function searchStudentsGen() {
   const q = document.getElementById('student-search-gen').value.toLowerCase();
   if (!q || q.length < 2) { document.getElementById('search-results-gen').innerHTML = ''; return; }
-  const results = Storage.getStudents().filter(s =>
-    s.fullName.toLowerCase().includes(q) ||
-    s.regNo.toLowerCase().includes(q) ||
-    s.email.toLowerCase().includes(q)
-  ).slice(0, 8);
+  let results = [];
+  try { results = (await API.students.list({ search: q, perPage: 8 })).data || []; }
+  catch (e) { Toast.error('Search failed', e.message); return; }
+  if (q !== document.getElementById('student-search-gen').value.toLowerCase()) return;
+  studentResults = results;
 
   const container = document.getElementById('search-results-gen');
   if (!results.length) {
@@ -405,15 +405,15 @@ function searchStudentsGen() {
   }
   container.innerHTML = results.map(s => {
     const initials = getInitials(s.fullName);
-    const card = Storage.getCardByStudent(s.id);
+    const card = cardOf(s.id);
     return `
-      <div class="student-search-result" onclick="selectStudent(Storage.getStudent('${s.id}'))">
+      <div class="student-search-result" onclick="selectStudent(studentResults.find(x => x.id === ${s.id}))">
         <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-weight:700;font-size: 0.62rem">
           ${s.photo ? `<img src="${s.photo}" alt="${s.firstName}" onerror="this.parentElement.textContent='${initials}'">` : initials}
         </div>
         <div class="flex-1">
           <div class="fw-600" style="font-size: 0.775rem">${escHtml(s.fullName)}</div>
-          <div class="text-muted" style="font-size: 0.675rem">${s.regNo} � ${Storage.getDeptName(s.deptId).split(' ').slice(0,3).join(' ')}</div>
+          <div class="text-muted" style="font-size: 0.675rem">${s.regNo} � ${s.deptName.split(' ').slice(0,3).join(' ')}</div>
         </div>
         <div>${card ? statusBadge(card.status) : '<span class="badge-status badge-inactive">No Card</span>'}</div>
       </div>`;
@@ -423,18 +423,19 @@ function searchStudentsGen() {
 function selectStudent(student) {
   if (!student) return;
   selectedStudent = student;
+  generatedCard = null;
   document.getElementById('search-results-gen').innerHTML = '';
   document.getElementById('student-search-gen').value = '';
 
   const initials = getInitials(student.fullName);
-  const card = Storage.getCardByStudent(student.id);
+  const card = cardOf(student.id);
   document.getElementById('selected-card').innerHTML = `
     <div class="avatar avatar-md" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-weight:700">
       ${student.photo ? `<img src="${student.photo}" alt="${student.firstName}" onerror="this.parentElement.textContent='${initials}'">` : initials}
     </div>
     <div>
       <div class="fw-600">${escHtml(student.fullName)}</div>
-      <div class="text-muted small">${student.regNo} � ${Storage.getDeptName(student.deptId).split(' ').slice(0,3).join(' ')}</div>
+      <div class="text-muted small">${student.regNo} � ${student.deptName.split(' ').slice(0,3).join(' ')}</div>
       <div class="mt-1">${card ? statusBadge(card.status) : '<span class="badge-status badge-inactive">No Card Yet</span>'}</div>
     </div>`;
   document.getElementById('selected-student-preview').style.display = '';
@@ -520,7 +521,7 @@ function goToStep(n) {
 
 function showReviewStep() {
   const s = selectedStudent;
-  const existing = Storage.getCardByStudent(s.id);
+  const existing = cardOf(s.id);
   const issueDate = new Date().toISOString().split('T')[0];
   const expiry    = new Date(); expiry.setFullYear(expiry.getFullYear()+1);
 
@@ -536,10 +537,10 @@ function showReviewStep() {
     </div>
     ${existing ? `<div class="alert alert-warning d-flex gap-2 align-items-center" style="font-size: 0.7rem"><i class="bi bi-exclamation-triangle-fill"></i>This student already has a card (<strong>${existing.status}</strong>). Generating a new card will replace it.</div>` : ''}
     <div style="font-size: 0.7rem">
-      <div class="detail-row"><div class="detail-label">Department</div><div class="detail-value">${Storage.getDeptName(s.deptId)}</div></div>
-      <div class="detail-row"><div class="detail-label">Programme</div><div class="detail-value">${Storage.getProgName(s.progId)}</div></div>
-      <div class="detail-row"><div class="detail-label">Level</div><div class="detail-value">${Storage.getLevelName(s.level)}</div></div>
-      <div class="detail-row"><div class="detail-label">Academic Year</div><div class="detail-value">${Storage.getYearLabel(s.academicYear)}</div></div>
+      <div class="detail-row"><div class="detail-label">Department</div><div class="detail-value">${s.deptName}</div></div>
+      <div class="detail-row"><div class="detail-label">Programme</div><div class="detail-value">${s.progName}</div></div>
+      <div class="detail-row"><div class="detail-label">Level</div><div class="detail-value">${s.levelName}</div></div>
+      <div class="detail-row"><div class="detail-label">Academic Year</div><div class="detail-value">${s.yearLabel}</div></div>
       <div class="detail-row"><div class="detail-label">Issue Date</div><div class="detail-value">${formatDate(issueDate)}</div></div>
       <div class="detail-row"><div class="detail-label">Valid Until</div><div class="detail-value">${formatDate(expiry.toISOString().split('T')[0])}</div></div>
     </div>`;
@@ -570,54 +571,30 @@ function runGeneration() {
   tick();
 }
 
-function finishGeneration() {
+async function finishGeneration() {
   const s = selectedStudent;
-  const existing = Storage.getCardByStudent(s.id);
-  const issueDate  = new Date().toISOString().split('T')[0];
-  const expiryDate = new Date(); expiryDate.setFullYear(expiryDate.getFullYear()+1);
-  const cardNo     = `RP-H-${new Date().getFullYear()}-${String(Math.floor(Math.random()*90000)+10000)}`;
-  const verifyRef  = QRGen.makeVerifyRef(s.regNo);
-
-  if (existing && existing.status !== 'replaced') {
-    Storage.updateCard({ ...existing, status: 'replaced', replacedAt: new Date().toISOString() });
+  let created;
+  try {
+    try {
+      created = (await API.cards.generate({ studentId: s.id })).data;
+    } catch (e) {
+      if (!/payment/i.test(e.message)) throw e;
+      const reason = (prompt(e.message + '\n\nTo generate without payment (Super Admin or Card Officer only), type the reason:') || '').trim();
+      if (!reason) throw e;
+      created = (await API.cards.generate({ studentId: s.id, waivePayment: true, waiveReason: reason })).data;
+    }
+  } catch (e) {
+    Toast.error('Card not generated', e.message);
+    goToStep(2);
+    return;
   }
-
-  generatedCard = {
-    id:          Storage.newId('CARD'),
-    cardNo,
-    studentId:   s.id,
-    regNo:       s.regNo,
-    verifyRef,
-    issueDate,
-    expiryDate:  expiryDate.toISOString().split('T')[0],
-    status:      'active',
-    generatedBy: Auth.getCurrentUser()?.id,
-    generatedAt: new Date().toISOString(),
-    printedAt:   null,
-    replacedBy:  null,
-    notes:       '',
-  };
-  Storage.addCard(generatedCard);
-  Storage.updateStudent({ ...s, cardStatus: 'active' });
-  if (window.Mailer) Mailer.cardReady(s, generatedCard);
-  Storage.addLog({
-    id: 'LOG'+Date.now(),
-    adminId: Auth.getCurrentUser()?.id,
-    adminName: Auth.getCurrentUser()?.name,
-    action: 'Student Card Generated',
-    target: `${s.fullName} � Card ${cardNo}`,
-    category: 'card',
-    createdAt: new Date().toISOString(),
-  });
-
-  // Update card preview with new data
-  updateCardPreview(s, generatedCard);
-
-  document.getElementById('card-success-msg').textContent = `Card ${cardNo} generated for ${s.fullName}.`;
+  generatedCard = created;
+  await loadCardsTable();
+  renderCardStats();
+  updateCardPreview(s, created);
+  document.getElementById('card-success-msg').textContent = `Card ${created.cardNo} generated for ${s.fullName}.`;
   goToStep(4);
   document.querySelectorAll('#wizard-steps .wizard-step').forEach(el => { el.classList.remove('active'); el.classList.add('done'); });
-  loadCardsTable();
-  renderCardStats();
 }
 
 function resetWizard() {
@@ -630,8 +607,16 @@ function resetWizard() {
 }
 
 // -- CARDS TABLE --
-function loadCardsTable() {
-  allCards = Storage.getCards().slice().reverse();
+async function loadCardsTable() {
+  try {
+    const all = [];
+    for (let page = 1, pages = 1; page <= pages; page++) {
+      const r = await API.cards.list('perPage=100&page=' + page);
+      all.push(...(r.data || []));
+      pages = (r.meta && r.meta.totalPages) || 1;
+    }
+    allCards = all;
+  } catch (e) { Toast.error('Could not load cards', e.message); allCards = []; }
   filteredCards = [...allCards];
   cardPage = 1;
   renderCardsTable();
@@ -641,7 +626,7 @@ function filterCards() {
   const q    = document.getElementById('search-cards').value.toLowerCase();
   const stat = document.getElementById('filter-card-status').value;
   filteredCards = allCards.filter(c => {
-    const student = Storage.getStudent(c.studentId);
+    const student = c.student;
     const matchQ  = !q || c.cardNo.toLowerCase().includes(q) || c.regNo.toLowerCase().includes(q) || (student && student.fullName.toLowerCase().includes(q));
     const matchS  = !stat || c.status === stat;
     return matchQ && matchS;
@@ -660,7 +645,7 @@ function renderCardsTable() {
     return;
   }
   tbody.innerHTML = page.map(c => {
-    const student = Storage.getStudent(c.studentId);
+    const student = c.student;
     const initials = student ? getInitials(student.fullName) : '?';
     return `
       <tr>
@@ -681,43 +666,48 @@ function renderCardsTable() {
         <td>${statusBadge(c.status)}</td>
         <td class="no-export">
           <div class="td-actions">
-            <button class="btn-action btn-action-view" onclick="previewExistingCard('${c.id}')" title="Preview card"><i class="bi bi-eye"></i></button>
-            ${c.status === 'active'
-              ? `<button class="btn-action btn-action-delete" onclick="deactivateCard('${c.id}')" title="Deactivate"><i class="bi bi-slash-circle"></i></button>`
-              : `<button class="btn-action btn-action-view" onclick="reactivateCard('${c.id}')" title="Reactivate" style="background:var(--rp-green-light);color:var(--rp-green)"><i class="bi bi-check-circle"></i></button>`
+            <button class="btn-action btn-action-view" onclick="previewExistingCard(${c.id})" title="Preview card"><i class="bi bi-eye"></i></button>
+            ${!['active','deactivated'].includes(c.status) ? '' : c.status === 'active'
+              ? `<button class="btn-action btn-action-delete" onclick="deactivateCard(${c.id})" title="Deactivate"><i class="bi bi-slash-circle"></i></button>`
+              : `<button class="btn-action btn-action-view" onclick="reactivateCard(${c.id})" title="Reactivate" style="background:var(--rp-green-light);color:var(--rp-green)"><i class="bi bi-check-circle"></i></button>`
             }
           </div>
         </td>
       </tr>`;
   }).join('');
-  buildPagination('cards-pagination', filteredCards.length, CARDS_PER_PAGE, cardPage, (p)=>{cardPage=p;renderCardsTable();});
+  buildPagination('cards-pagination', filteredCards.length, CARDS_PER_PAGE, cardPage, 'goToCardPage');
 }
 
+function goToCardPage(p) { cardPage = p; renderCardsTable(); }
+
 function previewExistingCard(cardId) {
-  const card    = Storage.getCard(cardId);
-  const student = card ? Storage.getStudent(card.studentId) : null;
-  if (!student || !card) { Toast.error('Card data not found.'); return; }
-  selectedStudent = student;
+  const card = allCards.find(c => c.id === cardId);
+  if (!card || !card.student) { Toast.error('Card data not found.'); return; }
+  selectedStudent = card.student;
   generatedCard   = card;
-  updateCardPreview(student, card);
+  updateCardPreview(card.student, card);
   window.scrollTo({ top:0, behavior:'smooth' });
 }
 
 async function deactivateCard(id) {
   const ok = await Confirm.show({ title:'Deactivate Card', message:'This card will be marked as deactivated and will no longer be valid.', confirmText:'Deactivate', type:'danger' });
-  if (!ok) return;
-  Storage.updateCard({ id, status:'deactivated' });
-  Storage.addLog({ id:'LOG'+Date.now(), adminId:Auth.getCurrentUser()?.id, adminName:Auth.getCurrentUser()?.name, action:'Card Deactivated', target:`Card ${id}`, category:'card', createdAt:new Date().toISOString() });
-  Toast.success('Card deactivated.');
-  loadCardsTable();
-  renderCardStats();
+  if (ok) await setCardStatus(id, 'deactivated');
 }
 
-function reactivateCard(id) {
-  Storage.updateCard({ id, status:'active' });
-  Toast.success('Card reactivated.');
-  loadCardsTable();
-  renderCardStats();
+function reactivateCard(id) { return setCardStatus(id, 'active'); }
+
+async function setCardStatus(id, status) {
+  try {
+    await API.cards.status(id, { status });
+    Toast.success(status === 'active' ? 'Card reactivated.' : 'Card deactivated.');
+    await loadCardsTable();
+    renderCardStats();
+  } catch (e) { Toast.error('Could not update card', e.message); }
+}
+
+function recordPrint(printType) {
+  const c = selectedStudent && (generatedCard || cardOf(selectedStudent.id));
+  if (c) API.cards.printRecord(c.id, { printType }).catch(e => console.error(e));
 }
 
 // -- DOWNLOAD / PRINT --
@@ -725,21 +715,15 @@ async function downloadCard() {
   if (!selectedStudent) { Toast.warning('No card selected.'); return; }
   const fname = `RP-Card-${selectedStudent.regNo}.pdf`;
   await CardTemplate.downloadPDF('adm', selectedStudent, fname);
-  if (generatedCard) Storage.updateCard({ ...generatedCard, printedAt: new Date().toISOString() });
+  recordPrint('admin-pdf');
 }
 
 async function printCard() {
   if (!selectedStudent) { Toast.warning('No card selected.'); return; }
   CardTemplate.printCard('adm');
-  if (generatedCard) Storage.updateCard({ ...generatedCard, printedAt: new Date().toISOString() });
+  recordPrint('admin-print');
 }
 
-// ── API Auth Guard ──
-document.addEventListener('DOMContentLoaded', async () => {
-  const _user = await Auth.requireAdmin();
-  if (!_user) return;
-  if (typeof initPage === 'function') initPage(_user);
-});
 </script>
 </body>
 </html>

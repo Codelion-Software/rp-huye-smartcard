@@ -8,12 +8,16 @@ if (empty($_SESSION['user_id'])) {
     exit;
 }
 ?>
+<<<<<<< HEAD
 ﻿<!DOCTYPE html>
+=======
+<!DOCTYPE html>
+>>>>>>> 0360521 (debugging files all students)
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Students � RP Huye SmartCard Admin</title>
+  <title>Students — RP Huye SmartCard Admin</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../css/variables.css">
@@ -147,6 +151,16 @@ if (empty($_SESSION['user_id'])) {
               <option value="Deferred">Deferred</option>
             </select>
           </div>
+          <div class="filter-group" title="Registration approval">
+            <i class="bi bi-shield-check"></i>
+            <select class="form-select" id="filter-registration" onchange="applyFilters()">
+              <option value="">All Registrations</option>
+              <option value="not-started">Not Started</option>
+              <option value="pending">Awaiting Approval</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
           <div class="filter-group" title="Academic Year">
             <i class="bi bi-calendar3"></i>
             <select class="form-select" id="filter-year" onchange="applyFilters()">
@@ -169,7 +183,7 @@ if (empty($_SESSION['user_id'])) {
             <label class="d-flex align-items-center gap-2 text-muted" style="font-size: 0.7rem;cursor:pointer;">
               <input type="checkbox" id="select-all" onchange="toggleSelectAll(this)"> Select All
             </label>
-            <select class="form-select form-select-sm" style="width:auto" id="per-page-sel" onchange="perPage=+this.value;currentPage=1;renderTable()">
+            <select class="form-select form-select-sm" style="width:auto" id="per-page-sel" onchange="perPage=+this.value;currentPage=1;loadStudents()">
               <option value="10">10 / page</option>
               <option value="25">25 / page</option>
               <option value="50">50 / page</option>
@@ -203,6 +217,22 @@ if (empty($_SESSION['user_id'])) {
   </div>
 </div>
 
+<div class="modal fade" id="registrationInviteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Student Registration Invitation</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <p class="text-muted small">Share this one-time link securely with the student. It expires in 7 days and can only be used once.</p>
+        <label class="form-label">Invitation link</label>
+        <div class="input-group mb-3"><input class="form-control" id="registration-invite-link" readonly><button class="btn btn-outline-primary" onclick="copyRegistrationInvite()">Copy</button></div>
+        <label class="form-label">One-time code</label>
+        <input class="form-control" id="registration-invite-code" readonly>
+      </div>
+      <div class="modal-footer"><button class="btn btn-light border" data-bs-dismiss="modal">Done</button></div>
+    </div>
+  </div>
+</div>
+
 <!-- Student Details Modal -->
 <div class="modal fade" id="studentModal" tabindex="-1">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
@@ -211,7 +241,7 @@ if (empty($_SESSION['user_id'])) {
         <h5 class="modal-title"><i class="bi bi-person-badge me-2 text-rp-blue"></i>Student Profile</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <div class="modal-body" id="modal-student-body">Loading�</div>
+      <div class="modal-body" id="modal-student-body">Loading…</div>
       <div class="modal-footer">
         <button class="btn btn-light" data-bs-dismiss="modal">Close</button>
         <button class="btn text-white" id="modal-edit-btn" style="background:var(--rp-yellow)"><i class="bi bi-pencil me-1"></i>Edit</button>
@@ -250,7 +280,7 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/app.js"></script>
 
 <script>
-/* Students list â€“ server-side search/filter/pagination */
+/* Students list – server-side search/filter/pagination */
 let currentPage = 1;
 let perPage = 10;
 let total = 0;
@@ -260,23 +290,45 @@ let _statTotals = { students: 0, activeStudents: 0, graduated: 0 };
 (async () => { if (await Auth.requireAdmin()) init(); })();
 
 async function init() {
-  await Lookups.load();
-  populateFilters();
+  // FIX: a filter problem must never stop the student list from loading
+  try { await populateFilters(); } catch (e) { console.error('Filter load error:', e); }
   const params = new URLSearchParams(location.search);
   if (params.get('status')) document.getElementById('filter-status').value = params.get('status');
-  await loadStudents();
+  if (params.get('search')) document.getElementById('search-students').value = params.get('search');
+  const listLoaded = await loadStudents();
   await renderStats();
+  const wasAdded = params.get('added') === '1';
+  const wasUpdated = params.get('updated') === '1';
+  if (wasAdded || wasUpdated) {
+    const rawRegNo = params.get('search') || '';
+    const regNo = escHtml(rawRegNo || 'Student');
+    const studentIsVisible = Array.isArray(listLoaded)
+      && listLoaded.some(student => String(student.regNo || '').toUpperCase() === rawRegNo.toUpperCase());
+    if (studentIsVisible) {
+      const loginMessage = params.get('login') === '1'
+        ? ' A student login account was created.'
+        : (wasAdded ? ' You can create a registration invitation from this row if needed.' : '');
+      Toast.success(wasAdded ? 'Student added successfully' : 'Student updated successfully', `${regNo} is displayed in the table.${loginMessage}`);
+    } else {
+      Toast.warning('Student saved, but not shown in the table', `The save was confirmed for ${regNo}, but the list did not return this record. Refresh or check the filters.`);
+    }
+    if (rawRegNo) history.replaceState(null, '', 'students.php?search=' + encodeURIComponent(rawRegNo));
+  }
 }
 
-function populateFilters() {
+// FIX: load filter options straight from the API (Lookups.departments was not a list)
+async function populateFilters() {
+  const [dR, aR] = await Promise.all([API.departments(), API.academics()]);
+  const depts = Array.isArray(dR.data) ? dR.data : [];
+  const years = (aR.data && Array.isArray(aR.data.years)) ? aR.data.years : [];
   const deptSel = document.getElementById('filter-dept');
-  Lookups.departments.forEach(d => {
+  depts.forEach(d => {
     const o = document.createElement('option');
-    o.value = d.id; o.textContent = d.code + ' â€“ ' + d.name.split(' ').slice(0,3).join(' ');
+    o.value = d.id; o.textContent = d.code + ' – ' + String(d.name || '').split(' ').slice(0,3).join(' ');
     deptSel.appendChild(o);
   });
   const yrSel = document.getElementById('filter-year');
-  Lookups.academics.years.forEach(y => {
+  years.forEach(y => {
     const o = document.createElement('option');
     o.value = y.id; o.textContent = y.label;
     yrSel.appendChild(o);
@@ -285,26 +337,31 @@ function populateFilters() {
 
 async function loadStudents() {
   const tbody = document.getElementById('students-tbody');
-  tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4"><div class="spinner-border text-primary spinner-border-sm"></div> Loadingâ€¦</td></tr>`;
+  tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4"><div class="spinner-border text-primary spinner-border-sm"></div> Loading…</td></tr>`;
   try {
     const res = await API.students.list({
       page: currentPage, perPage,
       search: document.getElementById('search-students').value.trim(),
       department: document.getElementById('filter-dept').value,
       status: document.getElementById('filter-status').value,
+      registrationStatus: document.getElementById('filter-registration').value,
       year: document.getElementById('filter-year').value,
       cardStatus: document.getElementById('filter-card').value === 'has-card' ? 'active' : (document.getElementById('filter-card').value === 'no-card' ? 'none' : ''),
     });
-    total = res.meta.total;
-    renderTable(res.data);
+    // FIX: accept the list even if the server sends it as an object instead of an array
+    const list = Array.isArray(res.data) ? res.data : Object.values(res.data || {});
+    total = (res.meta && res.meta.total) || list.length;
+    renderTable(list);
+    return list;
   } catch (e) {
     tbody.innerHTML = `<tr><td colspan="9" class="text-center text-danger py-3">${escHtml(e.message)}</td></tr>`;
+    return false;
   }
 }
 
 function applyFilters() { currentPage = 1; loadStudents(); }
 function clearFilters() {
-  ['search-students','filter-dept','filter-status','filter-year','filter-card'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ['search-students','filter-dept','filter-status','filter-registration','filter-year','filter-card'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   applyFilters();
 }
 function goToPage(p) { currentPage = p; loadStudents(); }
@@ -349,15 +406,17 @@ function renderTable(students) {
           </div>
         </td>
         <td><span class="fw-600" style="font-size: 0.75rem">${escHtml(s.regNo)}</span></td>
-        <td style="font-size: 0.7rem">${escHtml(s.deptName.split(' ').slice(0,3).join(' '))}</td>
+        <td style="font-size: 0.7rem">${escHtml(String(s.deptName || '').split(' ').slice(0,3).join(' '))}</td>
         <td style="font-size: 0.7rem">${escHtml(s.levelShort || s.levelName)}</td>
-        <td>${statusBadge(s.status)}</td>
+        <td>${statusBadge(s.status)}${s.registrationStatus !== 'approved' ? `<br><small class="text-muted">${escHtml({pending:'Awaiting approval','not-started':'Not registered',rejected:'Registration rejected'}[s.registrationStatus] || '')}</small>` : ''}</td>
         <td>${hasCard ? statusBadge(s.cardStatus) : '<span class="badge-status badge-inactive">None</span>'}</td>
         <td class="no-export">
           <div class="td-actions">
-            <a href="student-details.html?id=${s.id}" class="btn-action btn-action-view" title="View full profile"><i class="bi bi-eye"></i></a>
-            <a href="add-student.html?edit=${s.id}" class="btn-action btn-action-edit" title="Edit student"><i class="bi bi-pencil"></i></a>
-            <a href="card-management.html?student=${s.id}" class="btn-action btn-action-card" title="Manage card"><i class="bi bi-credit-card"></i></a>
+            <a href="student-details.php?id=${s.id}" class="btn-action btn-action-view" title="View full profile"><i class="bi bi-eye"></i></a>
+            <a href="add-student.php?edit=${s.id}" class="btn-action btn-action-edit" title="Edit student"><i class="bi bi-pencil"></i></a>
+            <a href="card-management.php?student=${s.id}" class="btn-action btn-action-card" title="Manage card"><i class="bi bi-credit-card"></i></a>
+            ${s.registrationStatus === 'pending' ? `<button class="btn-action btn-action-view" onclick="reviewRegistration(${s.id},'approved')" title="Approve registration"><i class="bi bi-check-circle"></i></button><button class="btn-action btn-action-delete" onclick="reviewRegistration(${s.id},'rejected')" title="Reject registration"><i class="bi bi-x-circle"></i></button>` : ''}
+            ${['not-started','rejected'].includes(s.registrationStatus) ? `<button class="btn-action btn-action-view" onclick="createRegistrationInvitation(${s.id})" title="Create registration invitation"><i class="bi bi-send"></i></button>` : ''}
             <button class="btn-action btn-action-delete" onclick="confirmDelete(${s.id})" title="Delete"><i class="bi bi-trash3"></i></button>
           </div>
         </td>
@@ -370,12 +429,12 @@ function renderTable(students) {
 async function renderStats() {
   try {
     const res = await API.students.list({ page: 1, perPage: 100, sort: 'reg_no' });
-    const all = res.data;
-    _statTotals.students = res.meta.total;
+    const all = Array.isArray(res.data) ? res.data : Object.values(res.data || {}); // FIX
+    _statTotals.students = (res.meta && res.meta.total) || all.length;
     _statTotals.activeStudents = all.filter(s => s.status === 'Active').length;
     _statTotals.graduated = all.filter(s => s.status === 'Graduated').length;
-    _statTotals.other = Math.max(0, res.meta.total - _statTotals.activeStudents - _statTotals.graduated);
-  } catch (e) {}
+    _statTotals.other = Math.max(0, _statTotals.students - _statTotals.activeStudents - _statTotals.graduated);
+  } catch (e) { Toast.error('Could not load student statistics', e.message); }
   const stats = [
     { label:'Total', value:_statTotals.students || total, icon:'bi-people-fill', cls:'stat-blue' },
     { label:'Active', value:_statTotals.activeStudents, icon:'bi-person-check-fill', cls:'stat-teal' },
@@ -416,7 +475,7 @@ function clearSelection() {
 }
 
 function bulkGenerateCards() {
-  window.location.href = `bulk-generation.html?students=${Array.from(selectedIds).join(',')}`;
+  window.location.href = `bulk-generation.php?students=${Array.from(selectedIds).join(',')}`;
 }
 
 let deleteTargetId = null;
@@ -433,7 +492,7 @@ document.getElementById('confirm-delete-btn').addEventListener('click', async ()
   const btn = document.getElementById('confirm-delete-btn');
   btn.disabled = true;
   try {
-    await API.students.remove(deleteTargetId);
+    await API.students.delete(deleteTargetId);
     bootstrap.Modal.getInstance(document.getElementById('deleteModal'))?.hide();
     Toast.success('Student deleted successfully.');
     await loadStudents();
@@ -451,8 +510,44 @@ document.getElementById('confirm-delete-btn').addEventListener('click', async ()
   }
 });
 
+async function createRegistrationInvitation(studentId) {
+  try {
+    const r = await API.students.createRegistrationInvitation(studentId);
+    const token = r.data.token;
+    const url = new URL('../register.php', window.location.href);
+    url.searchParams.set('regNo', r.data.regNo);
+    url.searchParams.set('token', token);
+    document.getElementById('registration-invite-link').value = url.href;
+    document.getElementById('registration-invite-code').value = token;
+    new bootstrap.Modal(document.getElementById('registrationInviteModal')).show();
+    await loadStudents();
+  } catch(e) { Toast.error('Could not create registration invitation', e.message); }
+}
+
+async function copyRegistrationInvite() {
+  const field = document.getElementById('registration-invite-link');
+  try {
+    await navigator.clipboard.writeText(field.value);
+    Toast.success('Invitation link copied.');
+  } catch(e) {
+    field.select();
+    Toast.info('Select and copy the invitation link.');
+  }
+}
+
+async function reviewRegistration(studentId, decision) {
+  const adminResponse = decision === 'rejected' ? (prompt('Reason for rejecting this registration:') || '').trim() : '';
+  if (decision === 'rejected' && !adminResponse) { Toast.warning('A rejection reason is required.'); return; }
+  try {
+    await API.students.reviewRegistration(studentId, decision, adminResponse);
+    Toast.success('Student registration ' + decision + '. The student has been notified.');
+    await loadStudents();
+    await renderStats();
+  } catch(e) { Toast.error('Could not review student registration', e.message); }
+}
+
 function exportStudentsCSV() {
-  window.location.href = API.reports.exportUrl('students');
+  window.location.href = API_BASE + '/reports/export?type=students';
   Toast.success('Export started', 'rp-huye students CSV');
 }
 </script>

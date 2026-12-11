@@ -169,6 +169,7 @@ if (empty($_SESSION['user_id'])) {
           <div class="settings-tab" id="tab-roles" style="display:none">
             <div class="form-card">
               <div class="form-card-title"><i class="bi bi-shield-lock"></i>Role Management <span class="badge bg-warning text-dark ms-2" style="font-size:var(--font-size-xxs)">Super Admin Only</span></div>
+<<<<<<< HEAD
               <p class="text-muted" style="font-size:0.775rem">Select which features each role can access. Changes are saved to the database, apply to users immediately, and notify affected administrators.</p>
 
               <!-- Permissions Matrix -->
@@ -192,6 +193,12 @@ if (empty($_SESSION['user_id'])) {
               <div class="table-responsive">
                 <table class="rp-table">
                   <thead><tr><th>Admin Name</th><th>Email</th><th>Current Role</th><th>Assign New Role</th><th></th></tr></thead>
+=======
+              <p class="text-muted" style="font-size:0.775rem">Change the role assigned to each administrator. The role determines what menus and features that admin can access and use.</p>
+              <div class="table-responsive">
+                <table class="rp-table">
+                  <thead><tr><th>Admin Name</th><th>Email</th><th>Current Role</th><th>Assign Role</th><th></th></tr></thead>
+>>>>>>> 0360521 (debugging files all students)
                   <tbody id="roles-tbody"><tr><td colspan="5" class="text-center text-muted small py-3">Loading…</td></tr></tbody>
                 </table>
               </div>
@@ -489,6 +496,7 @@ function showTab(id, btn) {
   if (tab) tab.style.display = '';
   document.querySelectorAll('#settings-tabs .btn').forEach(b => { b.style.background = ''; b.style.color = ''; });
   if (btn) { btn.style.background = 'var(--rp-blue-pale)'; btn.style.color = 'var(--rp-blue)'; btn.style.fontWeight = '600'; }
+<<<<<<< HEAD
   if (id === 'roles' || id === 'admin-users') { loadAdminUsers(); loadPermissionsMatrix(); }
 }
 function showSettingsTab(id, btn) { showTab(id, btn); }
@@ -550,6 +558,15 @@ async function savePermissionsMatrix() {
   } catch(e) { Toast.error('Could not save permissions', e.message); }
 }
 
+=======
+  if (id === 'roles' || id === 'admin-users') loadAdminUsers();
+}
+
+function showSettingsTab(id, btn) { showTab(id, btn); } // alias for old calls
+
+// Keep resetDemoData as a no-op since we use real data
+function resetDemoData() { Toast.info('The system uses only real database data. No demo data to reset.'); }
+>>>>>>> 0360521 (debugging files all students)
 </script>
 </body>
 </html>

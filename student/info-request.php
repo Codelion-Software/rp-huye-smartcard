@@ -70,7 +70,7 @@ const FIELD_LABELS = {
 const FIELD_TYPES = { dob:'date', phone:'tel', email:'email' };
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!student) { Auth.logout(); return; }
+  if (!student) return;
   renderActiveRequest();
   renderHistory();
 });

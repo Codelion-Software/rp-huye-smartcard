@@ -122,7 +122,7 @@ let student = null;
 StudentLayout.init('payment');
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!student) { Auth.logout(); return; }
+  if (!student) return;
   document.getElementById('fee-new').textContent  = (window.CARD_FEES ? CARD_FEES['new-card'] : 2000).toLocaleString() + ' RWF';
   document.getElementById('fee-repl').textContent = (window.CARD_FEES ? CARD_FEES['replacement'] : 3000).toLocaleString() + ' RWF';
   const typeSel = document.getElementById('pay-type');

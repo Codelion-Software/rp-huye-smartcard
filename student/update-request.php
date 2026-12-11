@@ -106,7 +106,7 @@ let newPhoto = null;
 StudentLayout.init('update-request');
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!student) { Auth.logout(); return; }
+  if (!student) return;
 
   /* Pre-fill current values */
   document.getElementById('u-phone').value    = student.phone    || '';
