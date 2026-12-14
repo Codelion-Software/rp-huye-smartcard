@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -89,14 +89,10 @@ async function saveYear() {
   const end   = document.getElementById('y-end').value;
   const isCurrent = document.getElementById('y-current').checked;
   try {
-<<<<<<< HEAD
-    await API.post('/academics/years', { label, startDate: start, endDate: end, isCurrent });
-=======
     const r = await API.post('/academics/years', { label, startDate: start, endDate: end });
     if (isCurrent && r.data?.id) {
       await API.post('/academics/years/' + r.data.id + '/set-current', {});
     }
->>>>>>> 0360521 (debugging files all students)
     Toast.success('Academic year added!', label);
     setTimeout(() => location.href = 'academics.php', 900);
   } catch(e) { Toast.error('Error', e.message); }

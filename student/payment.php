@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -116,122 +116,46 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script>
 <script src="../js/mailer.js"></script><script src="../js/rp-logo-assets.js"></script><script src="../js/student-layout.js"></script>
 <script>
-// Student page – loaded via API (see DOMContentLoaded guard)
-let student = null;
-
 StudentLayout.init('payment');
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (!student) return;
-  document.getElementById('fee-new').textContent  = (window.CARD_FEES ? CARD_FEES['new-card'] : 2000).toLocaleString() + ' RWF';
-  document.getElementById('fee-repl').textContent = (window.CARD_FEES ? CARD_FEES['replacement'] : 3000).toLocaleString() + ' RWF';
-  const typeSel = document.getElementById('pay-type');
-  typeSel.addEventListener('change', updateAmount);
-  updateAmount();
-  refreshStatus();
-  renderHistory();
+let fees = {};
+const METHODS = {'MTN MoMo':'mtn-momo', 'Airtel Money':'airtel-money', 'Bank Transfer':'bank-transfer'};
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!await Auth.requireStudent()) return;
+  await run(async () => {
+    (await API.fees()).data.fees.forEach(f => fees[f.code] = f.amount);
+    $id('fee-new').textContent = fees['new-card'].toLocaleString() + ' RWF';
+    $id('fee-repl').textContent = fees['replacement'].toLocaleString() + ' RWF';
+    $id('pay-type').addEventListener('change', updateAmount);
+    await refresh();
+  });
 });
-
-function updateAmount() {
-  const t = document.getElementById('pay-type').value;
-  document.getElementById('pay-amount').value = ((window.CARD_FEES ? CARD_FEES[t] : 2000) || 2000).toLocaleString() + ' RWF';
+function updateAmount() { $id('pay-amount').value = (fees[$id('pay-type').value] || 0).toLocaleString() + ' RWF'; }
+async function refresh() {
+  const c = (await API.me.card()).data, pays = (await API.me.payments()).data;
+  const pending = pays.find(p => p.status === 'pending');
+  const [cls, icon, title, text, color] = c.hasValidPayment
+    ? ['paid', 'bi-check-circle-fill', 'Card fee paid', 'Your card services are unlocked. This payment covers one card.', 'green']
+    : pending ? ['unpaid', 'bi-hourglass-split', 'Waiting for confirmation', 'Your bank payment ' + pending.refNo + ' must be confirmed by the administration.', 'orange']
+    : ['unpaid', 'bi-x-circle-fill', c.card ? 'Replacement payment required' : 'Card fee not paid', 'Pay the fee to request and download your card.', 'red'];
+  $id('pay-state-icon').className = 'pay-state-icon ' + cls;
+  $id('pay-state-icon').innerHTML = `<i class="bi ${icon}"></i>`;
+  $id('pay-state-title').textContent = title; $id('pay-state-text').textContent = text;
+  $id('pay-status-card').style.borderLeft = `4px solid var(--rp-${color})`;
+  $id('pay-form-card').style.display = c.hasValidPayment || pending ? 'none' : '';
+  $id('pay-type').value = c.card ? 'replacement' : 'new-card'; updateAmount();
+  $id('pay-history').innerHTML = pays.length ? `<div class="table-responsive"><table class="rp-table"><thead><tr><th>Ref</th><th>Type</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead><tbody>${pays.map(p =>
+    `<tr><td>${escHtml(p.refNo)}</td><td>${escHtml(p.typeLabel)}</td><td>${p.amount.toLocaleString()} RWF</td><td>${escHtml(p.methodLabel)}</td><td>${p.paidAt ? formatDate(p.paidAt) : '—'}</td><td>${statusBadge(p.status)}</td></tr>`).join('')}</tbody></table></div>`
+    : '<p class="text-muted small mb-0">No payments recorded yet.</p>';
 }
-
-function refreshStatus() {
-  const valid = Storage.hasValidPayment(student.id);
-  const card  = Storage.getCardByStudent(student.id);
-  const icon  = document.getElementById('pay-state-icon');
-  const title = document.getElementById('pay-state-title');
-  const text  = document.getElementById('pay-state-text');
-  const form  = document.getElementById('pay-form-card');
-
-  if (valid) {
-    icon.className = 'pay-state-icon paid';
-    icon.innerHTML = '<i class="bi bi-check-circle-fill"></i>';
-    title.textContent = 'Card fee paid';
-    text.textContent = 'Your card services (request, download, print) are unlocked. This payment covers one card issuance.';
-    document.getElementById('pay-status-card').style.borderLeft = '4px solid var(--rp-green)';
-    form.style.display = 'none';
-  } else if (card) {
-    icon.className = 'pay-state-icon unpaid';
-    icon.innerHTML = '<i class="bi bi-exclamation-circle-fill"></i>';
-    title.textContent = 'Replacement payment required';
-    text.textContent = 'You already received your first card. A new payment is required for a replacement (lost / damaged / expired).';
-    document.getElementById('pay-status-card').style.borderLeft = '4px solid var(--rp-orange)';
-    form.style.display = '';
-    document.getElementById('pay-type').value = 'replacement';
-    updateAmount();
-  } else {
-    icon.className = 'pay-state-icon unpaid';
-    icon.innerHTML = '<i class="bi bi-x-circle-fill"></i>';
-    title.textContent = 'Card fee not paid';
-    text.textContent = 'Card requests, downloads and printing are locked until the card fee is paid.';
-    document.getElementById('pay-status-card').style.borderLeft = '4px solid var(--rp-red)';
-    form.style.display = '';
-  }
+async function makePayment() {
+  const method = METHODS[document.querySelector('input[name="pay-method"]:checked')?.value] || 'mtn-momo';
+  await run(async () => {
+    const p = (await API.me.pay({type: $id('pay-type').value, method, channelRef: $id('pay-ref-input').value.trim() || null})).data;
+    Toast.success('Payment recorded', 'Ref: ' + p.refNo);
+    $id('pay-ref-input').value = '';
+    await refresh();
+  });
 }
-
-function makePayment() {
-  const method = document.querySelector('input[name="pay-method"]:checked')?.value || 'MTN MoMo';
-  const type    = document.getElementById('pay-type').value;
-  const amount  = (window.CARD_FEES ? CARD_FEES[type] : 2000) || 2000;
-
-  const n = Storage.getPayments().length + 1;
-  const payment = {
-    id: Storage.newId('PAY'),
-    refNo: 'RCP-' + new Date().getFullYear() + '-' + String(10000 + n),
-    studentId: student.id, regNo: student.regNo,
-    type, amount, method,
-    status: 'completed',
-    paidAt: new Date().toISOString(),
-    usedForCard: null, consumedAt: null,
-    channelRef: document.getElementById('pay-ref-input').value.trim(),
-  };
-  Storage.addPayment(payment);
-  Storage.addLog({ id: 'LOG' + Date.now(), adminId: 'SYSTEM', adminName: 'Payment Gateway', action: 'Card Fee Paid', target: `${student.fullName} (${student.regNo}) â€“ ${amount.toLocaleString()} RWF via ${method}`, category: 'payment', createdAt: new Date().toISOString() });
-
-  if (window.Mailer) Mailer.paymentReceived(student, payment);
-
-  Toast.success('Payment successful!', `Ref: ${payment.refNo} â€“ ${amount.toLocaleString()} RWF`);
-  refreshStatus();
-  renderHistory();
-  document.getElementById('pay-ref-input').value = '';
-}
-
-function renderHistory() {
-  const mine = Storage.getPaymentsFor(student.id);
-  const el = document.getElementById('pay-history');
-  if (!mine.length) {
-    el.innerHTML = '<p class="text-muted mb-0" style="font-size: var(--font-size-xs)">No payments recorded yet.</p>';
-    return;
-  }
-  el.innerHTML = `
-    <div class="table-responsive">
-      <table class="rp-table">
-        <thead><tr><th>Ref</th><th>Type</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead>
-        <tbody>
-          ${mine.map(p => `
-          <tr>
-            <td class="fw-600">${escHtml(p.refNo)}</td>
-            <td>${p.type === 'replacement' ? 'Replacement' : 'New Card'}</td>
-            <td class="fw-700" style="color:var(--rp-green)">${p.amount.toLocaleString()} RWF</td>
-            <td>${escHtml(p.method)}</td>
-            <td>${formatDate(p.paidAt)}</td>
-            <td>${p.usedForCard ? '<span class="badge-status badge-completed">Used</span>' : '<span class="badge-status badge-active">Available</span>'}</td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>`;
-}
-
-// ── API Student Guard ──
-document.addEventListener('DOMContentLoaded', async function _apiGuard() {
-  document.removeEventListener('DOMContentLoaded', _apiGuard);
-  const _u = await Auth.requireStudent();
-  if (!_u) return;
-  student = _u;
-  if (typeof initPage === 'function') initPage(student);
-});
 </script>
 <style>
 .pay-state-icon { width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0; }

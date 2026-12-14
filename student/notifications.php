@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -66,90 +66,27 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/rp-logo-assets.js"></script>
 <script src="../js/student-layout.js"></script>
 <script>
-// Student page – loaded via API (see DOMContentLoaded guard)
-let student = null;
-let currentTab = 'all';
-
 StudentLayout.init('notifications');
-
-document.addEventListener('DOMContentLoaded', () => {
-  renderNotifs();
-  updateUnreadBadge();
+let currentTab = 'all';
+document.addEventListener('DOMContentLoaded', async () => {
+  if (await Auth.requireStudent()) await run(renderNotifs);
 });
-
-const catIcons  = { 'card-ready':'bi-credit-card-fill','request-update':'bi-arrow-repeat','registration':'bi-person-check-fill','announcement':'bi-megaphone-fill' };
-const catColors = { 'card-ready':'var(--rp-blue)','request-update':'var(--rp-teal)','registration':'var(--rp-yellow)','announcement':'var(--rp-purple)' };
-
 function showTab(tab) {
   currentTab = tab;
-  document.getElementById('tab-all').classList.toggle('active',    tab === 'all');
-  document.getElementById('tab-unread').classList.toggle('active', tab === 'unread');
-  renderNotifs();
+  $id('tab-all').classList.toggle('active', tab === 'all'); $id('tab-unread').classList.toggle('active', tab === 'unread');
+  run(renderNotifs);
 }
-
-function renderNotifs() {
-  let notifs = Notifications.getForUser(student?.id||'', student?.deptId||'');
-  if (currentTab === 'unread') notifs = notifs.filter(n => !n.readBy.includes(student?.id||''));
-  const container = document.getElementById('notif-list-container');
-
-  if (!notifs.length) {
-    container.innerHTML = `
-      <div class="sp-empty py-5">
-        <div class="sp-empty-icon"><i class="bi bi-bell-slash"></i></div>
-        <h5>${currentTab==='unread' ? 'No unread notifications' : 'No notifications yet'}</h5>
-      </div>`;
-    return;
-  }
-
-  container.innerHTML = notifs.map(n => {
-    const unread = !n.readBy.includes(student?.id||'');
-    const icon   = catIcons[n.category]  || 'bi-megaphone-fill';
-    const color  = catColors[n.category] || 'var(--rp-blue)';
-    return `
-      <div class="notif-row${unread?' unread':''}" onclick="readNotif('${n.id}',this)">
-        <div class="notif-icon-wrap" style="background:${color}22;color:${color}"><i class="bi ${icon}"></i></div>
-        <div class="flex-1">
-          <div class="notif-title">${unread ? '<span class="badge bg-primary me-1" style="font-size: 0.52rem">NEW</span>' : ''}${escHtml(n.title)}</div>
-          <div class="notif-body">${escHtml(n.message)}</div>
-          <div class="notif-time">${formatTimeAgo(n.sentAt)}</div>
-        </div>
-      </div>`;
-  }).join('');
+async function renderNotifs() {
+  const list = (await API.me.notifications(currentTab)).data || [];
+  const unread = (await API.me.unreadCount()).data.count;
+  updateBadge('unread-count-badge', unread);
+  $id('notif-list-container').innerHTML = list.length ? list.map(n => `<div class="notif-row${n.isRead ? '' : ' unread'}" onclick="readNotif(${n.id})"><div class="flex-1">
+    <div class="notif-title">${n.isRead ? '' : '<span class="badge bg-primary me-1">NEW</span>'}${escHtml(n.title)}</div>
+    <div class="notif-body">${escHtml(n.message)}</div><div class="notif-time">${formatTimeAgo(n.sentAt)}</div></div></div>`).join('')
+    : '<div class="sp-empty py-5"><h5>No notifications</h5></div>';
 }
-
-function updateUnreadBadge() {
-  const notifs = Notifications.getForUser(student?.id||'', student?.deptId||'');
-  const unread = notifs.filter(n => !n.readBy.includes(student?.id||'')).length;
-  const badge  = document.getElementById('unread-count-badge');
-  if (badge) {
-    badge.textContent = unread;
-    badge.style.display = unread > 0 ? '' : 'none';
-  }
-}
-
-function readNotif(id, el) {
-  Storage.markNotifRead(id, student?.id||'');
-  el.classList.remove('unread');
-  el.querySelector('.badge')?.remove();
-  updateUnreadBadge();
-}
-
-function markAllRead() {
-  Notifications.getForUser(student?.id||'', student?.deptId||'')
-    .forEach(n => Storage.markNotifRead(n.id, student?.id||''));
-  Toast.success('All notifications marked as read.');
-  renderNotifs();
-  updateUnreadBadge();
-}
-
-// ── API Student Guard ──
-document.addEventListener('DOMContentLoaded', async function _apiGuard() {
-  document.removeEventListener('DOMContentLoaded', _apiGuard);
-  const _u = await Auth.requireStudent();
-  if (!_u) return;
-  student = _u;
-  if (typeof initPage === 'function') initPage(student);
-});
+async function readNotif(id) { await run(async () => { await API.me.markRead(id); await renderNotifs(); }); }
+async function markAllRead() { await run(async () => { await API.me.markAllRead(); Toast.success('All marked as read.'); await renderNotifs(); }); }
 </script>
 </body>
 </html>

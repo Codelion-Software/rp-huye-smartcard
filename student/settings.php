@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -145,14 +145,6 @@ async function changePwd() {
     ['s-cur-pwd','s-new-pwd','s-conf-pwd'].forEach(id => document.getElementById(id).value = '');
     Toast.success('Password changed successfully!');
   } catch(e) { Toast.error('Password change failed', e.message); }
-<<<<<<< HEAD
-}
-  if (nw !== conf) { Toast.error('Passwords do not match.'); return; }
-  if (nw.length < 8) { Toast.warning('Password must be at least 8 characters.'); return; }
-  ['s-cur-pwd','s-new-pwd','s-conf-pwd'].forEach(id => document.getElementById(id).value = '');
-  Toast.success('Password changed! (Demo only)');
-=======
->>>>>>> 0360521 (debugging files all students)
 }
 
 // ── API Student Guard ──

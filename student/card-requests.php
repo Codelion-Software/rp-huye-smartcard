@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -101,129 +101,42 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/rp-logo-assets.js"></script>
 <script src="../js/student-layout.js"></script>
 <script>
-// Student page – loaded via API (see DOMContentLoaded guard)
-let student = null;
-
 StudentLayout.init('card-requests');
-
-document.addEventListener('DOMContentLoaded', () => {
-  /* Payment gate banner */
-  if (!Storage.hasValidPayment(student?.id)) {
-    const btn = document.querySelector('[data-bs-target="#newRequestModal"]');
-    if (btn) {
-      btn.removeAttribute('data-bs-toggle');
-      btn.removeAttribute('data-bs-target');
-      btn.addEventListener('click', e => {
-        e.preventDefault();
-        Toast.warning('Payment required', 'Please pay the card fee before submitting a card request.');
-        window.location.href = 'payment.php';
-      });
+const typeLabels = {'first-time':'First Card','lost':'Lost Card','damaged':'Damaged','correction':'Correction','expired':'Expired'};
+let mine = [];
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!await Auth.requireStudent()) return;
+  await run(async () => {
+    if (!(await API.me.card()).data.hasValidPayment) {
+      $id('requests-list').insertAdjacentHTML('beforebegin', '<div class="alert alert-warning small">You must pay the card fee before a new request can be sent. <a href="payment.php" class="fw-700">Pay now →</a></div>');
     }
-    const payBanner = document.createElement('div');
-    payBanner.className = 'alert alert-warning d-flex gap-2 mb-3';
-    payBanner.style.fontSize = 'var(--font-size-xs)';
-    payBanner.innerHTML = '<i class="bi bi-lock-fill flex-shrink-0 mt-1"></i><div>Card requests are locked until the card fee is paid. <a href="payment.php" class="fw-700">Pay now →</a></div>';
-    document.querySelector('.student-main').insertBefore(payBanner, document.querySelector('.student-main').firstElementChild.nextElementSibling);
-  }
-  renderRequests();
+    await renderRequests();
+  });
 });
-
-const typeLabels = { 'first-time':'First Card','lost':'Lost Card','damaged':'Damaged','correction':'Correction','expired':'Expired' };
-
-function renderRequests() {
-  const myReqs = Storage.getRequests().filter(r => r.studentId === student?.id).reverse();
-  const list   = document.getElementById('requests-list');
-
-  if (!myReqs.length) {
-    list.innerHTML = `
-      <div class="sp-card">
-        <div class="sp-empty">
-          <div class="sp-empty-icon"><i class="bi bi-inbox"></i></div>
-          <h5>No Requests Yet</h5>
-          <p>You haven't submitted any card requests yet.</p>
-          <button class="btn text-white" style="background:var(--rp-blue)" data-bs-toggle="modal" data-bs-target="#newRequestModal">
-            <i class="bi bi-plus-circle me-1"></i>Submit First Request
-          </button>
-        </div>
-      </div>`;
-    return;
-  }
-
-  list.innerHTML = myReqs.map(r => `
-    <div class="sp-card mb-3 overflow-hidden">
-      <div class="d-flex align-items-center justify-content-between px-3 py-2" style="background:#f8f9fb;border-bottom:1px solid var(--border-light)">
-        <div class="d-flex align-items-center gap-2">
-          <span class="fw-700 text-rp-blue" style="font-size: 0.8rem">${r.refNo}</span>
-          <span class="badge bg-secondary bg-opacity-10 text-secondary" style="font-size: 0.62rem">${typeLabels[r.type]||r.type}</span>
-        </div>
-        ${statusBadge(r.status)}
-      </div>
-      <div class="p-3">
-        <div class="request-tracker mb-3">
-          ${['pending','review','approved','processing','completed'].map((step,i) => {
-            const doneMap = { completed:5, processing:4, approved:3, review:2, 'under-review':2, pending:1, rejected:0 };
-            const cur = doneMap[r.status] || 1;
-            const n   = i + 1;
-            const cls = n < cur ? 'done' : n === cur ? 'active' : '';
-            const lbl = ['Submitted','Under Review','Approved','Processing','Completed'];
-            return `<div class="tracker-step ${cls}"><div class="ts-dot"><i class="bi ${n<=cur?'bi-check-lg':'bi-clock'}"></i></div><div class="ts-label">${lbl[i]}</div></div>`;
-          }).join('')}
-        </div>
-        <div class="detail-row" style="font-size: 0.725rem"><div class="detail-label">Reason</div><div class="detail-value">${escHtml(r.reason)}</div></div>
-        <div class="detail-row" style="font-size: 0.725rem"><div class="detail-label">Submitted</div><div class="detail-value">${formatTimeAgo(r.submittedAt)}</div></div>
-        ${r.adminResponse ? `<div class="detail-row" style="font-size: 0.725rem"><div class="detail-label">Admin Response</div><div class="detail-value fw-600" style="color:var(--rp-teal)">${escHtml(r.adminResponse)}</div></div>` : ''}
-        <button class="btn btn-sm btn-light border mt-2" onclick="viewDetail('${r.id}')"><i class="bi bi-eye me-1"></i>Details</button>
-      </div>
-    </div>`).join('');
+async function renderRequests() {
+  mine = (await API.me.cardRequests()).data;
+  $id('requests-list').innerHTML = mine.length ? mine.map(r => `<div class="sp-card mb-3 p-3">
+    <div class="d-flex justify-content-between"><strong>${escHtml(r.refNo)} · ${escHtml(typeLabels[r.type] || r.type)}</strong>${statusBadge(r.status)}</div>
+    ${detail('Reason', r.reason)}${detail('Submitted', formatDateTime(r.submittedAt))}${r.adminResponse ? detail('Admin response', r.adminResponse) : ''}
+    <button class="btn btn-sm btn-light border mt-2" onclick="viewDetail(${r.id})">Details</button></div>`).join('')
+    : '<div class="sp-card p-4 text-center">You have not submitted any card requests yet.</div>';
 }
-
-function submitRequest() {
-  if (!student) return;
-  const type   = document.getElementById('req-type').value;
-  const reason = document.getElementById('req-reason').value.trim();
+async function submitRequest() {
+  const type = $id('req-type').value, reason = $id('req-reason').value.trim();
   if (!type || !reason) { Toast.warning('Request type and reason are required.'); return; }
-
-  const req = {
-    id: Storage.newId('REQ'),
-    refNo: 'CREQ-'+new Date().getFullYear()+'-'+String(Storage.getRequests().length + 100).slice(-4),
-    studentId: student.id, regNo: student.regNo,
-    type, reason,
-    description: document.getElementById('req-desc').value.trim(),
-    status: 'pending', submittedAt: new Date().toISOString(),
-    reviewedAt:null, reviewedBy:null, adminResponse:'', supportDoc:null,
-  };
-  Storage.addRequest(req);
-  if (window.Mailer) Mailer.cardRequestReceived(student, req);
-  bootstrap.Modal.getInstance(document.getElementById('newRequestModal'))?.hide();
-  document.getElementById('req-type').value = '';
-  document.getElementById('req-reason').value = '';
-  document.getElementById('req-desc').value = '';
-  Toast.success('Request submitted!', `Reference: ${req.refNo}`);
-  renderRequests();
+  await run(async () => {
+    const r = await API.post('/me/card-requests', {type, reason, description: $id('req-desc').value.trim()});
+    modal('newRequestModal').hide();
+    $id('req-type').value = $id('req-reason').value = $id('req-desc').value = '';
+    Toast.success('Request submitted!', 'Reference: ' + r.data.refNo);
+    await renderRequests();
+  });
 }
-
 function viewDetail(id) {
-  const r = Storage.getRequest(id);
-  if (!r) return;
-  document.getElementById('req-detail-body').innerHTML = `
-    <div class="mb-3"><strong class="text-rp-blue">${r.refNo}</strong> ${statusBadge(r.status)}</div>
-    <div class="detail-row"><div class="detail-label">Type</div><div class="detail-value">${typeLabels[r.type]||r.type}</div></div>
-    <div class="detail-row"><div class="detail-label">Reason</div><div class="detail-value">${escHtml(r.reason)}</div></div>
-    <div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">${escHtml(r.description||'�')}</div></div>
-    <div class="detail-row"><div class="detail-label">Submitted</div><div class="detail-value">${formatDateTime(r.submittedAt)}</div></div>
-    ${r.reviewedAt ? `<div class="detail-row"><div class="detail-label">Reviewed</div><div class="detail-value">${formatDateTime(r.reviewedAt)}</div></div>` : ''}
-    ${r.adminResponse ? `<div class="detail-row"><div class="detail-label">Admin Response</div><div class="detail-value fw-600" style="color:var(--rp-teal)">${escHtml(r.adminResponse)}</div></div>` : ''}`;
-  new bootstrap.Modal(document.getElementById('reqDetailModal')).show();
+  const r = mine.find(x => x.id === id);
+  $id('req-detail-body').innerHTML = `<div class="mb-2"><strong>${escHtml(r.refNo)}</strong> ${statusBadge(r.status)}</div>${detail('Type', typeLabels[r.type] || r.type)}${detail('Reason', r.reason)}${detail('Description', r.description)}${detail('Submitted', formatDateTime(r.submittedAt))}${detail('Admin response', r.adminResponse)}`;
+  modal('reqDetailModal').show();
 }
-
-// ── API Student Guard ──
-document.addEventListener('DOMContentLoaded', async function _apiGuard() {
-  document.removeEventListener('DOMContentLoaded', _apiGuard);
-  const _u = await Auth.requireStudent();
-  if (!_u) return;
-  student = _u;
-  if (typeof initPage === 'function') initPage(student);
-});
 </script>
 </body>
 </html>

@@ -61,7 +61,7 @@ const Auth = {
     this._user = null;
     const path = window.location.pathname;
     const isSubDir = path.includes('/admin/') || path.includes('/student/');
-    window.location.href = '/rp-huye-smartcard/index.php';
+    window.location.href = APP_BASE + 'index.php';
   },
 
   /* ── Page guards ── */
@@ -75,12 +75,14 @@ const Auth = {
     const user = await this.loadMe();
     if (!user || !user.isAdmin) {
       hidePageLoader && hidePageLoader();
-      window.location.href = '/rp-huye-smartcard/index.php';
+      window.location.href = APP_BASE + 'index.php';
       return null;
     }
     if (permission && !this.hasPermission(permission)) {
       /* Still show the page but guard renders will hide restricted controls */
     }
+    /* user is known now: fill in top bar, badges and notifications */
+    if (window.initTopbarUserMenu) { initTopbarUserMenu(); populateNotifDropdown(); }
     return user;
   },
 
@@ -92,7 +94,7 @@ const Auth = {
     const user = await this.loadMe();
     if (!user || user.isAdmin) {
       hidePageLoader && hidePageLoader();
-      window.location.href = '/rp-huye-smartcard/index.php';
+      window.location.href = APP_BASE + 'index.php';
       return null;
     }
     return user.student || user;

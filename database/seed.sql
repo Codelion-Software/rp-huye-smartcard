@@ -322,7 +322,7 @@ INSERT IGNORE INTO faq_items (id, question, answer, sort_order, is_active) VALUE
 -- CARD TEMPLATE SETTINGS
 -- =============================================================
 
-INSERT IGNORE INTO card_template_settings (setting_key, setting_val, description) VALUES
+INSERT IGNORE INTO card_template_settings (setting_key, setting_value, description) VALUES
   ('card_width_in',   '3.375', 'Card physical width in inches (CR-80 standard)'),
   ('card_height_in',  '2.125', 'Card physical height in inches'),
   ('card_color_top',  '#0d2137', 'Top gradient color on card front'),

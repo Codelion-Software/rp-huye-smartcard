@@ -73,7 +73,13 @@ final class StudentSerializer
     {
         if (!$url) return null;
         if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) return $url;
-        return rtrim((string)Env::get('APP_URL', ''), '/') . '/api/' . ltrim($url, '/');
+        return self::apiBase() . '/' . ltrim($url, '/');
+    }
+
+    /* URL path of the api folder, whatever the project folder is called */
+    public static function apiBase(): string
+    {
+        return rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
     }
 
     public static function iso(?string $dt): ?string
@@ -179,7 +185,7 @@ final class UpdateSerializer
             'studentName' => $s['fullName'] ?? '',
             'deptName' => $s['deptName'] ?? '',
             'changes' => $map,
-            'photo' => $photo ? (str_starts_with((string)$photo, 'http') ? $photo : rtrim((string)Env::get('APP_URL', ''), '/') . '/api/' . $photo) : null,
+            'photo' => $photo ? (str_starts_with((string)$photo, 'http') ? $photo : StudentSerializer::apiBase() . '/' . $photo) : null,
             'reason' => (string)($r['reason'] ?? ''),
             'status' => $r['status'],
             'reviewedBy' => $r['reviewed_by'] !== null ? (int)$r['reviewed_by'] : null,

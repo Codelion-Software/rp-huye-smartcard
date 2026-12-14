@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -113,7 +113,7 @@ async function loadLogs() {
   } catch(e){Toast.error('Could not load logs',e.message);}
 }
 function applyLogFilter(){logPage=1;loadLogs();}
-function exportLogs(){window.open('/rp-huye-smartcard/api/reports/export?type=logs&format=csv','_blank');}
+function exportLogs(){window.open('../api/reports/export?type=logs&format=csv','_blank');}
 </script>
 </body>
 </html>

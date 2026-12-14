@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -161,187 +161,83 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/api.js"></script>
 <script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script>
 <script>
-// Guard loaded asynchronously in DOMContentLoaded – see bottom of script
-let filteredBulkStudents = [];
-let selectedBulkIds = new Set();
+let students = [], cards = [], shown = [];
+const picked = new Set();
 
-document.addEventListener('DOMContentLoaded', () => {
-  populateBulkFilters();
-  applyBulkFilters();
-
-  // Pre-select from URL
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('students')) {
-    params.get('students').split(',').forEach(id => selectedBulkIds.add(id));
-    updateBulkSummary();
-  }
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!await guardAdmin('generate-card')) return;
+  await run(async () => {
+    await Lookups.load();
+    Lookups.departments().forEach(d => $id('bulk-filter-dept').add(new Option(d.code + ' – ' + d.name, d.id)));
+    Lookups.programmes().forEach(p => $id('bulk-filter-prog').add(new Option(p.code + ' – ' + p.name, p.id)));
+    (Lookups.academics().years || []).forEach(y => $id('bulk-filter-year').add(new Option(y.label, y.id)));
+    await reload();
+    (new URLSearchParams(location.search).get('students') || '').split(',').filter(Boolean).forEach(i => picked.add(+i));
+    renderBulk();
+  });
 });
-
-function populateBulkFilters() {
-  const deptSel = document.getElementById('bulk-filter-dept');
-  Storage.getDepts().forEach(d => deptSel.add(new Option(d.code+' � '+d.name.split(' ').slice(0,3).join(' '), d.id)));
-  const progSel = document.getElementById('bulk-filter-prog');
-  Storage.getProgs().forEach(p => progSel.add(new Option(p.code+' � '+p.name.split(' ').slice(0,4).join(' '), p.id)));
-  const yearSel = document.getElementById('bulk-filter-year');
-  Storage.getAcademics().years.forEach(y => yearSel.add(new Option(y.label, y.id)));
-}
-
-function applyBulkFilters() {
-  const dept = document.getElementById('bulk-filter-dept').value;
-  const prog = document.getElementById('bulk-filter-prog').value;
-  const year = document.getElementById('bulk-filter-year').value;
-  const card = document.getElementById('bulk-filter-card').value;
-  filteredBulkStudents = Storage.getStudents().filter(s => {
-    if (dept && s.deptId !== dept) return false;
-    if (prog && s.progId !== prog) return false;
-    if (year && s.academicYear !== year) return false;
-    if (card) {
-      const hasCard = !!Storage.getCardByStudent(s.id);
-      const isExpired = hasCard && Storage.getCardByStudent(s.id)?.status === 'expired';
-      if (card === 'no-card' && hasCard && !isExpired) return false;
-      if (card === 'expired' && !isExpired) return false;
-      if (card === 'has-card' && !hasCard) return false;
-    }
-    return true;
-  });
-  renderBulkTable();
-}
-
-function clearBulkFilters() {
-  ['bulk-filter-dept','bulk-filter-prog','bulk-filter-year','bulk-filter-card'].forEach(id => document.getElementById(id).value='');
+async function reload() {
+  students = await allRows(x => API.students.list(x));
+  cards = await allRows(x => API.cards.list(x));
   applyBulkFilters();
 }
-
-function renderBulkTable() {
-  const tbody = document.getElementById('bulk-students-tbody');
-  document.getElementById('bulk-table-heading').textContent = `${filteredBulkStudents.length} students`;
-  if (!filteredBulkStudents.length) {
-    tbody.innerHTML = `<tr><td colspan="3" class="text-center text-muted small py-3">No students match the filter.</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = filteredBulkStudents.map(s => {
-    const initials = getInitials(s.fullName);
-    const card = Storage.getCardByStudent(s.id);
-    const checked = selectedBulkIds.has(s.id) ? 'checked' : '';
-    return `
-      <tr>
-        <td><input type="checkbox" class="bulk-row-check" value="${s.id}" ${checked} onchange="toggleBulkSelect('${s.id}',this.checked)"></td>
-        <td>
-          <div class="student-row-info">
-            <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size: 0.6rem;font-weight:700">
-              ${s.photo ? `<img src="${s.photo}" alt="" onerror="this.parentElement.textContent='${initials}'">` : initials}
-            </div>
-            <div><div class="student-name" style="font-size: 0.7rem">${escHtml(s.fullName)}</div><div class="student-id">${s.regNo}</div></div>
-          </div>
-        </td>
-        <td>${card ? statusBadge(card.status) : '<span class="badge-status badge-inactive">None</span>'}</td>
-      </tr>`;
-  }).join('');
-  updateBulkSummary();
-}
-
-function toggleBulkSelect(id, checked) {
-  if (checked) selectedBulkIds.add(id); else selectedBulkIds.delete(id);
-  updateBulkSummary();
-}
-
-function toggleBulkAll(cb) {
-  filteredBulkStudents.forEach(s => {
-    if (cb.checked) selectedBulkIds.add(s.id); else selectedBulkIds.delete(s.id);
+const cardOf = id => cards.find(c => c.studentId === id && c.status !== 'replaced');
+function applyBulkFilters() {
+  const d = +$id('bulk-filter-dept').value, p = +$id('bulk-filter-prog').value, y = +$id('bulk-filter-year').value, c = $id('bulk-filter-card').value;
+  shown = students.filter(s => {
+    const card = cardOf(s.id);
+    return (!d || s.deptId === d) && (!p || s.progId === p) && (!y || s.academicYearId === y)
+      && (!c || (c === 'no-card' && !card) || (c === 'expired' && card?.status === 'expired') || (c === 'has-card' && card));
   });
-  document.querySelectorAll('.bulk-row-check').forEach(c => c.checked = cb.checked);
-  updateBulkSummary();
+  renderBulk();
 }
-
-function selectAllFiltered()   { filteredBulkStudents.forEach(s => selectedBulkIds.add(s.id));    document.querySelectorAll('.bulk-row-check').forEach(c=>c.checked=true);  updateBulkSummary(); }
-function clearBulkSelection()  { filteredBulkStudents.forEach(s => selectedBulkIds.delete(s.id)); document.querySelectorAll('.bulk-row-check').forEach(c=>c.checked=false); updateBulkSummary(); }
-
-function updateBulkSummary() {
-  const selected = Array.from(selectedBulkIds).map(id => Storage.getStudent(id)).filter(Boolean);
-  const noCard   = selected.filter(s => !Storage.getCardByStudent(s.id)).length;
-  const expired  = selected.filter(s => { const c=Storage.getCardByStudent(s.id); return c&&c.status==='expired'; }).length;
-  const active   = selected.filter(s => { const c=Storage.getCardByStudent(s.id); return c&&c.status==='active'; }).length;
-
-  document.getElementById('bulk-selected-count').textContent = selectedBulkIds.size;
-  document.getElementById('sum-selected').textContent = selected.length;
-  document.getElementById('sum-no-card').textContent  = noCard;
-  document.getElementById('sum-expired').textContent  = expired;
-  document.getElementById('sum-active').textContent   = active;
-  document.getElementById('btn-generate-count').textContent = selected.length;
-  document.getElementById('btn-bulk-generate').disabled = selected.length === 0;
+function clearBulkFilters() { ['dept','prog','year','card'].forEach(k => $id('bulk-filter-' + k).value = ''); applyBulkFilters(); }
+function renderBulk() {
+  $id('bulk-table-heading').textContent = shown.length + ' students';
+  $id('bulk-students-tbody').innerHTML = shown.length ? shown.map(s => `<tr>
+    <td><input type="checkbox" ${picked.has(s.id) ? 'checked' : ''} onchange="toggleBulkSelect(${s.id},this.checked)"></td>
+    <td><div class="student-name">${escHtml(s.fullName)}</div><div class="student-id">${escHtml(s.regNo)}</div></td>
+    <td>${cardOf(s.id) ? statusBadge(cardOf(s.id).status) : '<span class="badge-status badge-inactive">None</span>'}</td></tr>`).join('') : emptyRow(3, 'No students match the filter.');
+  summary();
 }
+function summary() {
+  const sel = students.filter(s => picked.has(s.id));
+  $id('bulk-selected-count').textContent = $id('sum-selected').textContent = $id('btn-generate-count').textContent = sel.length;
+  $id('sum-no-card').textContent = sel.filter(s => !cardOf(s.id)).length;
+  $id('sum-expired').textContent = sel.filter(s => cardOf(s.id)?.status === 'expired').length;
+  $id('sum-active').textContent = sel.filter(s => cardOf(s.id)?.status === 'active').length;
+  $id('btn-bulk-generate').disabled = !sel.length;
+}
+function toggleBulkSelect(id, on) { on ? picked.add(id) : picked.delete(id); summary(); }
+function toggleBulkAll(cb) { shown.forEach(s => cb.checked ? picked.add(s.id) : picked.delete(s.id)); renderBulk(); }
+function selectAllFiltered() { shown.forEach(s => picked.add(s.id)); renderBulk(); }
+function clearBulkSelection() { picked.clear(); $id('bulk-select-all-cb').checked = false; renderBulk(); }
 
 async function startBulkGeneration() {
-  const ids = Array.from(selectedBulkIds);
-  if (!ids.length) { Toast.warning('No students selected.'); return; }
-  const ok = await Confirm.show({ title:'Bulk Card Generation', message:`Generate cards for ${ids.length} selected student(s)? Existing cards will be replaced.`, confirmText:'Generate', type:'info' });
-  if (!ok) return;
-
-  document.getElementById('btn-bulk-generate').disabled = true;
-  document.getElementById('bulk-progress-panel').style.display = '';
-  document.getElementById('bulk-results-panel').style.display  = 'none';
-
-  const generatedCards = [];
-  for (let i = 0; i < ids.length; i++) {
-    const s = Storage.getStudent(ids[i]);
-    if (!s) continue;
-
-    // Show progress
-    const pct = Math.round(((i+1)/ids.length)*100);
-    document.getElementById('bulk-progress-bar').style.width = pct + '%';
-    document.getElementById('bulk-progress-text').textContent = `${i+1} / ${ids.length} cards generated`;
-
-    const stage = document.createElement('div');
-    stage.className = 'progress-stage done';
-    stage.innerHTML = `<i class="stage-icon bi bi-check-circle-fill" style="color:var(--rp-green)"></i><span style="font-size: 0.7rem">${escHtml(s.fullName)} � ${s.regNo}</span>`;
-    document.getElementById('bulk-stages-list').prepend(stage);
-
-    // Generate card
-    await new Promise(r => setTimeout(r, 120)); // simulate delay
-
-    const existing = Storage.getCardByStudent(s.id);
-    if (existing) Storage.updateCard({ ...existing, status:'replaced' });
-
-    const issueDate  = new Date().toISOString().split('T')[0];
-    const expiryDate = new Date(); expiryDate.setFullYear(expiryDate.getFullYear()+1);
-    const card = {
-      id: Storage.newId('CARD'),
-      cardNo: `RP-H-${new Date().getFullYear()}-${String(10000+i+Math.floor(Math.random()*1000)).slice(1)}`,
-      studentId: s.id, regNo: s.regNo,
-      verifyRef: `VRF-${s.regNo}-${Date.now().toString(36).toUpperCase()}`,
-      issueDate, expiryDate: expiryDate.toISOString().split('T')[0],
-      status: 'active', generatedBy: Auth.getCurrentUser()?.id,
-      generatedAt: new Date().toISOString(),
-    };
-    Storage.addCard(card);
-    generatedCards.push({ s, card });
+  const ids = [...picked];
+  if (!ids.length) return;
+  if (!await Confirm.show({title:'Bulk Card Generation', message:`Generate cards for ${ids.length} student(s)? Students who have not paid will be skipped.`, confirmText:'Generate', type:'info'})) return;
+  const data = {studentIds: ids};
+  /* Super Admin / Card Officer may waive payment, with a written reason */
+  if (['super-admin','card-officer'].includes(Auth.getCurrentUser().role)) {
+    const reason = prompt('To generate WITHOUT payment, type a reason. Leave empty to require payment.');
+    if (reason && reason.trim()) { data.waivePayment = true; data.waiveReason = reason.trim(); }
   }
-
-  Storage.addLog({ id:'LOG'+Date.now(), adminId:Auth.getCurrentUser()?.id, adminName:Auth.getCurrentUser()?.name, action:'Bulk Cards Generated', target:`${ids.length} student cards`, category:'card', createdAt:new Date().toISOString() });
-
-  setTimeout(() => {
-    document.getElementById('bulk-progress-panel').style.display = 'none';
-    document.getElementById('bulk-results-panel').style.display  = '';
-    document.getElementById('bulk-done-msg').textContent = `${generatedCards.length} cards generated successfully on ${formatDate(new Date().toISOString())}.`;
-    document.getElementById('bulk-result-tbody').innerHTML = generatedCards.map(({s,card}) => `
-      <tr>
-        <td><div class="student-name">${escHtml(s.fullName)}</div><div class="student-id">${s.regNo}</div></td>
-        <td style="font-size: 0.7rem">${card.cardNo}</td>
-        <td style="font-size: 0.7rem">${formatDate(card.issueDate)}</td>
-        <td>${statusBadge('active')}</td>
-      </tr>`).join('');
-    Toast.success('Bulk generation complete!', `${generatedCards.length} cards generated.`);
-    selectedBulkIds.clear();
-    updateBulkSummary();
-  }, 300);
+  $id('btn-bulk-generate').disabled = true;
+  await run(async () => {
+    const res = (await API.cards.bulk(data)).data;
+    picked.clear(); await reload();
+    const failed = res.failed || [];
+    $id('bulk-results-panel').style.display = '';
+    $id('bulk-done-msg').textContent = `${ids.length - failed.length} card(s) generated, ${failed.length} skipped.`;
+    $id('bulk-result-tbody').innerHTML = ids.map(id => {
+      const s = students.find(x => x.id === id), f = failed.find(x => x.studentId === id), c = cardOf(id);
+      return `<tr><td>${escHtml(s?.fullName || id)}</td><td>${f ? '—' : escHtml(c?.cardNo || '')}</td><td>${f || !c ? '—' : formatDate(c.issueDate)}</td>
+        <td>${f ? `<span class="text-danger small">${escHtml(f.reason)}</span>` : statusBadge('active')}</td></tr>`;
+    }).join('');
+  });
+  summary();
 }
-
-// ── API Auth Guard ──
-document.addEventListener('DOMContentLoaded', async () => {
-  const _user = await Auth.requireAdmin();
-  if (!_user) return;
-  if (typeof initPage === 'function') initPage(_user);
-});
 </script>
 </body>
 </html>

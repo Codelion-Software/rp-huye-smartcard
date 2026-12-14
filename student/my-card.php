@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -121,107 +121,40 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/card-template.js"></script>
 <script src="../js/student-layout.js"></script>
 <script>
-// Student page – loaded via API (see DOMContentLoaded guard)
-let student = null;
-let card = null;
-
 StudentLayout.init('my-card');
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (!student) return;
-
-  card = Storage.getCardByStudent(student.id);
-  const paid = Storage.hasValidPayment(student.id);
-
-  if (!card) {
-    document.getElementById('no-card-panel').style.display = '';
-    // Show payment warning if not paid
-    if (!paid) {
-      const warn = document.createElement('div');
-      warn.className = 'alert alert-warning d-flex gap-2 mb-3';
-      warn.style.fontSize = 'var(--font-size-xs)';
-      warn.innerHTML = '<i class="bi bi-exclamation-triangle-fill flex-shrink-0 mt-1"></i><div>You have not paid the card fee. <a href="payment.php" class="fw-700">Pay now</a> to unlock card requests and downloads.</div>';
-      document.getElementById('no-card-panel').prepend(warn);
-    }
-    return;
-  }
-
-  document.getElementById('card-panel').style.display = '';
-  populateCard(paid);
-
-  if (window.location.hash === '#download') {
-    setTimeout(() => downloadMyCard(paid), 800);
-  }
+let student = null, card = null, paid = false;
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!await Auth.requireStudent()) return;
+  await run(async () => {
+    const d = (await API.me.card()).data;
+    student = d.student; card = d.card;
+    /* a payment already used to issue this card also unlocks it */
+    paid = d.hasValidPayment || (await API.me.payments()).data.some(p => card && p.usedForCard === card.id) || !!card?.notes?.startsWith('Payment waived');
+    if (!card) { $id('no-card-panel').style.display = ''; return; }
+    $id('card-panel').style.display = '';
+    const valid = card.status === 'active' && new Date(card.expiryDate) >= new Date();
+    const pill = $id('student-card-status-pill');
+    pill.className = 'card-status-indicator ' + (valid ? 'valid' : 'expired');
+    pill.textContent = valid ? 'Valid' : 'Expired/Inactive';
+    CardTemplate.render($id('student-canvas-mount'), student, card, 'stu');
+    const qr = $id('s-qr-enlarged'); if (qr) { qr.innerHTML = ''; QRGen.generate(qr, card.verifyRef, {width:140, height:140}); }
+    if ($id('s-verify-ref')) $id('s-verify-ref').textContent = card.verifyRef;
+    if ($id('s-card-info-rows')) $id('s-card-info-rows').innerHTML = [['Card Number', card.cardNo], ['Issue Date', formatDate(card.issueDate)], ['Expiry Date', formatDate(card.expiryDate)], ['Card Status', card.status], ['Verification Ref', card.verifyRef]].map(([l, v]) => detail(l, v)).join('');
+    if (location.hash === '#download') setTimeout(downloadMyCard, 800);
+  });
 });
-
-function populateCard(paid) {
-  const expiryDate = new Date(card.expiryDate);
-  const isExpired  = expiryDate < new Date();
-
-  const pill = document.getElementById('student-card-status-pill');
-  pill.className = `card-status-indicator ${card.status==='active' && !isExpired ? 'valid' : 'expired'}`;
-  pill.innerHTML = `<span>${card.status==='active' && !isExpired ? 'Valid' : 'Expired/Inactive'}</span>`;
-
-  CardTemplate.render(document.getElementById('student-canvas-mount'), student, card, 'stu');
-
-  const qrLarge = document.getElementById('s-qr-enlarged');
-  if (qrLarge) { qrLarge.innerHTML = ''; QRGen.generate(qrLarge, card.verifyRef, { width:140, height:140 }); }
-  const refEl = document.getElementById('s-verify-ref');
-  if (refEl) refEl.textContent = card.verifyRef;
-
-  const infoRows = document.getElementById('s-card-info-rows');
-  if (infoRows) {
-    infoRows.innerHTML = [
-      ['Card Number',      card.cardNo],
-      ['Issue Date',       formatDate(card.issueDate)],
-      ['Expiry Date',      formatDate(card.expiryDate)],
-      ['Card Status',      card.status],
-      ['Verification Ref', card.verifyRef],
-    ].map(([l,v])=>`<div class="detail-row"><div class="detail-label">${escHtml(l)}</div><div class="detail-value">${escHtml(String(v))}</div></div>`).join('');
-  }
-
-  /* Payment gate: lock download/print if no valid payment */
-  if (!paid) {
-    const gateHtml = `
-      <div class="alert alert-warning d-flex gap-2" style="font-size:var(--font-size-xs)">
-        <i class="bi bi-lock-fill flex-shrink-0 mt-1"></i>
-        <div><strong>Download & Print locked.</strong> You must pay the card fee before downloading or printing your card.
-        <a href="payment.php" class="fw-700 ms-1">Pay now →</a></div>
-      </div>`;
-    document.querySelectorAll('.card-flip-btn[onclick*="download"], .card-flip-btn[onclick*="print"], .d-grid .btn[onclick*="download"], .d-grid .btn[onclick*="print"]').forEach(btn => {
-      btn.disabled = true;
-      btn.classList.add('disabled');
-      btn.title = 'Payment required';
-    });
-    const grid = document.querySelector('#card-panel .d-grid');
-    if (grid) grid.insertAdjacentHTML('beforebegin', gateHtml);
-  }
-}
-
 function flipCard() { CardTemplate.flip('stu'); }
-async function downloadMyCard(paid) {
-  if (paid === false || (paid === undefined && !Storage.hasValidPayment(student.id))) {
-    Toast.warning('Payment required', 'Please pay the card fee before downloading.'); return;
-  }
-  if (!card) { Toast.warning('No card to download.'); return; }
-  await CardTemplate.downloadPDF('stu', student, `RP-Card-${student.regNo}.pdf`);
+function allowed() {
+  if (!card) { Toast.warning('No card yet.'); return false; }
+  if (!paid) { Toast.warning('Payment required', 'Please pay the card fee first.'); return false; }
+  return true;
 }
-async function printMyCard(paid) {
-  if (paid === false || (paid === undefined && !Storage.hasValidPayment(student.id))) {
-    Toast.warning('Payment required', 'Please pay the card fee before printing.'); return;
-  }
-  if (!card) { Toast.warning('No card to print.'); return; }
-  CardTemplate.printCard('stu');
+async function downloadMyCard() {
+  if (allowed()) await run(async () => { await CardTemplate.downloadPDF('stu', student, `RP-Card-${student.regNo}.pdf`); await API.me.printRecord(); });
 }
-
-// ── API Student Guard ──
-document.addEventListener('DOMContentLoaded', async function _apiGuard() {
-  document.removeEventListener('DOMContentLoaded', _apiGuard);
-  const _u = await Auth.requireStudent();
-  if (!_u) return;
-  student = _u;
-  if (typeof initPage === 'function') initPage(student);
-});
+async function printMyCard() {
+  if (allowed()) await run(async () => { CardTemplate.printCard('stu'); await API.me.printRecord(); });
+}
 </script>
 </body>
 </html>

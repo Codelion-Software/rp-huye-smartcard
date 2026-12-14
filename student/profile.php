@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -92,81 +92,22 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/rp-logo-assets.js"></script>
 <script src="../js/student-layout.js"></script>
 <script>
-// Student page – loaded via API (see DOMContentLoaded guard)
-let student = null;
-
 StudentLayout.init('profile');
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (!student) return;
-
-  const photoEl = document.getElementById('profile-photo-big');
-  if (student.photo) {
-    photoEl.innerHTML = `<img src="${student.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.parentElement.textContent='${getInitials(student.fullName)}'">`;
-  } else {
-    photoEl.textContent = getInitials(student.fullName);
-  }
-
-  document.getElementById('pf-name').textContent         = student.fullName;
-  document.getElementById('pf-regno').textContent        = student.regNo;
-  document.getElementById('pf-status-badge').innerHTML   = statusBadge(student.status);
-  document.getElementById('pf-quick-info').innerHTML     = `
-    <div class="mb-1 fw-600">${Storage.getDeptName(student.deptId).split(' ').slice(0,3).join(' ')}</div>
-    <div class="mb-1">${Storage.getProgName(student.progId)}</div>
-    <div>${Storage.getLevelName(student.level)} · ${Storage.getYearLabel(student.academicYear)}</div>`;
-
-  const dr = (label, value) =>
-    `<div class="detail-row"><div class="detail-label">${escHtml(label)}</div><div class="detail-value">${escHtml(String(value||'—'))}</div></div>`;
-
-  document.getElementById('personal-details').innerHTML =
-    dr('Full Name',    student.fullName)      +
-    dr('Gender',       student.gender)        +
-    dr('Date of Birth',formatDate(student.dob)) +
-    dr('Nationality',  student.nationality)   +
-    dr('Email',        student.email)         +
-    dr('Phone',        student.phone)         +
-    dr('Address',      student.address||'—');
-
-  document.getElementById('academic-details').innerHTML =
-    dr('Registration No',       student.regNo)                       +
-    dr('College',               'Huye College')                      +
-    dr('Department',            Storage.getDeptName(student.deptId)) +
-    dr('Programme',             Storage.getProgName(student.progId)) +
-    dr('Level',                 Storage.getLevelName(student.level)) +
-    dr('Academic Year',         Storage.getYearLabel(student.academicYear)) +
-    dr('Intake',                student.intake||'—')                 +
-    dr('Admission Date',        formatDate(student.admissionDate))   +
-    dr('Expected Graduation',   formatDate(student.graduationDate))  +
-    dr('Sponsorship',           student.sponsorship||'—')            +
-    dr('Academic Status',       student.status);
-
-  document.getElementById('emergency-details').innerHTML =
-    dr('Contact Name',  student.emergencyName||'—')  +
-    dr('Contact Phone', student.emergencyPhone||'—');
-
-  /* Pending update request banner */
-  const pending = Storage.getPendingStudentUpdate ? Storage.getPendingStudentUpdate(student.id) : null;
-  const pendEl = document.getElementById('pf-pending-update');
-  if (pending && pendEl) {
-    pendEl.innerHTML = `
-      <div class="rounded p-2" style="background:var(--rp-orange-light);border-left:3px solid var(--status-pending)">
-        <div style="font-size: var(--font-size-xxs);color:var(--rp-orange)">
-          <i class="bi bi-hourglass-split me-1"></i>Update request <strong>${escHtml(pending.refNo)}</strong> is pending admin approval.
-          <a href="update-request.php" style="color:var(--rp-blue)">View details</a>
-        </div>
-      </div>`;
-  }
-});
-
-
-
-// ── API Student Guard ──
-document.addEventListener('DOMContentLoaded', async function _apiGuard() {
-  document.removeEventListener('DOMContentLoaded', _apiGuard);
-  const _u = await Auth.requireStudent();
-  if (!_u) return;
-  student = _u;
-  if (typeof initPage === 'function') initPage(student);
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!await Auth.requireStudent()) return;
+  await run(async () => {
+    const s = (await API.me.profile()).data;
+    $id('profile-photo-big').innerHTML = s.photo ? `<img src="${escHtml(s.photo)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : escHtml(getInitials(s.fullName));
+    $id('pf-name').textContent = s.fullName; $id('pf-regno').textContent = s.regNo;
+    $id('pf-status-badge').innerHTML = statusBadge(s.status);
+    $id('pf-quick-info').innerHTML = [s.deptName, s.progName, s.levelName + ' · ' + s.yearLabel].map(x => `<div class="mb-1">${escHtml(x)}</div>`).join('');
+    const rows = list => list.map(([l, v]) => detail(l, v)).join('');
+    $id('personal-details').innerHTML = rows([['Full Name', s.fullName], ['Gender', s.gender], ['Date of Birth', formatDate(s.dob)], ['Nationality', s.nationality], ['Email', s.email], ['Phone', s.phone], ['Address', s.address]]);
+    $id('academic-details').innerHTML = rows([['Registration No', s.regNo], ['College', 'Huye College'], ['Department', s.deptName], ['Programme', s.progName], ['Level', s.levelName], ['Academic Year', s.yearLabel], ['Intake', s.intake], ['Admission Date', formatDate(s.admissionDate)], ['Sponsorship', s.sponsorship], ['Academic Status', s.status]]);
+    $id('emergency-details').innerHTML = rows([['Contact Name', s.emergencyName], ['Contact Phone', s.emergencyPhone]]);
+    const p = (await API.me.updateRequests()).data.find(u => u.status === 'pending');
+    if (p && $id('pf-pending-update')) $id('pf-pending-update').innerHTML = `<div class="alert alert-warning small">Update request <strong>${escHtml(p.refNo)}</strong> is pending admin approval.</div>`;
+  });
 });
 </script>
 </body>

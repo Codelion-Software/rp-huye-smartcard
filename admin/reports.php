@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -123,153 +123,54 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/api.js"></script>
 <script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script>
 <script>
-// Guard loaded asynchronously in DOMContentLoaded – see bottom of script
-let barChart, pieChart;
+let barChart, pieChart, students = [];
 const palette = ['#1565C0','#00897B','#43A047','#F9A825','#E53935','#7B1FA2','#F57C00','#0288D1'];
 
-document.addEventListener('DOMContentLoaded', () => {
-  const deptSel = document.getElementById('report-dept');
-  Storage.getDepts().forEach(d => deptSel.add(new Option(d.code+' � '+d.name.split(' ').slice(0,3).join(' '), d.id)));
-  const yearSel = document.getElementById('report-year');
-  Storage.getAcademics().years.forEach(y => yearSel.add(new Option(y.label, y.id)));
-  renderStats();
-  renderReport();
-});
-
-function renderStats() {
-  const students = Storage.getStudents();
-  const cards    = Storage.getCards();
-  const requests = Storage.getRequests();
-  const stats = [
-    { label:'Total Students',    value:students.length, icon:'bi-people-fill', cls:'stat-blue' },
-    { label:'Total Cards',       value:cards.length,    icon:'bi-credit-card-2-front-fill', cls:'stat-teal' },
-    { label:'Active Cards',      value:cards.filter(c=>c.status==='active').length, icon:'bi-shield-check-fill', cls:'stat-green' },
-    { label:'Total Requests',    value:requests.length, icon:'bi-inbox-fill', cls:'stat-yellow' },
-  ];
-  document.getElementById('report-stats-row').innerHTML = stats.map(s=>`<div class="col-6 col-md-3"><div class="stat-card ${s.cls}"><div class="stat-icon"><i class="bi ${s.icon}"></i></div><div class="stat-value">${s.value}</div><div class="stat-label">${s.label}</div></div></div>`).join('');
-}
-
-function getFilteredStudents() {
-  const dept = document.getElementById('report-dept').value;
-  const year = document.getElementById('report-year').value;
-  return Storage.getStudents().filter(s => (!dept||s.deptId===dept) && (!year||s.academicYear===year));
-}
-
-function renderReport() {
-  const type = document.getElementById('report-type').value;
-  const students = getFilteredStudents();
-  const cards    = Storage.getCards();
-  const requests = Storage.getRequests();
-
-  let labels = [], values = [], tableData = [], thead = '', title = '';
-
-  switch (type) {
-    case 'students-dept': {
-      title = 'Students by Department';
-      Storage.getDepts().forEach(d => {
-        const count = students.filter(s=>s.deptId===d.id).length;
-        labels.push(d.code); values.push(count);
-        tableData.push([d.code, d.name, count, Storage.getProgs().filter(p=>p.deptId===d.id).length]);
-      });
-      thead = '<tr><th>Code</th><th>Department</th><th>Students</th><th>Programmes</th></tr>';
-      break;
-    }
-    case 'students-prog': {
-      title = 'Students by Programme';
-      Storage.getProgs().forEach(p => {
-        const count = students.filter(s=>s.progId===p.id).length;
-        labels.push(p.code); values.push(count);
-        tableData.push([p.code, p.name, Storage.getDeptName(p.deptId).split(' ').slice(0,2).join(' '), count]);
-      });
-      thead = '<tr><th>Code</th><th>Programme</th><th>Department</th><th>Students</th></tr>';
-      break;
-    }
-    case 'students-year': {
-      title = 'Students by Academic Year';
-      Storage.getAcademics().years.forEach(y => {
-        const count = students.filter(s=>s.academicYear===y.id).length;
-        labels.push(y.label); values.push(count);
-        tableData.push([y.label, count, y.current?'Current':'']);
-      });
-      thead = '<tr><th>Year</th><th>Students</th><th>Current</th></tr>';
-      break;
-    }
-    case 'students-status': {
-      title = 'Students by Status';
-      ['Active','Inactive','Suspended','Graduated','Deferred'].forEach(st => {
-        const count = students.filter(s=>s.status===st).length;
-        labels.push(st); values.push(count);
-        tableData.push([st, count, students.length ? Math.round((count/students.length)*100)+'%' : '0%']);
-      });
-      thead = '<tr><th>Status</th><th>Count</th><th>Percentage</th></tr>';
-      break;
-    }
-    case 'cards-status': {
-      title = 'Cards by Status';
-      ['active','expired','deactivated','lost','replaced'].forEach(st => {
-        const count = cards.filter(c=>c.status===st).length;
-        labels.push(st.charAt(0).toUpperCase()+st.slice(1)); values.push(count);
-        tableData.push([st, count]);
-      });
-      thead = '<tr><th>Status</th><th>Count</th></tr>';
-      break;
-    }
-    case 'requests-type': {
-      title = 'Card Requests by Type';
-      const typeLabels = { 'first-time':'First Card','lost':'Lost','damaged':'Damaged','correction':'Correction','expired':'Expired' };
-      Object.entries(typeLabels).forEach(([key, label]) => {
-        const count = requests.filter(r=>r.type===key).length;
-        labels.push(label); values.push(count);
-        tableData.push([label, count, requests.filter(r=>r.type===key&&r.status==='completed').length]);
-      });
-      thead = '<tr><th>Type</th><th>Total</th><th>Completed</th></tr>';
-      break;
-    }
-  }
-
-  document.getElementById('report-chart-title').textContent = title;
-  document.getElementById('report-table-title').textContent  = title;
-  document.getElementById('report-thead').innerHTML = thead;
-  document.getElementById('report-tbody').innerHTML = tableData.map(row=>`<tr>${row.map(c=>`<td style="font-size: 0.775rem">${escHtml(String(c))}</td>`).join('')}</tr>`).join('');
-
-  renderCharts(labels, values, palette);
-}
-
-function renderCharts(labels, values, colors) {
-  if (barChart) barChart.destroy();
-  if (pieChart) pieChart.destroy();
-
-  const barCtx = document.getElementById('reportChart')?.getContext('2d');
-  if (barCtx) barChart = new Chart(barCtx, {
-    type:'bar',
-    data:{ labels, datasets:[{ data:values, backgroundColor: colors.slice(0,labels.length), borderRadius:6, borderSkipped:false }] },
-    options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10},stepSize:1}} } }
-  });
-
-  const pieCtx = document.getElementById('reportPie')?.getContext('2d');
-  if (pieCtx) pieChart = new Chart(pieCtx, {
-    type:'doughnut',
-    data:{ labels, datasets:[{ data:values, backgroundColor:colors.slice(0,labels.length), borderWidth:2, borderColor:'#fff' }] },
-    options:{ responsive:true, cutout:'60%', plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:8}}} }
-  });
-}
-
-function clearReportFilters() {
-  document.getElementById('report-dept').value = '';
-  document.getElementById('report-year').value = '';
-  renderReport();
-}
-
-function exportCurrentReport() {
-  exportTableToCSV('report-data-table', `rp-report-${document.getElementById('report-type').value}.csv`);
-}
-
-// ── API Auth Guard ──
 document.addEventListener('DOMContentLoaded', async () => {
-  const _user = await Auth.requireAdmin();
-  if (!_user) return;
-  if (typeof initPage === 'function') initPage(_user);
+  if (!await guardAdmin('view-reports')) return;
+  await run(async () => {
+    await Lookups.load();
+    Lookups.departments().forEach(d => $id('report-dept').add(new Option(d.code + ' – ' + d.name, d.id)));
+    (Lookups.academics().years || []).forEach(y => $id('report-year').add(new Option(y.label, y.id)));
+    students = await allRows(x => API.students.list(x));
+    const t = (await API.reports.dashboard()).data?.totals || {}, cards = (await API.reports.cardsByStatus()).data || {};
+    const sum = o => Object.values(o || {}).reduce((a, b) => a + Number(b), 0);
+    const cardTotal = Array.isArray(cards.values) ? sum(cards.values) : sum(cards);
+    statCards('report-stats-row', [['Total Students', students.length, 'bi-people-fill', 'stat-blue'],
+      ['Total Cards', cardTotal, 'bi-credit-card-2-front-fill', 'stat-teal'],
+      ['Active Cards', (t.cardsByStatus || {}).active ?? '–', 'bi-shield-check-fill', 'stat-green'],
+      ['Total Requests', sum(t.requestsByStatus), 'bi-inbox-fill', 'stat-yellow']]);
+    await renderReport();
+  });
 });
+async function renderReport() {
+  const type = $id('report-type').value, dept = +$id('report-dept').value, year = +$id('report-year').value;
+  const list = students.filter(s => (!dept || s.deptId === dept) && (!year || s.academicYearId === year));
+  const group = key => list.reduce((m, s) => (m[s[key]] = (m[s[key]] || 0) + 1, m), {});
+  const titles = {'students-dept':['Students by Department','Department','deptName'], 'students-prog':['Students by Programme','Programme','progName'],
+    'students-year':['Students by Academic Year','Academic Year','yearLabel'], 'students-status':['Students by Status','Status','status'],
+    'cards-status':['Cards by Status','Status'], 'requests-type':['Requests by Type','Type']};
+  const [title, head, key] = titles[type] || titles['students-dept'];
+  await run(async () => {
+    let map;
+    if (key) map = group(key);
+    else {
+      const d = (await (type === 'cards-status' ? API.reports.cardsByStatus() : API.reports.requestsByType())).data;
+      map = d.labels ? Object.fromEntries(d.labels.map((l, i) => [l, d.values[i]])) : d;
+    }
+    const labels = Object.keys(map), values = Object.values(map);
+    $id('report-chart-title').textContent = $id('report-table-title').textContent = title;
+    $id('report-thead').innerHTML = `<tr><th>${head}</th><th>Count</th></tr>`;
+    $id('report-tbody').innerHTML = labels.length ? labels.map((l, i) => `<tr><td>${escHtml(l)}</td><td>${escHtml(String(values[i]))}</td></tr>`).join('') : emptyRow(2, 'No data');
+    if (typeof Chart === 'undefined') return;
+    barChart?.destroy(); pieChart?.destroy();
+    const data = {labels, datasets:[{data: values, backgroundColor: palette}]};
+    if ($id('reportChart')) barChart = new Chart($id('reportChart'), {type:'bar', data, options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}});
+    if ($id('reportPie')) pieChart = new Chart($id('reportPie'), {type:'doughnut', data, options:{plugins:{legend:{position:'bottom'}}}});
+  });
+}
+function clearReportFilters() { $id('report-dept').value = $id('report-year').value = ''; renderReport(); }
+function exportCurrentReport() { exportTableToCSV('report-data-table', 'rp-report-' + $id('report-type').value + '.csv'); }
 </script>
 </body>
 </html>

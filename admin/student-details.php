@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -479,11 +479,7 @@ function renderCardTab() {
         <h6 class="fw-700 mb-3">Card Preview</h6>
         <div id="detail-canvas-mount" style="margin:0 auto;overflow:hidden"></div>
         <div class="d-flex gap-2 justify-content-center mt-3 flex-wrap">
-<<<<<<< HEAD
-          <a href="card-management.html?student=${studentId}" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-credit-card me-1"></i>Manage Card</a>
-=======
           <a href="card-management.php?student=${studentId}" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-credit-card me-1"></i>Manage Card</a>
->>>>>>> 0360521 (debugging files all students)
           <a href="qr-verification.php" class="btn btn-sm text-white" style="background:var(--rp-teal)"><i class="bi bi-qr-code-scan me-1"></i>Verify QR</a>
         </div>
       </div>

@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -99,169 +99,55 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script>
 <script src="../js/rp-logo-assets.js"></script><script src="../js/student-layout.js"></script>
 <script>
-// Student page – loaded via API (see DOMContentLoaded guard)
-let student = null;
-let newPhoto = null;
-
 StudentLayout.init('update-request');
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (!student) return;
-
-  /* Pre-fill current values */
-  document.getElementById('u-phone').value    = student.phone    || '';
-  document.getElementById('u-email').value    = student.email    || '';
-  document.getElementById('u-address').value  = student.address || '';
-  document.getElementById('u-ename').value    = student.emergencyName  || '';
-  document.getElementById('u-ephone').value   = student.emergencyPhone || '';
-
-  /* Pending request banner */
-  const pending = Storage.getPendingStudentUpdate(student.id);
-  const banner = document.getElementById('pending-banner');
-  if (pending) {
-    banner.style.display = '';
-    banner.innerHTML = `
-      <div class="sp-card p-3 d-flex align-items-center gap-3" style="border-left:4px solid var(--status-pending)">
-        <i class="bi bi-hourglass-split" style="font-size: 1.25rem;color:var(--status-pending)"></i>
-        <div class="flex-grow-1">
-          <div class="fw-600">You have a pending update request (${escHtml(pending.refNo)})</div>
-          <div class="text-muted" style="font-size: var(--font-size-xs)">Submitted ${formatDateTime(pending.submittedAt)}. Your changes will apply once an administrator approves them. Please wait for the review before submitting a new request.</div>
-        </div>
-      </div>`;
-    document.querySelector('button[onclick="submitUpdateRequest()"]').disabled = true;
-    document.getElementById('photo-input').disabled = true;
-  }
-
-  renderPrevRequests();
-
-  /* Photo input */
-  document.getElementById('photo-input').addEventListener('change', function () {
-    const file = this.files && this.files[0];
-    if (!file) return;
-    if (!/^image\/(png|jpe?g)$/.test(file.type)) { Toast.warning('Invalid file', 'Please choose a PNG or JPG image.'); return; }
-    if (file.size > 5 * 1024 * 1024) { Toast.warning('File too large', 'Maximum size is 5 MB.'); return; }
-    resizeImage(file, dataUrl => {
-      newPhoto = dataUrl;
-      const prev = document.getElementById('photo-preview');
-      prev.style.border = '2px solid var(--status-pending)';
-      prev.innerHTML = `<img src="${dataUrl}" style="width:100%;height:100%;object-fit:cover">`;
-      document.getElementById('photo-remove').style.display = '';
-      document.getElementById('photo-note').textContent = 'New photo selected — applied after approval.';
+let student = null, photoFile = null;
+const FIELDS = [['phone','u-phone'], ['email','u-email'], ['address','u-address'], ['emergencyName','u-ename'], ['emergencyPhone','u-ephone']];
+const submitBtn = () => document.querySelector('button[onclick="submitUpdateRequest()"]');
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!await Auth.requireStudent()) return;
+  await run(async () => {
+    student = (await API.me.profile()).data;
+    FIELDS.forEach(([k, id]) => $id(id).value = student[k] || '');
+    await renderPrev();
+    $id('photo-input').addEventListener('change', function () {
+      const f = this.files[0]; if (!f) return;
+      if (!/^image\/(png|jpe?g)$/.test(f.type) || f.size > 2 * 1024 * 1024) { Toast.warning('Choose a PNG or JPG under 2 MB.'); this.value = ''; return; }
+      photoFile = f;
+      $id('photo-preview').innerHTML = `<img src="${URL.createObjectURL(f)}" style="width:100%;height:100%;object-fit:cover">`;
+      $id('photo-remove').style.display = '';
+      $id('photo-note').textContent = 'New photo selected — applied after approval.';
     });
   });
 });
-
-/* Resize to max 480px height so it fits in localStorage */
-function resizeImage(file, cb) {
-  const img = new Image();
-  const reader = new FileReader();
-  reader.onload = e => { img.src = e.target.result; };
-  img.onload = () => {
-    const maxH = 480, maxW = 480;
-    let { width: w, height: h } = img;
-    const scale = Math.min(maxW / w, maxH / h, 1);
-    const c = document.createElement('canvas');
-    c.width = Math.round(w * scale); c.height = Math.round(h * scale);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    cb(c.toDataURL('image/jpeg', 0.82));
-  };
-  reader.readAsDataURL(file);
-}
-
 function clearPhoto() {
-  newPhoto = null;
-  const prev = document.getElementById('photo-preview');
-  prev.style.border = '2px dashed var(--border-color)';
-  prev.innerHTML = '<i class="bi bi-person" style="font-size: 1.7rem"></i>';
-  document.getElementById('photo-remove').style.display = 'none';
-  document.getElementById('photo-input').value = '';
-  document.getElementById('photo-note').textContent = '';
+  photoFile = null; $id('photo-input').value = '';
+  $id('photo-preview').innerHTML = '<i class="bi bi-person" style="font-size:1.7rem"></i>';
+  $id('photo-remove').style.display = 'none'; $id('photo-note').textContent = '';
 }
-
-function submitUpdateRequest() {
-  if (Storage.getPendingStudentUpdate(student.id)) {
-    Toast.warning('Request already pending', 'Please wait for the current request to be reviewed.');
-    return;
-  }
-  const reason = document.getElementById('u-reason').value.trim();
-  if (!reason) { Toast.warning('Reason required', 'Please explain why you need this update.'); return; }
-
-  /* Collect only changed fields */
+async function submitUpdateRequest() {
+  const reason = $id('u-reason').value.trim();
+  if (!reason) { Toast.warning('Please explain why you need this update.'); return; }
   const changes = {};
-  const pairs = [
-    ['phone', 'u-phone'], ['email', 'u-email'], ['address', 'u-address'],
-    ['emergencyName', 'u-ename'], ['emergencyPhone', 'u-ephone'],
-  ];
-  pairs.forEach(([key, id]) => {
-    const v = document.getElementById(id).value.trim();
-    if (v && v !== String(student[key] || '')) changes[key] = v;
+  FIELDS.forEach(([k, id]) => { const v = $id(id).value.trim(); if (v && v !== String(student[k] || '')) changes[k] = v; });
+  if (!Object.keys(changes).length && !photoFile) { Toast.warning('Change at least one field or choose a new photo.'); return; }
+  const fd = new FormData();
+  fd.append('changes', JSON.stringify(changes)); fd.append('reason', reason);
+  if (photoFile) fd.append('photo', photoFile);
+  await run(async () => {
+    const r = await API.me.submitUpdate(fd);
+    Toast.success('Request submitted!', 'Ref: ' + r.data.refNo);
+    $id('u-reason').value = ''; clearPhoto(); await renderPrev();
   });
-  if (!Object.keys(changes).length && !newPhoto) {
-    Toast.warning('Nothing to update', 'Change at least one field or select a new photo.');
-    return;
-  }
-
-  const n = Storage.getStudentUpdates().length + 1;
-  const request = {
-    id: Storage.newId('UPD'),
-    refNo: 'SIR-' + new Date().getFullYear() + '-' + String(n).padStart(4, '0'),
-    studentId: student.id,
-    regNo: student.regNo,
-    changes,
-    photo: newPhoto || null,
-    reason,
-    status: 'pending',
-    submittedAt: new Date().toISOString(),
-    reviewedAt: null, reviewedBy: null, adminResponse: '', appliedAt: null,
-  };
-  Storage.addStudentUpdate(request);
-
-  Storage.addNotification({
-    id: 'N' + Date.now(),
-    title: 'Update Request Received',
-    message: `Your information update request (${request.refNo}) was submitted and is pending admin approval.`,
-    category: 'request-update', targetType: 'student', targetId: student.id,
-    sentAt: new Date().toISOString(), readBy: [], sentBy: 'system',
-  });
-
-  Toast.success('Request submitted!', `Ref: ${request.refNo}. You will be notified once reviewed.`);
-  setTimeout(() => location.href = 'profile.php', 1200);
 }
-
-function renderPrevRequests() {
-  const mine = Storage.getStudentUpdates().filter(u => u.studentId === student.id).sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
-  const el = document.getElementById('prev-requests');
-  if (!mine.length) {
-    el.innerHTML = '<p class="text-muted mb-0" style="font-size: var(--font-size-xs)">You have not submitted any update requests yet.</p>';
-    return;
-  }
-  el.innerHTML = `
-    <div class="table-responsive">
-      <table class="rp-table">
-        <thead><tr><th>Ref</th><th>Fields</th><th>Photo</th><th>Submitted</th><th>Status</th><th>Admin Response</th></tr></thead>
-        <tbody>
-          ${mine.map(u => `
-          <tr>
-            <td class="fw-600">${escHtml(u.refNo)}</td>
-            <td style="font-size: var(--font-size-xs)">${Object.keys(u.changes || {}).map(k => k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase())).join(', ') || '—'}</td>
-            <td>${u.photo ? '<i class="bi bi-check-circle-fill text-success"></i>' : '—'}</td>
-            <td style="font-size: var(--font-size-xs)">${formatDate(u.submittedAt)}</td>
-            <td>${statusBadge(u.status === 'approved' ? 'approved' : u.status === 'rejected' ? 'rejected' : 'pending')}</td>
-            <td style="font-size: var(--font-size-xs);max-width:220px">${escHtml(u.adminResponse || '—')}</td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>`;
+async function renderPrev() {
+  const list = (await API.me.updateRequests()).data, pending = list.find(u => u.status === 'pending');
+  $id('pending-banner').style.display = pending ? '' : 'none';
+  if (pending) $id('pending-banner').innerHTML = `<div class="alert alert-warning">Request <strong>${escHtml(pending.refNo)}</strong> is waiting for admin approval.</div>`;
+  submitBtn().disabled = $id('photo-input').disabled = !!pending;
+  $id('prev-requests').innerHTML = list.length ? `<div class="table-responsive"><table class="rp-table"><thead><tr><th>Ref</th><th>Fields</th><th>Photo</th><th>Submitted</th><th>Status</th><th>Admin Response</th></tr></thead><tbody>${list.map(u =>
+    `<tr><td>${escHtml(u.refNo)}</td><td>${escHtml(Object.keys(u.changes || {}).join(', ') || '—')}</td><td>${u.photo ? 'Yes' : '—'}</td><td>${formatDate(u.submittedAt)}</td><td>${statusBadge(u.status)}</td><td>${escHtml(u.adminResponse || '—')}</td></tr>`).join('')}</tbody></table></div>`
+    : '<p class="text-muted small mb-0">You have not submitted any update requests yet.</p>';
 }
-
-// ── API Student Guard ──
-document.addEventListener('DOMContentLoaded', async function _apiGuard() {
-  document.removeEventListener('DOMContentLoaded', _apiGuard);
-  const _u = await Auth.requireStudent();
-  if (!_u) return;
-  student = _u;
-  if (typeof initPage === 'function') initPage(student);
-});
 </script>
 </body>
 </html>

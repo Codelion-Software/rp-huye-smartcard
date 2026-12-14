@@ -36,8 +36,8 @@ final class Request
     {
         $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
         /* Strip /rp-huye-smartcard/api base prefix */
-        $base = '/rp-huye-smartcard/api';
-        if (str_starts_with($uri, $base)) $uri = substr($uri, strlen($base));
+        $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+        if ($base !== '' && str_starts_with($uri, $base)) $uri = substr($uri, strlen($base));
         if (str_starts_with($uri, '/api') && PHP_SAPI === 'cli-server') $uri = substr($uri, 4);
         $uri = '/' . trim((string)$uri, '/');
         return $uri === '' ? '/' : $uri;

@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -117,234 +117,64 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script><script src="../js/notifications.js"></script>
 <script src="../js/mailer.js"></script>
 <script>
-// Guard loaded asynchronously in DOMContentLoaded – see bottom of script
+const FIELD_LABELS = {phone:'Phone',email:'Email',address:'Address',emergencyName:'Emergency Name',emergencyPhone:'Emergency Phone',firstName:'First Name',middleName:'Middle Name',lastName:'Last Name',gender:'Gender',dob:'Date of Birth'};
+let _updates = [], rejectId = null;
 
-const FIELD_LABELS = {
-  phone: 'Phone Number', email: 'Email', address: 'Address',
-  emergencyName: 'Emergency Contact Name', emergencyPhone: 'Emergency Contact Phone',
-  firstName: 'First Name', middleName: 'Middle Name', lastName: 'Last Name',
-  nationality: 'Nationality', gender: 'Gender', dob: 'Date of Birth',
-};
-let reviewId = null, rejectId = null;
-
-document.addEventListener('DOMContentLoaded', () => {
-  renderStats();
-  renderUpdates();
-});
-
-function renderStats() {
-  const all = Storage.getStudentUpdates();
-  const pending  = all.filter(u => u.status === 'pending').length;
-  const approved = all.filter(u => u.status === 'approved').length;
-  const rejected = all.filter(u => u.status === 'rejected').length;
-  const stats = [
-    { label: 'Pending Review', value: pending,  icon: 'bi-hourglass-split',   cls: 'stat-yellow' },
-    { label: 'Approved',        value: approved, icon: 'bi-check-circle-fill', cls: 'stat-green'  },
-    { label: 'Rejected',        value: rejected, icon: 'bi-x-circle-fill',     cls: 'stat-red'    },
-    { label: 'Total Requests', value: all.length, icon: 'bi-arrow-repeat',      cls: 'stat-blue'   },
-  ];
-  document.getElementById('upd-stats').innerHTML = stats.map(s => `
-    <div class="col-6 col-md-3">
-      <div class="stat-card ${s.cls}">
-        <div class="stat-icon"><i class="bi ${s.icon}"></i></div>
-        <div class="stat-value">${s.value}</div>
-        <div class="stat-label">${s.label}</div>
-      </div>
-    </div>`).join('');
-}
-
-function renderUpdates() {
-  const q = document.getElementById('search-updates').value.toLowerCase();
-  const status = document.getElementById('filter-status').value;
-  let updates = Storage.getStudentUpdates().slice().sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
-  updates = updates.filter(u => {
-    const s = Storage.getStudent(u.studentId);
-    const hay = `${s?.fullName || ''} ${u.regNo} ${u.refNo}`.toLowerCase();
-    return (!q || hay.includes(q)) && (!status || u.status === status);
-  });
-
-  const tbody = document.getElementById('updates-tbody');
-  if (!updates.length) {
-    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state py-3"><div class="empty-icon"><i class="bi bi-person-check"></i></div><h5>No update requests found</h5><p class="text-muted" style="font-size: var(--font-size-sm)">Students can request information and photo changes from their portal profile.</p></div></td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = updates.map(u => {
-    const s = Storage.getStudent(u.studentId);
-    const nChanges = Object.keys(u.changes || {}).length + (u.photo ? 1 : 0);
-    const changeList = Object.entries(u.changes || {}).slice(0, 3).map(([k]) => FIELD_LABELS[k] || k).join(', ');
-    return `
-    <tr>
-      <td class="fw-600" style="white-space:nowrap">${escHtml(u.refNo)}</td>
-      <td>
-        <div class="d-flex align-items-center gap-2">
-          <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-weight:700">${s?.photo ? `<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">` : getInitials(s?.fullName || '?')}</div>
-          <div><div class="fw-600">${escHtml(s?.fullName || 'Unknown')}</div><div class="text-muted" style="font-size: var(--font-size-xxs)">${escHtml(u.regNo)}</div></div>
-        </div>
-      </td>
-      <td><span class="badge bg-primary bg-opacity-10 text-primary">${nChanges} field(s)</span><div style="font-size: var(--font-size-xxs);color:var(--text-muted)">${escHtml(changeList)}${u.photo ? (changeList ? ', ' : '') + 'New Photo' : ''}</div></td>
-      <td>${u.photo ? '<span class="badge-status badge-pending">Yes</span>' : '<span class="text-muted">—</span>'}</td>
-      <td style="font-size: var(--font-size-xs);max-width:200px">${escHtml((u.reason || '—').slice(0, 60))}${(u.reason||'').length > 60 ? '…' : ''}</td>
-      <td style="font-size: var(--font-size-xs);white-space:nowrap;color:var(--text-muted)">${formatDateTime(u.submittedAt)}</td>
-      <td>${statusBadge(u.status === 'approved' ? 'approved' : u.status === 'rejected' ? 'rejected' : 'pending')}</td>
-      <td><div class="td-actions">
-        <button class="btn-action btn-action-view" onclick="reviewUpdate('${u.id}')" title="Review"><i class="bi bi-eye"></i></button>
-        ${u.status === 'pending' ? `
-        <button class="btn-action btn-action-edit" onclick="approveUpdate('${u.id}')" title="Approve & apply"><i class="bi bi-check-circle"></i></button>
-        <button class="btn-action btn-action-delete" onclick="openReject('${u.id}')" title="Reject"><i class="bi bi-x-circle"></i></button>` : ''}
-      </div></td>
-    </tr>`;
-  }).join('');
-}
-
-/* ── Review modal: full before/after diff ── */
-function reviewUpdate(id) {
-  const u = Storage.getStudentUpdate(id);
-  const s = Storage.getStudent(u.studentId);
-  if (!u || !s) return;
-  reviewId = id;
-
-  const rows = Object.entries(u.changes || {}).map(([k, v]) => `
-    <tr>
-      <td style="font-size: var(--font-size-xs)">${FIELD_LABELS[k] || k}</td>
-      <td style="font-size: var(--font-size-xs);color:var(--text-muted)">${escHtml(String(s[k] ?? '—'))}</td>
-      <td style="font-size: var(--font-size-xs);font-weight:600;color:var(--rp-green)">${escHtml(String(v))}</td>
-    </tr>`).join('');
-
-  document.getElementById('rv-ref').textContent = `– ${u.refNo}`;
-  document.getElementById('rv-body').innerHTML = `
-    <div class="row g-3">
-      <div class="col-md-5">
-        <div class="section-header-blue"><i class="bi bi-person me-2"></i>Student</div>
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <div class="avatar" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-weight:700">${s.photo ? `<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">` : getInitials(s.fullName)}</div>
-          <div>
-            <div class="fw-600">${escHtml(s.fullName)}</div>
-            <div class="text-muted" style="font-size: var(--font-size-xxs)">${escHtml(s.regNo)} · ${escHtml(Storage.getDeptName(s.deptId))}</div>
-          </div>
-        </div>
-        <div class="detail-row"><div class="detail-label">Request Ref</div><div class="detail-value">${escHtml(u.refNo)}</div></div>
-        <div class="detail-row"><div class="detail-label">Submitted</div><div class="detail-value">${formatDateTime(u.submittedAt)}</div></div>
-        <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value">${statusBadge(u.status === 'approved' ? 'approved' : u.status === 'rejected' ? 'rejected' : 'pending')}</div></div>
-        <div class="mt-3">
-          <div class="detail-label mb-1">Reason given by student</div>
-          <div class="bg-light rounded p-2" style="font-size: var(--font-size-xs)">${escHtml(u.reason || '—')}</div>
-        </div>
-      </div>
-      <div class="col-md-7">
-        <div class="section-header-teal"><i class="bi bi-arrow-left-right me-2"></i>Proposed Changes</div>
-        ${u.photo ? `
-        <div class="row g-2 mb-3">
-          <div class="col-6 text-center">
-            <div class="text-muted mb-1" style="font-size: var(--font-size-xxs)">Current Photo</div>
-            <div class="mx-auto rounded" style="width:90px;height:110px;overflow:hidden;border:1px solid var(--border-color)">${s.photo ? `<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">` : '<div class="d-flex align-items-center justify-content-center h-100 text-muted">None</div>'}</div>
-          </div>
-          <div class="col-6 text-center">
-            <div class="mb-1" style="font-size: var(--font-size-xxs);color:var(--status-pending)"><i class="bi bi-arrow-right"></i> New Photo (pending approval)</div>
-            <div class="mx-auto rounded" style="width:90px;height:110px;overflow:hidden;border:2px solid var(--status-pending)"><img src="${u.photo}" style="width:100%;height:100%;object-fit:cover"></div>
-          </div>
-        </div>` : ''}
-        ${rows ? `
-        <div class="table-responsive">
-          <table class="rp-table">
-            <thead><tr><th>Field</th><th>Current Value</th><th>Requested Value</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>` : `<p class="text-muted">No field changes.</p>`}
-        ${u.status !== 'pending' ? `
-        <div class="mt-3 detail-row"><div class="detail-label">Reviewed</div><div class="detail-value">${formatDateTime(u.reviewedAt)} by ${escHtml(Storage.getAdminUsers().find(a => a.id === u.reviewedBy)?.name || u.reviewedBy || '—')}</div></div>
-        ${u.adminResponse ? `<div class="detail-row"><div class="detail-label">Admin Response</div><div class="detail-value">${escHtml(u.adminResponse)}</div></div>` : ''}` : ''}
-      </div>
-    </div>`;
-
-  document.getElementById('rv-footer').innerHTML = u.status === 'pending' ? `
-    <button class="btn btn-light" data-bs-dismiss="modal">Close</button>
-    <button class="btn btn-danger" onclick="openReject('${u.id}')"><i class="bi bi-x-circle me-1"></i>Reject</button>
-    <button class="btn text-white" style="background:var(--rp-green)" onclick="approveUpdate('${u.id}')"><i class="bi bi-check-circle me-1"></i>Approve &amp; Apply Changes</button>` :
-    `<button class="btn btn-light" data-bs-dismiss="modal">Close</button>`;
-  new bootstrap.Modal(document.getElementById('reviewModal')).show();
-}
-
-async function approveUpdate(id) {
-  const u = Storage.getStudentUpdate(id);
-  const s = Storage.getStudent(u.studentId);
-  if (!u || u.status !== 'pending') return;
-  const ok = await Confirm.show({
-    title: 'Approve Update Request',
-    message: `Apply the requested changes to ${s?.fullName || 'this student'}'s record?${u.photo ? ' This includes a new profile photo.' : ''}`,
-    confirmText: 'Approve & Apply', type: 'success',
-  });
-  if (!ok) return;
-
-  u.status = 'approved';
-  u.reviewedAt = new Date().toISOString();
-  u.reviewedBy = Auth.getCurrentUser()?.id;
-  u.adminResponse = 'Changes approved and applied to the student record.';
-  Storage.applyStudentUpdate(u);
-
-  Storage.addNotification({
-    id: 'N' + Date.now(),
-    title: 'Information Update Approved',
-    message: `Your update request (${u.refNo}) was approved and your record has been updated.`,
-    category: 'request-update', targetType: 'student', targetId: u.studentId,
-    sentAt: new Date().toISOString(), readBy: [], sentBy: Auth.getCurrentUser()?.id,
-  });
-  if (window.Mailer) { const stu = Storage.getStudent(u.studentId); if (stu) Mailer.infoUpdateResult(stu, u, true); }
-  Storage.addLog({
-    id: 'LOG' + Date.now(), adminId: Auth.getCurrentUser()?.id, adminName: Auth.getCurrentUser()?.name,
-    action: 'Student Update Approved', target: `${s?.fullName} (${u.regNo}) – ${u.refNo}`,
-    category: 'student', createdAt: new Date().toISOString(),
-  });
-
-  bootstrap.Modal.getInstance(document.getElementById('reviewModal'))?.hide();
-  Toast.success('Update approved', 'The student record has been updated.');
-  renderStats();
-  renderUpdates();
-  const b = document.getElementById('badge-pending-updates');
-  if (b) { const left = Storage.getStudentUpdates().filter(x => x.status === 'pending').length; b.textContent = left; b.style.display = left ? '' : 'none'; }
-}
-
-function openReject(id) {
-  rejectId = id;
-  document.getElementById('reject-reason').value = '';
-  bootstrap.Modal.getInstance(document.getElementById('reviewModal'))?.hide();
-  new bootstrap.Modal(document.getElementById('rejectModal')).show();
-}
-
-function confirmReject() {
-  const reason = document.getElementById('reject-reason').value.trim();
-  if (!reason) { Toast.warning('Reason required', 'Please explain why the request is rejected.'); return; }
-  const u = Storage.getStudentUpdate(rejectId);
-  if (!u) return;
-  u.status = 'rejected';
-  u.reviewedAt = new Date().toISOString();
-  u.reviewedBy = Auth.getCurrentUser()?.id;
-  u.adminResponse = reason;
-  Storage.updateStudentUpdate(u);
-
-  Storage.addNotification({
-    id: 'N' + Date.now(),
-    title: 'Information Update Rejected',
-    message: `Your update request (${u.refNo}) was rejected. Reason: ${reason}`,
-    category: 'request-update', targetType: 'student', targetId: u.studentId,
-    sentAt: new Date().toISOString(), readBy: [], sentBy: Auth.getCurrentUser()?.id,
-  });
-  if (window.Mailer) { const stu = Storage.getStudent(u.studentId); if (stu) Mailer.infoUpdateResult(stu, u, false); }
-
-  bootstrap.Modal.getInstance(document.getElementById('rejectModal'))?.hide();
-  Toast.info('Request rejected', 'The student has been notified.');
-  renderStats();
-  renderUpdates();
-  const b = document.getElementById('badge-pending-updates');
-  if (b) { const left = Storage.getStudentUpdates().filter(x => x.status === 'pending').length; b.textContent = left; b.style.display = left ? '' : 'none'; }
-}
-
-// ── API Auth Guard ──
 document.addEventListener('DOMContentLoaded', async () => {
-  const _user = await Auth.requireAdmin();
-  if (!_user) return;
-  if (typeof initPage === 'function') initPage(_user);
+  if (await guardAdmin('approve-updates')) await renderUpdates();
 });
+
+async function renderUpdates() {
+  await run(async () => {
+    const all = await allRows(x => API.updateRequests.list(x));
+    statCards('upd-stats', [['Pending Review', count(all, 'pending'), 'bi-hourglass-split', 'stat-yellow'],
+      ['Approved', count(all, 'approved'), 'bi-check-circle-fill', 'stat-green'],
+      ['Rejected', count(all, 'rejected'), 'bi-x-circle-fill', 'stat-red'],
+      ['Total', all.length, 'bi-arrow-repeat', 'stat-blue']]);
+    const q = $id('search-updates').value.toLowerCase(), st = $id('filter-status').value;
+    _updates = all.filter(u => (!st || u.status === st) && (!q || `${u.studentName} ${u.regNo} ${u.refNo}`.toLowerCase().includes(q)));
+    $id('updates-tbody').innerHTML = _updates.length ? _updates.map(u => {
+      const keys = Object.keys(u.changes || {});
+      return `<tr><td class="fw-600">${escHtml(u.refNo)}</td>
+        <td><div class="student-name">${escHtml(u.studentName)}</div><div class="student-id">${escHtml(u.regNo)}</div></td>
+        <td>${escHtml(keys.map(k => FIELD_LABELS[k] || k).join(', ') || '—')}</td>
+        <td>${u.photo ? 'Yes' : '—'}</td><td>${escHtml((u.reason || '').slice(0, 60))}</td>
+        <td>${formatDateTime(u.submittedAt)}</td><td>${statusBadge(u.status)}</td>
+        <td><div class="td-actions"><button class="btn-action btn-action-view" onclick="reviewUpdate(${u.id})" title="Review"><i class="bi bi-eye"></i></button>
+        ${u.status === 'pending' ? `<button class="btn-action btn-action-edit" onclick="approveUpdate(${u.id})" title="Approve"><i class="bi bi-check-circle"></i></button>
+        <button class="btn-action btn-action-delete" onclick="openReject(${u.id})" title="Reject"><i class="bi bi-x-circle"></i></button>` : ''}</div></td></tr>`;
+    }).join('') : emptyRow(8, 'No update requests found');
+    initTopbarUserMenu();
+  });
+}
+
+function reviewUpdate(id) {
+  const u = _updates.find(x => x.id === id); if (!u) return;
+  $id('rv-ref').textContent = '– ' + u.refNo;
+  const rows = Object.entries(u.changes || {}).map(([k, v]) => `<tr><td>${escHtml(FIELD_LABELS[k] || k)}</td><td>${escHtml(v.old || '—')}</td><td class="fw-600 text-success">${escHtml(v.new || '—')}</td></tr>`).join('');
+  $id('rv-body').innerHTML = `${detail('Student', u.studentName + ' (' + u.regNo + ')')}${detail('Reason', u.reason)}${detail('Admin response', u.adminResponse)}
+    ${u.photo ? `<div class="my-2">New photo:<br><img src="${escHtml(u.photo)}" style="max-width:130px;border-radius:8px"></div>` : ''}
+    ${rows ? `<table class="rp-table mt-2"><thead><tr><th>Field</th><th>Current</th><th>Requested</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="text-muted">No field changes.</p>'}`;
+  $id('rv-footer').innerHTML = `<button class="btn btn-light" data-bs-dismiss="modal">Close</button>` + (u.status === 'pending'
+    ? `<button class="btn btn-danger" onclick="openReject(${u.id})">Reject</button><button class="btn btn-success" onclick="approveUpdate(${u.id})">Approve &amp; Apply</button>` : '');
+  modal('reviewModal').show();
+}
+async function approveUpdate(id) {
+  if (!await Confirm.show({title:'Approve Update', message:"Apply these changes to the student's record?", confirmText:'Approve & Apply', type:'success'})) return;
+  await run(async () => {
+    await API.updateRequests.review(id, {decision:'approved', adminResponse:'Changes approved and applied.'});
+    modal('reviewModal').hide(); Toast.success('Update approved and applied.'); await renderUpdates();
+  });
+}
+function openReject(id) { rejectId = id; $id('reject-reason').value = ''; modal('reviewModal').hide(); modal('rejectModal').show(); }
+async function confirmReject() {
+  const reason = $id('reject-reason').value.trim();
+  if (!reason) { Toast.warning('Reason required.'); return; }
+  await run(async () => {
+    await API.updateRequests.review(rejectId, {decision:'rejected', adminResponse: reason});
+    modal('rejectModal').hide(); Toast.success('Request rejected.'); await renderUpdates();
+  });
+}
 </script>
 </body>
 </html>

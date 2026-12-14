@@ -5,14 +5,14 @@ session_start();
 // If already logged in, redirect to right dashboard
 if (!empty($_SESSION['user_id'])) {
     if (!empty($_SESSION['is_student'])) {
-        header('Location: /rp-huye-smartcard/student/dashboard.php');
+        header('Location: student/dashboard.php');
     } else {
-        header('Location: /rp-huye-smartcard/admin/dashboard.php');
+        header('Location: admin/dashboard.php');
     }
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">

@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -185,218 +185,76 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/api.js"></script>
 <script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script><script src="../js/qr-scanner.js"></script>
 <script>
-// Guard loaded asynchronously in DOMContentLoaded – see bottom of script
-let verifyHistory = JSON.parse(sessionStorage.getItem('verify_history') || '[]');
-let scanMode = 'camera';
-
-document.addEventListener('DOMContentLoaded', () => {
-  renderHistory();
-  populateDemoRefs();
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!await guardAdmin()) return;
+  document.querySelector('.content-area .alert-warning')?.remove();
+  await run(async () => { await renderHistory(); await quickTests(); });
 });
-
-// Stop scanner on page leave
 window.addEventListener('beforeunload', () => QRScanner.stop());
 
 function switchScanMode(mode) {
-  scanMode = mode;
-  document.querySelectorAll('.scan-mode-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&mode==='camera')||(i===1&&mode==='manual')));
-  document.getElementById('camera-mode').style.display  = mode==='camera' ? '' : 'none';
-  document.getElementById('manual-mode').style.display  = mode==='manual' ? '' : 'none';
-  if (mode !== 'camera') QRScanner.stop();
+  document.querySelectorAll('.scan-mode-tab').forEach((t, i) => t.classList.toggle('active', (i === 0) === (mode === 'camera')));
+  $id('camera-mode').style.display = mode === 'camera' ? '' : 'none';
+  $id('manual-mode').style.display = mode === 'manual' ? '' : 'none';
+  if (mode !== 'camera') stopScan();
 }
-
+function scanUi(on) {
+  $id('btn-start-scan').style.display = on ? 'none' : ''; $id('btn-stop-scan').style.display = on ? '' : 'none';
+  $id('camera-placeholder').style.display = on ? 'none' : 'flex'; $id('html5qr-code-full-region').style.display = on ? '' : 'none';
+}
 function startScan() {
-  document.getElementById('btn-start-scan').style.display = 'none';
-  document.getElementById('btn-stop-scan').style.display  = '';
-  document.getElementById('camera-placeholder').style.display = 'none';
-  document.getElementById('html5qr-code-full-region').style.display = '';
-  document.getElementById('scan-status-msg').textContent = 'Starting camera�';
-
-  QRScanner.start('html5qr-code-full-region', result => {
-    if (result.error) {
-      handleScanError(result);
-      return;
-    }
-    document.getElementById('scan-status-msg').textContent = 'QR code detected!';
-    QRScanner.stop();
-    document.getElementById('btn-start-scan').style.display = '';
-    document.getElementById('btn-stop-scan').style.display = 'none';
-    processVerification(result.text);
+  scanUi(true);
+  QRScanner.start('html5qr-code-full-region', r => {
+    if (r.error) { stopScan(); Toast.warning('Camera not available', 'Use the Manual Entry tab.'); switchScanMode('manual'); return; }
+    stopScan(); processVerification(r.text);
   });
-
-  setTimeout(() => {
-    document.getElementById('scan-status-msg').textContent = 'Point camera at QR code on the student card';
-  }, 1200);
 }
-
-function stopScan() {
-  QRScanner.stop();
-  document.getElementById('btn-start-scan').style.display = '';
-  document.getElementById('btn-stop-scan').style.display = 'none';
-  document.getElementById('camera-placeholder').style.display = 'flex';
-  document.getElementById('html5qr-code-full-region').style.display = 'none';
-  document.getElementById('scan-status-msg').textContent = 'Scanner stopped.';
-}
-
-function handleScanError(result) {
-  stopScan();
-  const msgs = {
-    permission_denied: 'Camera permission was denied. Please allow camera access and try again.',
-    no_camera:         'No camera found on this device.',
-    requires_https:    'Camera scanning requires HTTPS. Use the Manual Entry tab instead.',
-    library_unavailable: 'QR scanner library not loaded. Use Manual Entry.',
-  };
-  document.getElementById('scan-status-msg').textContent = msgs[result.error] || 'Camera error. Use manual entry.';
-  Toast.warning('Camera not available', msgs[result.error] || 'Use manual entry tab.');
-  switchScanMode('manual');
-}
-
+function stopScan() { QRScanner.stop(); scanUi(false); }
 function verifyManual() {
-  const ref = document.getElementById('manual-ref').value.trim().toUpperCase();
-  if (!ref) { Toast.warning('Enter a verification reference.'); return; }
-  processVerification(ref);
+  const v = $id('manual-ref').value.trim();
+  if (!v) { Toast.warning('Enter a verification reference.'); return; }
+  processVerification(v);
 }
-
-function populateDemoRefs() {
-  const cards = Storage.getCards().slice(0, 5);
-  const list  = document.getElementById('demo-refs-list');
-  if (!cards.length) { list.textContent = 'No cards generated yet.'; return; }
-  list.innerHTML = cards.map(c => {
-    const student = Storage.getStudent(c.studentId);
-    return `<div class="d-flex align-items-center justify-content-between gap-2 mb-1 p-1 rounded" style="background:rgba(21,101,192,0.05)">
-      <span style="font-size: 0.65rem;color:var(--text-muted)">${student?.regNo || '?'} (${c.status})</span>
-      <button class="btn btn-xs btn-light border" onclick="document.getElementById('manual-ref').value='${c.verifyRef}';verifyManual()" style="font-size: 0.6rem;padding:1px 6px">Test</button>
-    </div>`;
-  }).join('');
+async function quickTests() {
+  const list = $id('demo-refs-list');
+  if (!Auth.hasPermission('generate-card')) { list.textContent = 'Type the reference printed on the card.'; return; }
+  const cards = (await API.cards.list('perPage=5')).data || [];
+  list.innerHTML = cards.length ? cards.map(c => `<div class="d-flex justify-content-between mb-1"><span>${escHtml(c.regNo)} (${escHtml(c.status)})</span>
+    <button class="btn btn-sm btn-light border" data-ref="${escHtml(c.verifyRef)}" onclick="processVerification(this.dataset.ref)">Test</button></div>`).join('') : 'No cards generated yet.';
 }
-
-function processVerification(ref) {
-  document.getElementById('verify-idle').style.display     = 'none';
-  document.getElementById('verify-scanning').style.display = '';
-  document.getElementById('verify-result').style.display   = 'none';
-
-  setTimeout(() => {
-    const card    = Storage.getCardByRef(ref);
-    const student = card ? Storage.getStudent(card.studentId) : null;
-    const now     = new Date();
-    const expiry  = card ? new Date(card.expiryDate) : null;
-
-    let resultType, statusText, description;
-
-    if (!card) {
-      resultType  = 'invalid';
-      statusText  = 'INVALID';
-      description = 'This verification reference is not recognised in our records.';
-    } else if (card.status === 'deactivated') {
-      resultType  = 'inactive';
-      statusText  = 'DEACTIVATED';
-      description = `This card has been deactivated by administration.`;
-    } else if (card.status === 'lost') {
-      resultType  = 'inactive';
-      statusText  = 'REPORTED LOST';
-      description = 'This card has been reported as lost.';
-    } else if (expiry && now > expiry) {
-      resultType  = 'expired';
-      statusText  = 'EXPIRED';
-      description = `This card expired on ${formatDate(card.expiryDate)}.`;
-    } else if (card.status === 'active') {
-      resultType  = 'valid';
-      statusText  = 'VALID';
-      description = `Card is active and valid until ${formatDate(card.expiryDate)}.`;
-    } else {
-      resultType  = 'invalid';
-      statusText  = card.status.toUpperCase();
-      description = `Card status: ${card.status}`;
+async function processVerification(text) {
+  const m = String(text).match(/VRF-[A-Z0-9-]+/i);
+  const value = (m ? m[0] : String(text)).trim().toUpperCase();
+  const key = value.startsWith('VRF-') ? 'ref' : /^\d{2}RP\d+$/.test(value) ? 'regNo' : 'cardNo';
+  $id('verify-idle').style.display = 'none';
+  await run(async () => {
+    const r = (await API.cards.verify(key + '=' + encodeURIComponent(value))).data;
+    $id('verify-result').style.display = '';
+    const type = r.valid ? 'valid' : r.reason === 'expired' ? 'expired' : r.reason === 'invalid' ? 'invalid' : 'inactive';
+    const icons = {valid:'bi-check-circle-fill', expired:'bi-clock-fill', inactive:'bi-slash-circle-fill', invalid:'bi-x-circle-fill'};
+    $id('result-banner').className = 'verify-result mb-3 ' + type;
+    $id('result-icon').innerHTML = `<i class="bi ${icons[type]}"></i>`;
+    $id('result-status').textContent = r.valid ? 'VALID' : r.reason.toUpperCase();
+    $id('result-desc').textContent = r.valid ? 'Card is active and valid until ' + formatDate(r.card.expiryDate) : 'This card is not valid.';
+    const s = r.student, c = r.card;
+    $id('result-student-card').style.display = s && c ? '' : 'none';
+    if (s && c) {
+      $id('result-photo-wrap').innerHTML = s.photo ? `<img src="${escHtml(s.photo)}" style="width:100%;height:100%;object-fit:cover">` : escHtml(getInitials(s.fullName));
+      $id('result-name').textContent = s.fullName; $id('result-regno').textContent = s.regNo;
+      $id('result-details').innerHTML = [['Department', s.deptName], ['Programme', s.progName], ['Academic Year', s.yearLabel], ['Level', s.levelName],
+        ['Card Number', c.cardNo], ['Issue Date', formatDate(c.issueDate)], ['Expiry Date', formatDate(c.expiryDate)], ['Card Status', c.status]]
+        .map(([l, v]) => `<div class="col-md-6">${detail(l, v)}</div>`).join('');
     }
-
-    showResult(resultType, statusText, description, student, card);
-
-    // Add to history
-    verifyHistory.unshift({ ref, student: student?.fullName || '?', regNo: student?.regNo || '?', cardNo: card?.cardNo || '�', result: resultType, time: new Date().toISOString() });
-    if (verifyHistory.length > 20) verifyHistory.length = 20;
-    sessionStorage.setItem('verify_history', JSON.stringify(verifyHistory));
-    renderHistory();
-  }, 1200);
+    await renderHistory();
+  });
 }
-
-function showResult(type, statusText, description, student, card) {
-  document.getElementById('verify-scanning').style.display = 'none';
-  document.getElementById('verify-result').style.display   = '';
-
-  const banner = document.getElementById('result-banner');
-  banner.className = `verify-result mb-3 ${type}`;
-
-  const icons = { valid:'bi-check-circle-fill', expired:'bi-clock-fill', inactive:'bi-slash-circle-fill', invalid:'bi-x-circle-fill' };
-  document.getElementById('result-icon').innerHTML = `<i class="bi ${icons[type]}"></i>`;
-  document.getElementById('result-status').textContent = statusText;
-  document.getElementById('result-desc').textContent   = description;
-
-  if (student && card) {
-    document.getElementById('result-student-card').style.display = '';
-    const photoWrap = document.getElementById('result-photo-wrap');
-    photoWrap.innerHTML = student.photo
-      ? `<img src="${student.photo}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.textContent='${getInitials(student.fullName)}'">` 
-      : getInitials(student.fullName);
-    document.getElementById('result-name').textContent   = student.fullName;
-    document.getElementById('result-regno').textContent  = student.regNo;
-
-    document.getElementById('result-details').innerHTML = [
-      ['Department',   Storage.getDeptName(student.deptId)],
-      ['Programme',    Storage.getProgName(student.progId)],
-      ['Academic Year',Storage.getYearLabel(student.academicYear)],
-      ['Level',        Storage.getLevelName(student.level)],
-      ['Card Number',  card.cardNo],
-      ['Issue Date',   formatDate(card.issueDate)],
-      ['Expiry Date',  formatDate(card.expiryDate)],
-      ['Card Status',  card.status],
-    ].map(([label, value]) => `
-      <div class="col-md-6">
-        <div class="p-2 rounded-2" style="background:#f8f9fa">
-          <div style="font-size: 0.6rem;text-transform:uppercase;color:var(--text-muted);font-weight:600;letter-spacing:0.04em">${escHtml(label)}</div>
-          <div style="font-size: 0.775rem;font-weight:600;color:var(--text-dark)">${escHtml(String(value))}</div>
-        </div>
-      </div>`).join('');
-  } else {
-    document.getElementById('result-student-card').style.display = 'none';
-  }
+function resetVerify() { $id('verify-idle').style.display = ''; $id('verify-result').style.display = 'none'; $id('manual-ref').value = ''; }
+async function renderHistory() {
+  const h = (await API.cards.verifyHistory()).data || [];
+  $id('verify-history-tbody').innerHTML = h.length ? h.slice(0, 10).map(x => `<tr><td>${escHtml(x.target)}</td><td>—</td>
+    <td>${statusBadge(x.result === 'valid' ? 'active' : 'rejected')}</td><td>${formatTimeAgo(x.time)}</td></tr>`).join('') : emptyRow(4, 'No verification history yet.');
 }
-
-function resetVerify() {
-  document.getElementById('verify-idle').style.display     = '';
-  document.getElementById('verify-result').style.display   = 'none';
-  document.getElementById('verify-scanning').style.display = 'none';
-  document.getElementById('manual-ref').value = '';
-}
-
-function renderHistory() {
-  const tbody = document.getElementById('verify-history-tbody');
-  if (!verifyHistory.length) {
-    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted small py-3">No verification history yet.</td></tr>';
-    return;
-  }
-  const badges = { valid:'badge-active', expired:'badge-expired', inactive:'badge-inactive', invalid:'badge-rejected' };
-  tbody.innerHTML = verifyHistory.slice(0, 10).map(h => `
-    <tr>
-      <td><div class="student-name">${escHtml(h.student)}</div><div class="student-id">${h.regNo}</div></td>
-      <td style="font-size: 0.7rem">${escHtml(h.cardNo)}</td>
-      <td><span class="badge-status ${badges[h.result]||'badge-inactive'}">${h.result.toUpperCase()}</span></td>
-      <td style="font-size: 0.7rem;color:var(--text-muted)">${formatTimeAgo(h.time)}</td>
-    </tr>`).join('');
-}
-
-function clearHistory() {
-  verifyHistory = [];
-  sessionStorage.removeItem('verify_history');
-  renderHistory();
-  Toast.info('History cleared.');
-}
-
-// ── API Auth Guard ──
-document.addEventListener('DOMContentLoaded', async () => {
-  const _user = await Auth.requireAdmin();
-  if (!_user) return;
-  if (typeof initPage === 'function') initPage(_user);
-});
+function clearHistory() { $id('verify-history-tbody').innerHTML = emptyRow(4, 'Hidden until the next scan. The audit log is kept.'); }
 </script>
 </body>
 </html>

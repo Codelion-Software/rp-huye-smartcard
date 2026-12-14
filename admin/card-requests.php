@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -114,180 +114,79 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script>
 <script src="../js/mailer.js"></script>
 <script>
-// Guard loaded asynchronously in DOMContentLoaded – see bottom of script
-let allReqs = [], filteredReqs = [], reqPage = 1;
-const REQS_PER_PAGE = 10;
-const typeLabels = { 'first-time':'First Card','lost':'Lost Card','damaged':'Damaged','correction':'Correction','expired':'Expired' };
+let reqPage = 1, _reqs = [];
+const typeLabels = {'first-time':'First Card','lost':'Lost Card','damaged':'Damaged','correction':'Correction','expired':'Expired'};
 
-document.addEventListener('DOMContentLoaded', () => {
-  loadRequests();
-  renderReqStats();
-});
-
-function loadRequests() {
-  allReqs = Storage.getRequests().slice().reverse();
-  filteredReqs = [...allReqs];
-  renderReqsTable();
-}
-
-function applyReqFilters() {
-  const q    = document.getElementById('search-reqs').value.toLowerCase();
-  const type = document.getElementById('filter-req-type').value;
-  const stat = document.getElementById('filter-req-status').value;
-  filteredReqs = allReqs.filter(r => {
-    const student = Storage.getStudent(r.studentId);
-    const matchQ  = !q || r.refNo.toLowerCase().includes(q) || r.regNo.toLowerCase().includes(q) || (student && student.fullName.toLowerCase().includes(q));
-    const matchT  = !type || r.type === type;
-    const matchS  = !stat || r.status === stat;
-    return matchQ && matchT && matchS;
-  });
-  reqPage = 1;
-  renderReqsTable();
-}
-
-function renderReqsTable() {
-  const start = (reqPage-1)*REQS_PER_PAGE;
-  const page  = filteredReqs.slice(start, start+REQS_PER_PAGE);
-  const tbody = document.getElementById('requests-tbody');
-  if (!page.length) {
-    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state py-3"><div class="empty-icon"><i class="bi bi-inbox"></i></div><h5>No requests found</h5></div></td></tr>`;
-    document.getElementById('requests-pagination').innerHTML = '';
-    return;
-  }
-  tbody.innerHTML = page.map(r => {
-    const student = Storage.getStudent(r.studentId);
-    const initials = student ? getInitials(student.fullName) : '?';
-    return `
-      <tr>
-        <td><span class="fw-600 text-rp-blue" style="font-size: 0.7rem">${r.refNo}</span></td>
-        <td>
-          <div class="student-row-info">
-            <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size: 0.6rem;font-weight:700">
-              ${student?.photo ? `<img src="${student.photo}" alt="" onerror="this.parentElement.textContent='${initials}'">` : initials}
-            </div>
-            <div><div class="student-name">${student ? escHtml(student.fullName) : r.regNo}</div><div class="student-id">${r.regNo}</div></div>
-          </div>
-        </td>
-        <td><span class="badge bg-secondary bg-opacity-10 text-secondary" style="font-size: 0.65rem">${typeLabels[r.type]||r.type}</span></td>
-        <td style="font-size: 0.7rem;max-width:200px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(r.reason.slice(0,50))}�</div></td>
-        <td style="font-size: 0.7rem;white-space:nowrap">${formatTimeAgo(r.submittedAt)}</td>
-        <td>${statusBadge(r.status)}</td>
-        <td class="no-export">
-          <div class="td-actions">
-            <button class="btn-action btn-action-view" onclick="viewRequest('${r.id}')" title="View"><i class="bi bi-eye"></i></button>
-            <a href="card-info-requests.html?student=${r.studentId}&type=${r.type==='first-time'?'new-card':'replacement'}" class="btn-action" style="background:var(--rp-purple-light);color:var(--rp-purple)" title="Send info request to student before generating card"><i class="bi bi-person-lines-fill"></i></a>
-            ${r.status==='pending'||r.status==='review' ? `
-            <button class="btn-action" style="background:var(--rp-green-light);color:var(--rp-green)" onclick="quickApprove('${r.id}')" title="Approve"><i class="bi bi-check-lg"></i></button>
-            <button class="btn-action btn-action-delete" onclick="quickReject('${r.id}')" title="Reject"><i class="bi bi-x-lg"></i></button>` : ''}
-          </div>
-        </td>
-      </tr>`;
-  }).join('');
-  buildPagination('requests-pagination', filteredReqs.length, REQS_PER_PAGE, reqPage, (p)=>{reqPage=p;renderReqsTable();});
-}
-
-function renderReqStats() {
-  const reqs = Storage.getRequests();
-  const stats = [
-    { label:'Total Requests', value:reqs.length, icon:'bi-inbox-fill', cls:'stat-blue' },
-    { label:'Pending',        value:reqs.filter(r=>r.status==='pending').length, icon:'bi-clock-fill', cls:'stat-yellow' },
-    { label:'Approved',       value:reqs.filter(r=>r.status==='approved').length, icon:'bi-check-circle-fill', cls:'stat-green' },
-    { label:'Rejected',       value:reqs.filter(r=>r.status==='rejected').length, icon:'bi-x-circle-fill', cls:'stat-red' },
-  ];
-  document.getElementById('req-stats-row').innerHTML = stats.map(s=>`<div class="col-6 col-md-3"><div class="stat-card ${s.cls}"><div class="stat-icon"><i class="bi ${s.icon}"></i></div><div class="stat-value">${s.value}</div><div class="stat-label">${s.label}</div></div></div>`).join('');
-}
-
-function viewRequest(id) {
-  const r = Storage.getRequest(id);
-  if (!r) return;
-  const student = Storage.getStudent(r.studentId);
-  const card    = student ? Storage.getCardByStudent(student.id) : null;
-
-  document.getElementById('req-modal-body').innerHTML = `
-    <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
-      <div>
-        <div class="fw-700" style="font-size: 0.9375rem">${r.refNo}</div>
-        <div class="text-muted small">${typeLabels[r.type]||r.type} � ${formatDateTime(r.submittedAt)}</div>
-      </div>
-      <div class="ms-auto">${statusBadge(r.status)}</div>
-    </div>
-    <div class="row g-3">
-      <div class="col-md-6">
-        <div class="section-header-teal"><i class="bi bi-person-fill me-2"></i>Student</div>
-        ${student ? `
-          <div class="detail-row"><div class="detail-label">Name</div><div class="detail-value fw-600">${escHtml(student.fullName)}</div></div>
-          <div class="detail-row"><div class="detail-label">Reg No</div><div class="detail-value">${student.regNo}</div></div>
-          <div class="detail-row"><div class="detail-label">Department</div><div class="detail-value">${Storage.getDeptName(student.deptId)}</div></div>
-          <div class="detail-row"><div class="detail-label">Programme</div><div class="detail-value">${Storage.getProgName(student.progId)}</div></div>
-          <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value">${statusBadge(student.status)}</div></div>
-        ` : `<p class="text-muted small">Student not found (${r.regNo})</p>`}
-      </div>
-      <div class="col-md-6">
-        <div class="section-header-blue"><i class="bi bi-inbox-fill me-2"></i>Request Details</div>
-        <div class="detail-row"><div class="detail-label">Type</div><div class="detail-value">${typeLabels[r.type]||r.type}</div></div>
-        <div class="detail-row"><div class="detail-label">Reason</div><div class="detail-value">${escHtml(r.reason)}</div></div>
-        <div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">${escHtml(r.description||'�')}</div></div>
-        <div class="detail-row"><div class="detail-label">Submitted</div><div class="detail-value">${formatDateTime(r.submittedAt)}</div></div>
-        ${r.reviewedAt ? `<div class="detail-row"><div class="detail-label">Reviewed</div><div class="detail-value">${formatDateTime(r.reviewedAt)}</div></div>` : ''}
-        ${r.adminResponse ? `<div class="detail-row"><div class="detail-label">Admin Response</div><div class="detail-value text-muted">${escHtml(r.adminResponse)}</div></div>` : ''}
-      </div>
-      ${card ? `
-      <div class="col-12">
-        <div class="section-header-green"><i class="bi bi-credit-card-fill me-2"></i>Current Card</div>
-        <div class="detail-row"><div class="detail-label">Card No</div><div class="detail-value">${card.cardNo}</div></div>
-        <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value">${statusBadge(card.status)}</div></div>
-        <div class="detail-row"><div class="detail-label">Expiry</div><div class="detail-value">${formatDate(card.expiryDate)}</div></div>
-      </div>` : ''}
-    </div>
-
-    ${r.status === 'pending' || r.status === 'review' ? `
-    <hr>
-    <h6 class="fw-700 mb-2">Administration Response</h6>
-    <textarea class="form-control mb-3" id="admin-response-text" rows="3" placeholder="Enter response or notes for the student�">${r.adminResponse||''}</textarea>
-    <div class="d-flex gap-2 flex-wrap">
-      <button class="btn text-white" style="background:var(--rp-green)" onclick="processRequest('${r.id}','approved')"><i class="bi bi-check-circle me-1"></i>Approve</button>
-      <button class="btn btn-warning text-white" onclick="processRequest('${r.id}','review')"><i class="bi bi-search me-1"></i>Send to Review</button>
-      <button class="btn btn-danger" onclick="processRequest('${r.id}','rejected')"><i class="bi bi-x-circle me-1"></i>Reject</button>
-      <a href="card-management.html?student=${r.studentId}" class="btn text-white ms-auto" style="background:var(--rp-teal)"><i class="bi bi-credit-card me-1"></i>Generate Card</a>
-    </div>` : ''}
-  `;
-  document.getElementById('req-modal-footer').innerHTML = `<button class="btn btn-light" data-bs-dismiss="modal">Close</button>`;
-  new bootstrap.Modal(document.getElementById('reqModal')).show();
-}
-
-function processRequest(id, newStatus) {
-  const response = document.getElementById('admin-response-text')?.value || '';
-  const user = Auth.getCurrentUser();
-  Storage.updateRequest({ id, status: newStatus, reviewedAt: new Date().toISOString(), reviewedBy: user?.id, adminResponse: response });
-  Storage.addLog({ id:'LOG'+Date.now(), adminId:user?.id, adminName:user?.name, action:`Request ${newStatus.charAt(0).toUpperCase()+newStatus.slice(1)}`, target:`Request ${id}`, category:'request', createdAt:new Date().toISOString() });
-  bootstrap.Modal.getInstance(document.getElementById('reqModal'))?.hide();
-  Toast.success(`Request ${newStatus}.`);
-  loadRequests();
-  renderReqStats();
-}
-
-async function quickApprove(id) {
-  Storage.updateRequest({ id, status:'approved', reviewedAt:new Date().toISOString(), reviewedBy:Auth.getCurrentUser()?.id, adminResponse:'Request approved.' });
-  Toast.success('Request approved.');
-  loadRequests();
-  renderReqStats();
-}
-
-async function quickReject(id) {
-  const ok = await Confirm.show({ title:'Reject Request', message:'Are you sure you want to reject this request?', confirmText:'Reject', type:'danger' });
-  if (!ok) return;
-  Storage.updateRequest({ id, status:'rejected', reviewedAt:new Date().toISOString(), reviewedBy:Auth.getCurrentUser()?.id, adminResponse:'Request rejected.' });
-  Toast.error('Request rejected.');
-  loadRequests();
-  renderReqStats();
-}
-
-// ── API Auth Guard ──
 document.addEventListener('DOMContentLoaded', async () => {
-  const _user = await Auth.requireAdmin();
-  if (!_user) return;
-  if (typeof initPage === 'function') initPage(_user);
+  if (await guardAdmin('view-requests')) await loadRequests();
 });
+
+async function loadRequests() {
+  const p = new URLSearchParams({page: reqPage, perPage: 10});
+  const q = $id('search-reqs').value.trim(), t = $id('filter-req-type').value, s = $id('filter-req-status').value;
+  if (q) p.set('search', q); if (t) p.set('type', t); if (s) p.set('status', s);
+  await run(async () => {
+    const r = await API.requests.list(p.toString()); _reqs = r.data || [];
+    renderReqs(r.meta || {});
+    const all = await allRows(x => API.requests.list(x));
+    statCards('req-stats-row', [['Total Requests', all.length, 'bi-inbox-fill', 'stat-blue'],
+      ['Pending', count(all, 'pending'), 'bi-clock-fill', 'stat-yellow'],
+      ['Approved', count(all, 'approved'), 'bi-check-circle-fill', 'stat-green'],
+      ['Rejected', count(all, 'rejected'), 'bi-x-circle-fill', 'stat-red']]);
+    initTopbarUserMenu();
+  });
+}
+function applyReqFilters() { reqPage = 1; loadRequests(); }
+
+function renderReqs(meta) {
+  const body = $id('requests-tbody');
+  if (!_reqs.length) { body.innerHTML = emptyRow(7, 'No requests found'); $id('requests-pagination').innerHTML = ''; return; }
+  body.innerHTML = _reqs.map(r => `<tr>
+    <td><span class="fw-600 text-rp-blue">${escHtml(r.refNo)}</span></td>
+    <td><div class="student-name">${escHtml(r.studentName)}</div><div class="student-id">${escHtml(r.regNo)}</div></td>
+    <td>${escHtml(typeLabels[r.type] || r.type)}</td>
+    <td>${escHtml((r.reason || '').slice(0, 60))}</td>
+    <td>${formatTimeAgo(r.submittedAt)}</td>
+    <td>${statusBadge(r.status)}</td>
+    <td class="no-export"><div class="td-actions">
+      <button class="btn-action btn-action-view" onclick="viewRequest(${r.id})" title="View"><i class="bi bi-eye"></i></button>
+      ${['pending','review'].includes(r.status) ? `<button class="btn-action btn-action-edit" onclick="setStatus(${r.id},'approved','Request approved.')" title="Approve"><i class="bi bi-check-lg"></i></button>
+      <button class="btn-action btn-action-delete" onclick="quickReject(${r.id})" title="Reject"><i class="bi bi-x-lg"></i></button>` : ''}
+    </div></td></tr>`).join('');
+  buildPagination('requests-pagination', meta.total || _reqs.length, 10, reqPage, p => { reqPage = p; loadRequests(); });
+}
+
+async function viewRequest(id) {
+  await run(async () => {
+    const { request: q, student: s } = (await API.requests.get(id)).data;
+    const open = ['pending','review'].includes(q.status);
+    $id('req-modal-body').innerHTML = `<div class="d-flex justify-content-between mb-2"><strong>${escHtml(q.refNo)}</strong>${statusBadge(q.status)}</div>
+      ${detail('Student', s.fullName + ' (' + s.regNo + ')')}${detail('Department', s.deptName)}${detail('Programme', s.progName)}
+      ${detail('Type', typeLabels[q.type] || q.type)}${detail('Reason', q.reason)}${detail('Description', q.description)}
+      ${detail('Submitted', formatDateTime(q.submittedAt))}${detail('Admin response', q.adminResponse)}
+      ${open ? '<textarea class="form-control mt-3" id="admin-response-text" rows="3" placeholder="Response to the student (required to reject)"></textarea>' : ''}`;
+    $id('req-modal-footer').innerHTML = `<button class="btn btn-light" data-bs-dismiss="modal">Close</button>` +
+      (open ? `<button class="btn btn-danger" onclick="setStatus(${q.id},'rejected')">Reject</button>
+        ${q.status === 'pending' ? `<button class="btn btn-warning" onclick="setStatus(${q.id},'review')">Send to Review</button>` : ''}
+        <button class="btn btn-success" onclick="setStatus(${q.id},'approved')">Approve</button>` : '') +
+      (['approved','processing'].includes(q.status) ? `<a class="btn btn-primary" href="card-management.php?student=${q.studentId}">Generate Card</a>` : '');
+    modal('reqModal').show();
+  });
+}
+async function setStatus(id, status, note) {
+  const response = note || $id('admin-response-text')?.value.trim() || '';
+  if (status === 'rejected' && !response) { Toast.warning('Please write the reason for rejecting.'); return; }
+  await run(async () => {
+    await API.requests.changeStatus(id, {status, adminResponse: response});
+    modal('reqModal').hide();
+    Toast.success('Request ' + status + '.');
+    await loadRequests();
+  });
+}
+async function quickReject(id) {
+  if (await Confirm.show({title:'Reject Request', message:'Reject this card request?', confirmText:'Reject', type:'danger'}))
+    setStatus(id, 'rejected', 'Request rejected by administration.');
+}
 </script>
 </body>
 </html>

@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -171,333 +171,93 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script>
 <script src="../js/mailer.js"></script><script src="../js/notifications.js"></script>
 <script>
-// Guard loaded asynchronously in DOMContentLoaded – see bottom of script
-let cirPage = 1, selectedCIRStudent = null;
-const CIR_PER_PAGE = 12;
+let selectedCIRStudent = null, _cirs = [], cirPage = 1, _found = [];
+const FIELD_LABELS = {firstName:'First Name',lastName:'Last Name',middleName:'Middle Name',dob:'Date of Birth',phone:'Phone',email:'Email',address:'Address',photo:'Profile Photo',emergencyName:'Emergency Contact Name',emergencyPhone:'Emergency Contact Phone'};
 
-const FIELD_LABELS = {
-  firstName:'First Name', lastName:'Last Name', middleName:'Middle Name',
-  dob:'Date of Birth', phone:'Phone', email:'Email', address:'Address',
-  photo:'Profile Photo', emergencyName:'Emergency Contact Name', emergencyPhone:'Emergency Contact Phone',
-};
-
-document.addEventListener('DOMContentLoaded', () => {
-  renderCIRStats();
-  renderCIR();
-  updateBadge('badge-info-reqs', Storage.getCardInfoRequests().filter(r => r.status === 'submitted').length);
-
-  /* If arrived from card-requests with ?student=...&type=... pre-open the modal */
-  const params = new URLSearchParams(location.search);
-  const qs = params.get('student'), qt = params.get('type');
-  if (qs) {
-    setTimeout(() => {
-      openSendModal();
-      selectCIRStudent(qs);
-      if (qt) { const sel = document.getElementById('cir-type'); if (sel) sel.value = qt; }
-    }, 400);
-  }
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!await guardAdmin('send-info-request')) return;
+  await renderCIR();
+  const p = new URLSearchParams(location.search);
+  if (p.get('student')) await run(async () => {
+    openSendModal(); setCIRStudent((await API.students.get(p.get('student'))).data);
+    if (p.get('type')) $id('cir-type').value = p.get('type');
+  });
 });
 
-function renderCIRStats() {
-  const all = Storage.getCardInfoRequests();
-  const stats = [
-    { label:'Total Sent',          value: all.length,                                     icon:'bi-send-fill',          cls:'stat-blue' },
-    { label:'Pending Response',    value: all.filter(r=>r.status==='pending').length,      icon:'bi-hourglass-split',    cls:'stat-yellow' },
-    { label:'Awaiting Review',     value: all.filter(r=>r.status==='submitted').length,    icon:'bi-inbox-fill',         cls:'stat-purple' },
-    { label:'Ready to Generate',   value: all.filter(r=>r.status==='approved').length,     icon:'bi-check-circle-fill',  cls:'stat-green' },
-  ];
-  document.getElementById('cir-stats-row').innerHTML = stats.map(s=>`
-    <div class="col-6 col-md-3"><div class="stat-card ${s.cls}">
-      <div class="stat-icon"><i class="bi ${s.icon}"></i></div>
-      <div class="stat-value">${s.value}</div>
-      <div class="stat-label">${s.label}</div>
-    </div></div>`).join('');
+async function renderCIR() {
+  await run(async () => {
+    const all = await allRows(x => API.cir.list(x));
+    statCards('cir-stats-row', [['Total Sent', all.length, 'bi-send-fill', 'stat-blue'],
+      ['Pending Response', count(all, 'pending'), 'bi-hourglass-split', 'stat-yellow'],
+      ['Awaiting Review', count(all, 'submitted'), 'bi-inbox-fill', 'stat-purple'],
+      ['Ready to Generate', count(all, 'approved'), 'bi-check-circle-fill', 'stat-green']]);
+    const q = $id('cir-search').value.toLowerCase(), st = $id('cir-filter-status').value, tp = $id('cir-filter-type').value;
+    _cirs = all.filter(r => (!st || r.status === st) && (!tp || r.type === tp) && (!q || `${r.studentName} ${r.regNo} ${r.refNo}`.toLowerCase().includes(q)));
+    const page = _cirs.slice((cirPage - 1) * 12, cirPage * 12);
+    $id('cir-tbody').innerHTML = page.length ? page.map(r => `<tr><td class="fw-600">${escHtml(r.refNo)}</td>
+      <td><div class="student-name">${escHtml(r.studentName)}</div><div class="student-id">${escHtml(r.regNo)}</div></td>
+      <td>${r.type === 'replacement' ? 'Replacement' : 'New Card'}</td><td>${escHtml(r.message.slice(0, 60))}</td>
+      <td>${formatTimeAgo(r.sentAt)}</td><td>${statusBadge(r.status)}</td>
+      <td><div class="td-actions"><button class="btn-action btn-action-view" onclick="reviewCIR(${r.id})" title="View"><i class="bi bi-eye"></i></button>
+      ${r.status === 'approved' ? `<a class="btn-action btn-action-edit" href="card-management.php?student=${r.studentId}" title="Generate card"><i class="bi bi-credit-card-fill"></i></a>` : ''}</div></td></tr>`).join('')
+      : emptyRow(7, 'No info requests found');
+    buildPagination('cir-pagination', _cirs.length, 12, cirPage, p => { cirPage = p; renderCIR(); });
+    initTopbarUserMenu();
+  });
 }
-
-function renderCIR() {
-  const q   = document.getElementById('cir-search').value.toLowerCase();
-  const st  = document.getElementById('cir-filter-status').value;
-  const tp  = document.getElementById('cir-filter-type').value;
-  let all   = Storage.getCardInfoRequests();
-  if (q)  all = all.filter(r => { const s=Storage.getStudent(r.studentId); return r.refNo.toLowerCase().includes(q)||(s&&s.fullName.toLowerCase().includes(q))||(s&&s.regNo.toLowerCase().includes(q)); });
-  if (st) all = all.filter(r => r.status === st);
-  if (tp) all = all.filter(r => r.type   === tp);
-
-  const start = (cirPage-1)*CIR_PER_PAGE;
-  const page  = all.slice(start, start+CIR_PER_PAGE);
-  const tbody = document.getElementById('cir-tbody');
-
-  if (!page.length) {
-    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state py-3"><div class="empty-icon"><i class="bi bi-person-lines-fill"></i></div><h5>No info requests found</h5><p>Send a request to a student to confirm their details before card generation.</p></div></td></tr>`;
-    document.getElementById('cir-pagination').innerHTML = '';
-    return;
-  }
-
-  const statusColors = { pending:'badge-pending', submitted:'badge-review', approved:'badge-approved', rejected:'badge-rejected', 'card-generated':'badge-completed' };
-  const statusLabels = { pending:'Pending Response', submitted:'Submitted â€“ Review', approved:'Approved â€“ Generate', rejected:'Rejected', 'card-generated':'Card Generated' };
-
-  tbody.innerHTML = page.map(r => {
-    const s = Storage.getStudent(r.studentId);
-    const initials = s ? getInitials(s.fullName) : '?';
-    const statusBadgeStr = `<span class="badge-status ${statusColors[r.status]||'badge-inactive'}">${statusLabels[r.status]||r.status}</span>`;
-    return `<tr>
-      <td class="fw-600" style="font-size:var(--font-size-xxs);white-space:nowrap">${escHtml(r.refNo)}</td>
-      <td>
-        <div class="student-row-info">
-          <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size:9px;font-weight:700">
-            ${s?.photo ? `<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">` : initials}
-          </div>
-          <div class="d-flex align-items-baseline gap-2">
-            <span class="student-name">${escHtml(s?.fullName||'Unknown')}</span>
-            <span class="student-id">${s?.regNo||r.studentId}</span>
-          </div>
-        </div>
-      </td>
-      <td><span class="badge bg-secondary bg-opacity-10 text-secondary" style="font-size:var(--font-size-xxs)">${r.type==='replacement'?'Replacement':'New Card'}</span></td>
-      <td style="font-size:var(--font-size-xs);max-width:200px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml((r.message||'').slice(0,60))}â€¦</div></td>
-      <td style="font-size:var(--font-size-xxs);white-space:nowrap;color:var(--text-muted)">${formatTimeAgo(r.sentAt)}</td>
-      <td>${statusBadgeStr}</td>
-      <td><div class="td-actions">
-        <button class="btn-action btn-action-view" onclick="reviewCIR('${r.id}')" title="View details"><i class="bi bi-eye"></i></button>
-        ${r.status==='submitted' ? `<button class="btn-action" style="background:var(--rp-green-light);color:var(--rp-green)" onclick="approveCIR('${r.id}')" title="Approve info"><i class="bi bi-check-lg"></i></button>
-        <button class="btn-action btn-action-delete" onclick="rejectCIR('${r.id}')" title="Reject"><i class="bi bi-x-lg"></i></button>` : ''}
-        ${r.status==='approved' ? `<a href="card-management.html?student=${r.studentId}" class="btn-action" style="background:var(--rp-blue-pale);color:var(--rp-blue)" title="Generate card now"><i class="bi bi-credit-card-fill"></i></a>` : ''}
-        ${r.status==='pending' ? `<button class="btn-action" style="background:var(--rp-orange-light);color:var(--rp-orange)" onclick="resendCIR('${r.id}')" title="Resend reminder"><i class="bi bi-arrow-repeat"></i></button>` : ''}
-      </div></td>
-    </tr>`;
-  }).join('');
-  buildPagination('cir-pagination', all.length, CIR_PER_PAGE, cirPage, (p)=>{cirPage=p;renderCIR();});
-}
-
-/* â”€â”€ Send new request â”€â”€ */
 function openSendModal() {
   selectedCIRStudent = null;
-  document.getElementById('cir-student-search').value = '';
-  document.getElementById('cir-student-results').style.display = 'none';
-  document.getElementById('cir-student-selected').style.display = 'none';
-  document.getElementById('cir-message').value = 'Please review and confirm your personal information before we generate your student ID card.';
-  new bootstrap.Modal(document.getElementById('sendCIRModal')).show();
+  $id('cir-student-search').value = '';
+  $id('cir-student-results').style.display = $id('cir-student-selected').style.display = 'none';
+  $id('cir-message').value = 'Please review and confirm your personal information before we generate your student ID card.';
+  modal('sendCIRModal').show();
 }
-
-function searchCIRStudent() {
-  const q = document.getElementById('cir-student-search').value.toLowerCase();
-  const box = document.getElementById('cir-student-results');
+async function searchCIRStudent() {
+  const q = $id('cir-student-search').value.trim(), box = $id('cir-student-results');
   if (q.length < 2) { box.style.display = 'none'; return; }
-  const results = Storage.getStudents().filter(s =>
-    s.fullName.toLowerCase().includes(q) || s.regNo.toLowerCase().includes(q)
-  ).slice(0, 8);
-  if (!results.length) { box.innerHTML = '<div class="p-2 text-muted" style="font-size:var(--font-size-xs)">No students found</div>'; box.style.display = ''; return; }
-  box.style.display = '';
-  box.innerHTML = results.map(s => `
-    <div class="student-search-result" style="padding:0.4rem 0.6rem;border-bottom:1px solid var(--border-light);cursor:pointer" onclick="selectCIRStudent('${s.id}')">
-      <div class="d-flex align-items-center gap-2">
-        <div class="avatar avatar-sm" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-size:9px;font-weight:700">
-          ${s.photo ? `<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">` : getInitials(s.fullName)}
-        </div>
-        <div>
-          <div style="font-size:var(--font-size-xs);font-weight:600">${escHtml(s.fullName)}</div>
-          <div style="font-size:var(--font-size-xxs);color:var(--text-muted)">${s.regNo} Â· ${Storage.getDeptName(s.deptId).split(' ').slice(0,3).join(' ')}</div>
-        </div>
-      </div>
-    </div>`).join('');
+  await run(async () => {
+    _found = (await API.students.list({search: q, perPage: 8})).data || [];
+    box.style.display = '';
+    box.innerHTML = _found.length ? _found.map((s, i) => `<div class="p-2 border-bottom" style="cursor:pointer" onclick="setCIRStudent(_found[${i}])"><strong>${escHtml(s.fullName)}</strong> <small class="text-muted">${escHtml(s.regNo)}</small></div>`).join('') : '<div class="p-2 text-muted">No students found</div>';
+  });
 }
-
-function selectCIRStudent(id) {
-  selectedCIRStudent = Storage.getStudent(id);
-  const box = document.getElementById('cir-student-results');
-  box.style.display = 'none';
-  document.getElementById('cir-student-search').value = selectedCIRStudent.fullName;
-  const sel = document.getElementById('cir-student-selected');
-  sel.style.display = '';
-  sel.innerHTML = `<div class="d-flex align-items-center gap-2 p-2 rounded" style="background:var(--rp-blue-pale)">
-    <i class="bi bi-check-circle-fill text-success"></i>
-    <span style="font-size:var(--font-size-xs);font-weight:600">${escHtml(selectedCIRStudent.fullName)}</span>
-    <span class="text-muted" style="font-size:var(--font-size-xxs)">${selectedCIRStudent.regNo}</span>
-  </div>`;
+function setCIRStudent(s) {
+  selectedCIRStudent = s;
+  $id('cir-student-results').style.display = 'none';
+  $id('cir-student-search').value = s.fullName;
+  const el = $id('cir-student-selected'); el.style.display = '';
+  el.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i><strong>${escHtml(s.fullName)}</strong> <small>${escHtml(s.regNo)}</small>`;
 }
-
-function sendCIR() {
+async function sendCIR() {
   if (!selectedCIRStudent) { Toast.warning('Select a student first.'); return; }
-  const message = document.getElementById('cir-message').value.trim();
-  const type    = document.getElementById('cir-type').value;
-  if (!message) { Toast.warning('Please write a message for the student.'); return; }
-
-  const fields = Array.from(document.querySelectorAll('#cir-fields-wrap input[type=checkbox]:checked')).map(cb => cb.value);
-
-  const n    = Storage.getCardInfoRequests().length + 1;
-  const req  = {
-    id: Storage.newId('CIR'),
-    refNo: 'CIR-' + new Date().getFullYear() + '-' + String(n).padStart(4,'0'),
-    studentId:    selectedCIRStudent.id,
-    regNo:        selectedCIRStudent.regNo,
-    type,
-    message,
-    requiredFields: fields,
-    status: 'pending',
-    sentBy: Auth.getCurrentUser()?.id,
-    sentAt: new Date().toISOString(),
-    studentResponse: null,
-    respondedAt: null,
-    reviewedBy: null,
-    reviewedAt: null,
-    adminNote: '',
-  };
-  Storage.addCardInfoRequest(req);
-
-  /* System notification â†’ student (triggers email via enhanced Notifications.send) */
-  Notifications.send({
-    title: `Action Required: Confirm Your Info for ${type === 'replacement' ? 'Replacement' : 'New'} ID Card`,
-    message: `${message} Please visit the portal and go to "My Info Request" to review and submit your details. Reference: ${req.refNo}`,
-    category: 'registration',
-    targetType: 'student',
-    targetId: selectedCIRStudent.id,
+  const message = $id('cir-message').value.trim();
+  if (!message) { Toast.warning('Please write a message.'); return; }
+  const requiredFields = [...document.querySelectorAll('#cir-fields-wrap input:checked')].map(c => c.value);
+  await run(async () => {
+    await API.cir.send({studentId: selectedCIRStudent.id, requestType: $id('cir-type').value, message, requiredFields});
+    modal('sendCIRModal').hide(); Toast.success('Info request sent.'); await renderCIR();
   });
-
-  /* Additional direct email */
-  Mailer.email({
-    student: selectedCIRStudent,
-    subject: `RP Huye SmartCard â€“ Confirm Your Info (Ref: ${req.refNo})`,
-    greeting: `Hello ${selectedCIRStudent.firstName},`,
-    lines: [
-      message,
-      `This is for your ${type === 'replacement' ? 'replacement' : 'new'} ID card (Ref: ${req.refNo}).`,
-      'Please log in to the Student Portal â†’ "My Info Request" and confirm or update the following fields:',
-      fields.map(f => 'â€¢ ' + (FIELD_LABELS[f] || f)).join('\n'),
-      'Once you submit, the administration will review and generate your card.',
-    ],
-    relatedTo: req.id,
-  });
-
-  Storage.addLog({ id:'LOG'+Date.now(), adminId:Auth.getCurrentUser()?.id, adminName:Auth.getCurrentUser()?.name, action:'Card Info Request Sent', target:`${selectedCIRStudent.fullName} (${selectedCIRStudent.regNo}) â€“ ${req.refNo}`, category:'card', createdAt:new Date().toISOString() });
-  bootstrap.Modal.getInstance(document.getElementById('sendCIRModal'))?.hide();
-  Toast.success('Info request sent!', `${selectedCIRStudent.firstName} has been notified by system and email.`);
-  renderCIRStats(); renderCIR();
-  updateBadge('badge-info-reqs', Storage.getCardInfoRequests().filter(r => r.status === 'submitted').length);
 }
-
-function resendCIR(id) {
-  const r = Storage.getCardInfoRequest(id);
-  const s = Storage.getStudent(r?.studentId);
-  if (!r || !s) return;
-  Notifications.send({ title:'Reminder: Please Complete Your Card Info Request', message:`We haven't received your response for ${r.refNo} yet. Please log in and complete the form.`, category:'registration', targetType:'student', targetId:s.id });
-  Toast.info('Reminder sent', s.firstName + ' has been notified again.');
-}
-
-/* â”€â”€ Review student response â”€â”€ */
 function reviewCIR(id) {
-  const r = Storage.getCardInfoRequest(id);
-  const s = Storage.getStudent(r?.studentId);
-  if (!r) return;
-
-  document.getElementById('rcir-ref').textContent = 'â€“ ' + r.refNo;
-
-  const resp = r.studentResponse || {};
-  const fieldRows = (r.requiredFields || []).map(f => {
-    const current = s ? String(s[f] || 'â€”') : 'â€”';
-    const updated = resp[f] || null;
-    return `<tr>
-      <td style="font-size:var(--font-size-xs);font-weight:600">${FIELD_LABELS[f]||f}</td>
-      <td style="font-size:var(--font-size-xs)">${escHtml(current)}</td>
-      <td style="font-size:var(--font-size-xs);font-weight:600;color:${updated&&updated!==current?'var(--rp-green)':'var(--text-muted)'}">${escHtml(updated||'(no change)')}</td>
-    </tr>`;
-  }).join('');
-
-  document.getElementById('rcir-body').innerHTML = `
-    <div class="row g-3">
-      <div class="col-md-4">
-        <div class="section-header-blue"><i class="bi bi-person me-2"></i>Student</div>
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <div class="avatar" style="background:var(--rp-blue-pale);color:var(--rp-blue);font-weight:700">${s?.photo?`<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">`:getInitials(s?.fullName||'?')}</div>
-          <div><div class="fw-600">${escHtml(s?.fullName||'Unknown')}</div><div class="text-muted" style="font-size:var(--font-size-xxs)">${s?.regNo||r.studentId}</div></div>
-        </div>
-        <div class="detail-row"><div class="detail-label">Request Type</div><div class="detail-value">${r.type==='replacement'?'Replacement':'New Card'}</div></div>
-        <div class="detail-row"><div class="detail-label">Sent</div><div class="detail-value">${formatDateTime(r.sentAt)}</div></div>
-        <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value">${r.status}</div></div>
-        ${r.respondedAt ? `<div class="detail-row"><div class="detail-label">Responded</div><div class="detail-value">${formatDateTime(r.respondedAt)}</div></div>` : ''}
-        <div class="mt-3"><div class="detail-label mb-1">Admin message</div><div class="bg-light rounded p-2" style="font-size:var(--font-size-xs)">${escHtml(r.message)}</div></div>
-        ${r.studentResponse?.note ? `<div class="mt-2"><div class="detail-label mb-1">Student note</div><div class="bg-light rounded p-2" style="font-size:var(--font-size-xs)">${escHtml(r.studentResponse.note)}</div></div>` : ''}
-      </div>
-      <div class="col-md-8">
-        <div class="section-header-teal"><i class="bi bi-arrow-left-right me-2"></i>Field Comparison (Current â†’ Submitted)</div>
-        ${r.status === 'pending' ? '<div class="alert alert-warning" style="font-size:var(--font-size-xs)"><i class="bi bi-hourglass-split me-2"></i>Waiting for student to respond.</div>' : ''}
-        ${resp && r.status !== 'pending' ? `
-        ${resp.photo ? `
-        <div class="row g-2 mb-3">
-          <div class="col-6 text-center"><div class="text-muted mb-1" style="font-size:var(--font-size-xxs)">Current Photo</div><div class="mx-auto rounded" style="width:80px;height:95px;overflow:hidden;border:1px solid var(--border-color)">${s?.photo?`<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">`:'<div class="d-flex align-items-center justify-content-center h-100 text-muted" style="font-size:var(--font-size-xxs)">None</div>'}</div></div>
-          <div class="col-6 text-center"><div class="mb-1" style="font-size:var(--font-size-xxs);color:var(--status-pending)">New Photo</div><div class="mx-auto rounded" style="width:80px;height:95px;overflow:hidden;border:2px solid var(--status-pending)"><img src="${resp.photo}" style="width:100%;height:100%;object-fit:cover"></div></div>
-        </div>` : ''}
-        ${fieldRows ? `<div class="table-responsive"><table class="rp-table"><thead><tr><th>Field</th><th>Current</th><th>Submitted</th></tr></thead><tbody>${fieldRows}</tbody></table></div>` : ''}
-        ` : ''}
-      </div>
-    </div>`;
-
-  document.getElementById('rcir-footer').innerHTML = r.status === 'submitted' ? `
-    <button class="btn btn-light" data-bs-dismiss="modal">Close</button>
-    <button class="btn btn-danger btn-sm" onclick="rejectCIR('${r.id}')"><i class="bi bi-x-circle me-1"></i>Reject</button>
-    <button class="btn btn-sm text-white" style="background:var(--rp-green)" onclick="approveCIR('${r.id}')"><i class="bi bi-check-circle me-1"></i>Approve & Apply</button>` :
-    r.status === 'approved' ? `
-    <button class="btn btn-light" data-bs-dismiss="modal">Close</button>
-    <a href="card-management.html?student=${r.studentId}" class="btn btn-sm text-white" style="background:var(--rp-blue)"><i class="bi bi-credit-card-fill me-1"></i>Generate Card Now</a>` :
-    `<button class="btn btn-light" data-bs-dismiss="modal">Close</button>`;
-
-  new bootstrap.Modal(document.getElementById('reviewCIRModal')).show();
+  const r = _cirs.find(x => x.id === id); if (!r) return;
+  $id('rcir-ref').textContent = '– ' + r.refNo;
+  run(async () => {
+    const full = (await API.cir.get(id)).data, s = full.student, sent = full.linkedUpdateRequest;
+    const rows = (r.response || []).map(f => `<tr><td>${escHtml(FIELD_LABELS[f.field_name] || f.field_name)}</td><td>${escHtml(s[f.field_name] || '—')}</td><td class="fw-600">${escHtml(f.field_value || '—')}</td></tr>`).join('');
+    $id('rcir-body').innerHTML = `${detail('Student', s.fullName + ' (' + s.regNo + ')')}${detail('Status', r.status)}${detail('Your message', r.message)}${detail('Student note', r.studentNote)}
+      ${sent?.photo ? `<div class="my-2">New photo:<br><img src="${escHtml(sent.photo)}" style="max-width:130px;border-radius:8px"></div>` : ''}
+      ${r.status === 'pending' ? '<div class="alert alert-warning mt-2">Waiting for the student to respond.</div>' : rows ? `<table class="rp-table mt-2"><thead><tr><th>Field</th><th>On record</th><th>Submitted</th></tr></thead><tbody>${rows}</tbody></table>` : ''}`;
+    $id('rcir-footer').innerHTML = `<button class="btn btn-light" data-bs-dismiss="modal">Close</button>` + (r.status === 'submitted'
+      ? `<button class="btn btn-danger" onclick="decideCIR(${id},'rejected')">Reject</button><button class="btn btn-success" onclick="decideCIR(${id},'approved')">Approve</button>` : '');
+    modal('reviewCIRModal').show();
+  });
 }
-
-async function approveCIR(id) {
-  const r = Storage.getCardInfoRequest(id);
-  const s = Storage.getStudent(r?.studentId);
-  if (!r || !s) return;
-  const ok = await Confirm.show({ title:'Approve & Apply', message:`Apply ${s.fullName}'s submitted information and mark as ready for card generation?`, confirmText:'Approve', type:'success' });
-  if (!ok) return;
-
-  /* Apply changes to student record */
-  const resp = r.studentResponse || {};
-  const changes = {};
-  (r.requiredFields || []).forEach(f => { if (resp[f] && f !== 'photo') changes[f] = resp[f]; });
-  if (Object.keys(changes).length) {
-    const updated = { ...s, ...changes };
-    if (updated.firstName || updated.lastName) updated.fullName = `${updated.firstName} ${updated.middleName?updated.middleName+' ':''}${updated.lastName}`.trim();
-    if (resp.photo) updated.photo = resp.photo;
-    updated.updatedAt = new Date().toISOString();
-    Storage.updateStudent(updated);
-  }
-
-  r.status = 'approved';
-  r.reviewedBy = Auth.getCurrentUser()?.id;
-  r.reviewedAt = new Date().toISOString();
-  Storage.updateCardInfoRequest(r);
-
-  Notifications.send({ title:`Info Confirmed â€“ Card Ready to Generate (${r.refNo})`, message:'Your information has been verified. The admin will now generate your student ID card.', category:'card-ready', targetType:'student', targetId:s.id });
-  Storage.addLog({ id:'LOG'+Date.now(), adminId:Auth.getCurrentUser()?.id, adminName:Auth.getCurrentUser()?.name, action:'Card Info Approved', target:`${s.fullName} â€“ ${r.refNo}`, category:'card', createdAt:new Date().toISOString() });
-
-  bootstrap.Modal.getInstance(document.getElementById('reviewCIRModal'))?.hide();
-  Toast.success('Approved!', 'Info applied. You can now generate the card.');
-  renderCIRStats(); renderCIR();
-  updateBadge('badge-info-reqs', Storage.getCardInfoRequests().filter(x => x.status === 'submitted').length);
+async function decideCIR(id, decision) {
+  await run(async () => {
+    await API.cir.review(id, {decision, adminResponse: decision === 'approved' ? 'Information approved.' : 'Information rejected.'});
+    modal('reviewCIRModal').hide(); Toast.success('Response ' + decision + '.'); await renderCIR();
+  });
 }
-
-async function rejectCIR(id) {
-  const r = Storage.getCardInfoRequest(id);
-  const s = Storage.getStudent(r?.studentId);
-  if (!r) return;
-  const ok = await Confirm.show({ title:'Reject Request', message:'Reject this info submission? The student will be notified and may need to resubmit.', confirmText:'Reject', type:'danger' });
-  if (!ok) return;
-  r.status = 'rejected';
-  r.reviewedBy = Auth.getCurrentUser()?.id;
-  r.reviewedAt = new Date().toISOString();
-  Storage.updateCardInfoRequest(r);
-  Notifications.send({ title:`Info Request Rejected (${r.refNo})`, message:'Your submitted information was rejected. Please contact the Student Affairs office for more details.', category:'request-update', targetType:'student', targetId:r.studentId });
-  bootstrap.Modal.getInstance(document.getElementById('reviewCIRModal'))?.hide();
-  Toast.info('Rejected.', 'The student has been notified.');
-  renderCIRStats(); renderCIR();
-}
-
-// ── API Auth Guard ──
-document.addEventListener('DOMContentLoaded', async () => {
-  const _user = await Auth.requireAdmin();
-  if (!_user) return;
-  if (typeof initPage === 'function') initPage(_user);
-});
 </script>
 </body>
 </html>

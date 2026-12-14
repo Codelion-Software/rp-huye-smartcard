@@ -235,9 +235,9 @@ final class RequestController
         $decision = in_array($b['decision'] ?? '', ['approved', 'rejected'], true) ? (string)$b['decision'] : null;
         if (!$decision) throw new HttpError('decision must be approved or rejected.', 422);
 
-        if ($decision === 'approved' && $cir['linked_sur_id']) {
-            /* the linked update request goes through the normal approval */
-            UpdateRequestService::review(Auth::user(), (int)$cir['linked_sur_id'], 'approved', (string)($b['adminResponse'] ?? 'Approved via card info request.'));
+        if ($cir['linked_sur_id'] && Db::val("SELECT status FROM student_update_requests WHERE id = ?", [(int)$cir['linked_sur_id']]) === 'pending') {
+            /* the linked update request is approved or rejected together with the response */
+            UpdateRequestService::review(Auth::user(), (int)$cir['linked_sur_id'], $decision, (string)($b['adminResponse'] ?? ''));
         }
         Db::q("UPDATE card_info_requests SET status=?, reviewed_by=?, reviewed_at=NOW(), admin_note=? WHERE id=?",
             [$decision, Auth::id(), (string)($b['adminResponse'] ?? ''), $id]);

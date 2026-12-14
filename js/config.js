@@ -4,6 +4,9 @@
    ============================================================ */
 'use strict';
 
-const API_BASE = '/rp-huye-smartcard/api';
+/* Detected from this script's own URL, so the project works in any folder. */
+const APP_BASE = new URL('../', document.currentScript.src).pathname;
+const API_BASE = APP_BASE + 'api';
+window.APP_BASE = APP_BASE;
 
 window.API_BASE = API_BASE;

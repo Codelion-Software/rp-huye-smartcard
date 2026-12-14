@@ -254,6 +254,10 @@ function updateBadge(id, count) {
 async function populateNotifDropdown() {
   const container = document.getElementById('notif-dropdown-items');
   if (!container) return;
+  if (!Auth.getCurrentUser() || !Auth.hasPermission('send-notification')) {
+    container.innerHTML = `<div class="p-3 text-center text-muted small">No notifications</div>`;
+    return;
+  }
   try {
     const r = await API.notifications.list('perPage=10');
     const notifs = r.data || [];
@@ -288,23 +292,12 @@ window.markNotifRead = markNotifRead;
 function hidePageLoader() {
   const loader = document.getElementById('page-loader');
   if (!loader) return;
-<<<<<<< HEAD
-  loader.style.opacity = '0';
-  loader.style.transition = 'opacity 0.3s';
-  setTimeout(() => { if (loader.parentNode) loader.parentNode.removeChild(loader); }, 350);
-}
-/* Hide loader immediately on DOMContentLoaded — do NOT wait for API calls */
-document.addEventListener('DOMContentLoaded', function() { hidePageLoader(); });
-/* Absolute safety net — 1 second max, never hang on black screen */
-setTimeout(hidePageLoader, 1000);
-=======
   loader.style.display = 'none';   /* instant — no fade, no race condition */
 }
 /* Hide loader immediately on DOMContentLoaded */
 document.addEventListener('DOMContentLoaded', hidePageLoader);
 /* Hard safety net at 500ms regardless */
 setTimeout(hidePageLoader, 500);
->>>>>>> 0360521 (debugging files all students)
 
 /* ── FORMAT HELPERS ── */
 function formatDate(dateStr) {
@@ -538,3 +531,38 @@ window.initTableSort   = initTableSort;
 window.filterTable     = filterTable;
 window.exportTableToCSV= exportTableToCSV;
 window.updateBadge     = updateBadge;
+
+/* ── Shared page helpers ── */
+const $id = id => document.getElementById(id);
+const modal = id => bootstrap.Modal.getOrCreateInstance($id(id));
+const count = (rows, status) => rows.filter(r => r.status === status).length;
+const emptyRow = (cols, text) => `<tr><td colspan="${cols}" class="text-center text-muted small py-3">${escHtml(text)}</td></tr>`;
+const detail = (label, value) => `<div class="detail-row"><div class="detail-label">${escHtml(label)}</div><div class="detail-value">${escHtml(String(value || '—'))}</div></div>`;
+function statCards(id, list) {
+  const el = $id(id);
+  if (el) el.innerHTML = list.map(([label, value, icon, cls]) => `<div class="col-6 col-md-3"><div class="stat-card ${cls}"><div class="stat-icon"><i class="bi ${icon}"></i></div><div class="stat-value">${value}</div><div class="stat-label">${label}</div></div></div>`).join('');
+}
+/* Run an action and show any server error to the user */
+async function run(fn) {
+  try { await fn(); } catch (e) { console.error(e); Toast.error(e.message || 'Something went wrong.'); }
+}
+/* Fetch every page of a paginated list */
+async function allRows(list) {
+  let rows = [], page = 1, pages = 1;
+  do {
+    const r = await list('perPage=100&page=' + page);
+    rows = rows.concat(r.data || []);
+    pages = r.meta?.totalPages || 1;
+  } while (++page <= pages);
+  return rows;
+}
+async function guardAdmin(permission = null) {
+  const user = await Auth.requireAdmin();
+  if (!user) return null;
+  if (permission && !Auth.hasPermission(permission)) {
+    const main = document.querySelector('.content-area');
+    if (main) main.innerHTML = '<div class="alert alert-warning">Your role does not have access to this page.</div>';
+    return null;
+  }
+  return user;
+}

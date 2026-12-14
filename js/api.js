@@ -48,13 +48,10 @@ const _baseReq = async (method, path, data = null, isMultipart = false) => {
   /* 401 → redirect to login (but NOT if we are already on the login page) */
   if (res.status === 401) {
     const isLogin = path === '/auth/admin/login' || path === '/auth/student/login';
-    const isLoginPage = window.location.pathname.includes('index.php') || window.location.pathname.endsWith('/rp-huye-smartcard/') || window.location.pathname.endsWith('/rp-huye-smartcard');
+    const isLoginPage = window.location.pathname.includes('index.php') || window.location.pathname === APP_BASE;
     if (!isLogin && !isLoginPage) {
-<<<<<<< HEAD
       clearTimeout(timer);
-=======
->>>>>>> 0360521 (debugging files all students)
-      window.location.href = '/rp-huye-smartcard/index.php';
+      window.location.href = APP_BASE + 'index.php';
       return;
     }
   }

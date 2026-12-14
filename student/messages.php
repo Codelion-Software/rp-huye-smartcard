@@ -4,11 +4,11 @@ session_name('rp_sc_session');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 if (empty($_SESSION['user_id'])) {
-    header('Location: /rp-huye-smartcard/index.php');
+    header('Location: ../index.php');
     exit;
 }
 ?>
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -78,51 +78,23 @@ if (empty($_SESSION['user_id'])) {
 <script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/app.js"></script>
 <script src="../js/mailer.js"></script><script src="../js/rp-logo-assets.js"></script><script src="../js/student-layout.js"></script>
 <script>
-// Student page – loaded via API (see DOMContentLoaded guard)
-let student = null;
-let channelFilter = 'all';
-
 StudentLayout.init('messages');
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (!student) return;
-  renderMessages();
+let msgs = [], channelFilter = 'all';
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!await Auth.requireStudent()) return;
+  await run(async () => { msgs = (await API.me.messages()).data; renderMessages(); });
 });
-
 function filterChannel(c) {
   channelFilter = c;
-  ['all','email','sms'].forEach(t => document.getElementById('tab-' + t).classList.toggle('active', t === c));
+  ['all','email','sms'].forEach(t => $id('tab-' + t).classList.toggle('active', t === c));
   renderMessages();
 }
-
 function renderMessages() {
-  let msgs = Storage.getOutboxForStudent(student.id);
-  if (channelFilter !== 'all') msgs = msgs.filter(m => m.channel === channelFilter);
-  const box = document.getElementById('messages-inbox');
-
-  if (!msgs.length) {
-    box.innerHTML = `
-      <div class="sp-card">
-        <div class="sp-empty">
-          <div class="sp-empty-icon"><i class="bi bi-envelope"></i></div>
-          <h5>No Messages Yet</h5>
-          <p>Emails and SMS notifications about your card requests, payments and updates will appear here.</p>
-        </div>
-      </div>`;
-    return;
-  }
-
-  box.innerHTML = msgs.map(m => m.channel === 'email' ? Mailer.renderEmail(m) : Mailer.renderSms(m)).join('');
+  const list = msgs.filter(m => channelFilter === 'all' || m.channel === channelFilter);
+  $id('messages-inbox').innerHTML = list.length ? list.map(m => `<div class="sp-card p-3 mb-2"><div class="d-flex justify-content-between"><strong>${escHtml(m.subject || m.channel.toUpperCase())}</strong><small class="text-muted">${formatTimeAgo(m.createdAt)}</small></div>
+    <div class="small text-muted">${escHtml(m.channel)} to ${escHtml(m.to)}</div><div style="white-space:pre-line" class="mt-2">${escHtml(m.body.replace(/<[^>]+>/g, ' '))}</div></div>`).join('')
+    : '<div class="sp-card p-4 text-center">No messages yet.</div>';
 }
-
-// ── API Student Guard ──
-document.addEventListener('DOMContentLoaded', async function _apiGuard() {
-  document.removeEventListener('DOMContentLoaded', _apiGuard);
-  const _u = await Auth.requireStudent();
-  if (!_u) return;
-  student = _u;
-  if (typeof initPage === 'function') initPage(student);
-});
 </script>
 </body>
 </html>
